@@ -1,0 +1,89 @@
+<title>CURATIO 흐름 영상</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700&display=swap">
+<style>
+/* 레이아웃: 세로 휴대폰 영상 세 편을 나란히, 좁은 화면에서는 한 줄씩. 영상 아래에 장 목록 */
+:root {
+  --bg: #F3F6F5; --card: #FFFFFF; --ink: #17201E; --ink2: #3E4A47; --muted: #56625E;
+  --line: #DCE3E1; --teal: #08695C; --teal-soft: #E1F2EE;
+  --font: "Noto Sans KR", "Apple SD Gothic Neo", "Malgun Gothic", system-ui, sans-serif;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --bg: #101716; --card: #18211F; --ink: #EAF1EF; --ink2: #C3CECB; --muted: #94A29E; --line: #2A3633; --teal: #4CC2AE; --teal-soft: #17332E; color-scheme: dark } }
+:root[data-theme="dark"] { --bg: #101716; --card: #18211F; --ink: #EAF1EF; --ink2: #C3CECB; --muted: #94A29E; --line: #2A3633; --teal: #4CC2AE; --teal-soft: #17332E; color-scheme: dark }
+body { background: var(--bg); color: var(--ink); font-family: var(--font); font-size: 15px; line-height: 1.6; }
+.wrap { max-width: 1120px; margin: 0 auto; padding-block: 40px 56px; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); display: flex; flex-direction: column; gap: 28px; }
+header { display: flex; flex-direction: column; gap: 8px; max-width: 46rem; }
+.eyebrow { font-size: 12px; font-weight: 700; letter-spacing: .08em; color: var(--teal); }
+h1 { margin: 0; font-size: 28px; line-height: 1.35; font-weight: 700; letter-spacing: -0.02em; text-wrap: balance; }
+.lead { margin: 0; color: var(--ink2); font-size: 16px; }
+.how { display: flex; flex-wrap: wrap; gap: 8px 18px; color: var(--muted); font-size: 13.5px; }
+.how b { color: var(--ink2); font-weight: 600; }
+.grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px; align-items: start; }
+@media (max-width: 900px) { .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 600px) { .grid { grid-template-columns: minmax(0, 1fr); } }
+article { background: var(--card); border: 1px solid var(--line); border-radius: 18px; padding: 16px; display: flex; flex-direction: column; gap: 12px; min-width: 0; }
+video { width: 100%; max-width: 100%; aspect-ratio: 892 / 2132; border-radius: 12px; background: var(--bg); display: block; }
+@media (max-width: 600px) { video { max-height: 78vh; object-fit: contain; } }
+.meta { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; }
+h2 { margin: 0; font-size: 18px; font-weight: 700; letter-spacing: -0.02em; }
+.len { font-size: 13px; color: var(--muted); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.what { margin: 0; color: var(--ink2); font-size: 14px; }
+ol { margin: 0; padding-left: 1.2em; color: var(--ink2); font-size: 13.5px; display: flex; flex-direction: column; gap: 2px; }
+ol li::marker { color: var(--teal); font-weight: 700; }
+.who { display: flex; flex-wrap: wrap; gap: 6px; }
+.chip { font-size: 12.5px; background: var(--teal-soft); color: var(--teal); border-radius: 8px; padding: 2px 8px; font-weight: 600; }
+footer { color: var(--muted); font-size: 13px; max-width: 46rem; }
+</style>
+
+<div class="wrap">
+  <header>
+    <span class="eyebrow">CURATIO · 2026년 11월 13일</span>
+    <h1>실제 앱으로 본 CURATIO의 흐름</h1>
+    <p class="lead">시연용 앱을 실제로 눌러 가며 녹화했습니다. 화면 아래 자막에 지금 하는 행동과 그때 앱이 하는 일이 나옵니다.</p>
+    <div class="how"><span><b>①</b> 처음 쓰는 사람의 첫날부터 2주 뒤까지</span><span><b>②</b> 자주 생기는 상황 11가지</span><span><b>③</b> 핵심 사용자 4명</span></div>
+  </header>
+
+  <section class="grid" aria-label="영상 세 편">
+    <article>
+      <video src="1_실제사용흐름.mp4" poster="1_실제사용흐름.jpg" controls playsinline preload="metadata" aria-label="영상 1 실제로 쓴다면"></video>
+      <div class="meta"><h2>① 실제로 쓴다면</h2><span class="len">2분 2초</span></div>
+      <p class="what">처음 앱을 연 민준이 가입하고, 하루를 기록하고, 2주 뒤 자기 패턴을 알아차리기까지.</p>
+      <ol>
+        <li>첫 실행 · 질문 13개 · 작동 유형</li>
+        <li>소셜 가입 · 필수 동의 4개</li>
+        <li>약 등록 · 아침 "먹었어요"</li>
+        <li>오후 1:40 처질 때 얼굴 하나</li>
+        <li>밤 기록 대화 (칩 4번) · 요약</li>
+        <li>먼저 맞혀 보기 · 진료 준비 리포트</li>
+      </ol>
+    </article>
+    <article>
+      <video src="2_여러경우의수.mp4" poster="2_여러경우의수.jpg" controls playsinline preload="metadata" aria-label="영상 2 이럴 땐 이렇게"></video>
+      <div class="meta"><h2>② 이럴 땐 이렇게</h2><span class="len">1분 25초</span></div>
+      <p class="what">같은 앱이 상황마다 어떻게 반응하는지. 출시 가정 테스트 뒤 고친 부분이 많이 들어 있습니다.</p>
+      <ol>
+        <li>약을 늦게 체크하면 먹은 시각을 물어요</li>
+        <li>오늘은 건너뛰어요</li>
+        <li>기분이 바뀌면 새 기록</li>
+        <li>위험한 말에는 상담 번호</li>
+        <li>"안 피곤했다"를 바르게 읽기</li>
+        <li>알림 꺼짐 · 기록 공백 · 잠금화면</li>
+        <li>30일 무료 범위 · 체험 1회 · 로그인 만료</li>
+      </ol>
+    </article>
+    <article>
+      <video src="3_핵심페르소나.mp4" poster="3_핵심페르소나.jpg" controls playsinline preload="metadata" aria-label="영상 3 핵심 사용자"></video>
+      <div class="meta"><h2>③ 핵심 사용자 4명</h2><span class="len">1분 9초</span></div>
+      <p class="what">누르는 것은 같고, 보이는 것은 사람마다 다릅니다.</p>
+      <div class="who"><span class="chip">서연 · 직장인 · 체험 7일째</span><span class="chip">하린 · 약 2개 · PRO</span><span class="chip">지은 · 학부모 · 하루 2번</span><span class="chip">Sarah · 미국 · 영어</span></div>
+      <ol>
+        <li>서연: 처질 때 한 번, 7일 만에 보이는 것</li>
+        <li>하린: 약효 흐름 재생, 맞혀 보기</li>
+        <li>지은: 2회차 복약, 회차별 리포트</li>
+        <li>Sarah: 영어 화면과 리포트</li>
+      </ol>
+    </article>
+  </section>
+
+  <footer>모든 화면은 시연용 데이터로 녹화했습니다. 사람 이름과 기록은 예시입니다. 유전자 결과 화면은 실제 검사 기관과 연동하기 전이라 넣지 않았습니다.</footer>
+</div>
