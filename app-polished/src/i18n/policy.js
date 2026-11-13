@@ -42,7 +42,7 @@ export default {
   '내 플랜': { en: 'My plan', ja: 'マイプラン' },
   '{plan} · {date}까지': { en: '{plan} · until {date}', ja: '{plan}・{date}まで' },
   // 설문 안내
-  '시작하기 전에\n[질문 {n}개]에 답해 주세요': { en: 'Before you start,\nanswer [{n} quick questions]', ja: '始める前に\n[{n}の質問]に答えてください' },
+  '시작하기 전에\n[몇 가지만] 물어볼게요': { en: "Before you start,\nwe'll ask [just a few questions]", ja: '始める前に\n[いくつか]質問させてください' },
   '약 2분이면 끝나요. 하나씩 눌러 답하면 돼요.\n가입은 결과를 본 다음에 해도 돼요.': { en: 'Takes about 2 minutes — just tap to answer.\nYou can sign up after you see your results.', ja: '約2分で終わります。タップして答えるだけです。\n登録は結果を見てからでも大丈夫です。' },
   // 원본 PDF 언어
   '원본 보고서(PDF)는 지금 한국어로만 있어요. 앱 안의 결과는 이 언어로 볼 수 있어요': { en: 'The original lab report (PDF) is only in Korean for now. Your results in the app are in English.', ja: '原本のレポート（PDF）は現在韓国語のみです。アプリ内の結果は日本語で見られます' },

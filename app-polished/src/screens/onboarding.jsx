@@ -106,7 +106,7 @@ function Survey({ params }) {
         <div className="col center" style={{ minHeight: '100%', justifyContent: 'center', alignItems: 'center', paddingBottom: 40 }}>
           <span style={{ fontSize: 16, fontWeight: 700, letterSpacing: '0.1em', color: 'var(--teal)', marginBottom: 24 }}>CURATIO</span>
           <h1 className="h1 qtitle" style={{ paddingTop: 0, fontSize: 28, lineHeight: '38px', letterSpacing: '-0.03em' }}>
-            <Rich text={t('시작하기 전에\n[질문 {n}개]에 답해 주세요', { n: questions.length })} />
+            <Rich text={t('시작하기 전에\n[몇 가지만] 물어볼게요')} />
           </h1>
           <p className="sub" style={{ whiteSpace: 'pre-line', marginTop: 16, fontSize: 16, lineHeight: '24px', letterSpacing: '-0.02em' }}>
             {t('약 2분이면 끝나요. 하나씩 눌러 답하면 돼요.\n가입은 결과를 본 다음에 해도 돼요.')}
