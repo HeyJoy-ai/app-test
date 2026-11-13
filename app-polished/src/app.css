@@ -307,8 +307,12 @@ select.input { appearance: none; background: #fff url("data:image/svg+xml,%3Csvg
 .devfab { display: none; }
 
 /* ---------- 의견 남기기 (앱 밖) ---------- */
-.fbfab { position: fixed; right: 20px; bottom: 20px; z-index: 101; display: flex; align-items: center; gap: 6px; height: 46px; padding: 0 18px; border-radius: 23px; background: var(--ink); color: #fff; font-size: 15px; font-weight: 600; box-shadow: 0 6px 20px rgba(0,0,0,.22); }
-.fbfab:hover { background: #000; }
+/* 앱(초록) · 배경(회색) 어디에 겹쳐도 눈에 띄게 노란색으로 */
+.fbfab { position: fixed; right: 24px; bottom: 24px; z-index: 101; display: flex; align-items: center; gap: 8px; height: 56px; padding: 0 24px; border-radius: 28px; background: var(--yellow); color: var(--ink); font-size: 17px; font-weight: 700; box-shadow: 0 0 0 4px rgba(242,195,75,.3), 0 8px 24px rgba(0,0,0,.25); }
+.fbfab:hover { background: #F7CF62; }
+.fbfab .short { display: none; }
+.dev header .fbopen { margin-top: 10px; width: 100%; min-height: 44px; background: var(--yellow); color: var(--ink); font-size: 15px; font-weight: 700; }
+.dev header .fbopen:hover { background: #F7CF62; }
 .fbdim { position: fixed; inset: 0; z-index: 200; background: rgba(0,0,0,.45); display: grid; place-items: center; padding: 16px; }
 .fb { width: 100%; max-width: 440px; max-height: 100%; overflow-y: auto; background: #fff; border-radius: 20px; padding: 22px 20px 18px; display: flex; flex-direction: column; gap: 12px; box-shadow: 0 20px 60px rgba(0,0,0,.3); }
 .fb h3 { margin: 0; font-size: 19px; font-weight: 700; }
@@ -333,8 +337,9 @@ select.input { appearance: none; background: #fff url("data:image/svg+xml,%3Csvg
   .dev.show { display: flex; }
   /* 탭 바(MY)를 가리지 않게 오른쪽 가장자리 가운데에 작게. 그 아래에 의견 버튼 */
   .devfab { display: grid; place-items: center; position: fixed; right: 0; top: 40%; z-index: 101; width: 32px; height: 44px; border-radius: 12px 0 0 12px; background: #1F2933; color: #fff; font-size: 16px; opacity: .7; }
-  .fbfab { right: 0; bottom: auto; top: calc(40% + 50px); width: 32px; height: 44px; padding: 0; justify-content: center; border-radius: 12px 0 0 12px; background: #1F2933; opacity: .7; box-shadow: none; font-size: 15px; }
+  .fbfab { right: 0; bottom: auto; top: calc(40% + 52px); height: 44px; padding: 0 12px 0 14px; gap: 5px; border-radius: 22px 0 0 22px; font-size: 15px; box-shadow: 0 4px 14px rgba(0,0,0,.3); }
   .fbfab .lbl { display: none; }
+  .fbfab .short { display: inline; }
 }
 @media (max-width: 520px) {
   .fbdim { place-items: end center; padding: 0; }

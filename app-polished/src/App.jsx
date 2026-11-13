@@ -124,6 +124,7 @@ function DevPanel({ open }) {
       <header>
         <strong>테스트 패널</strong>
         <span>앱에는 없는 시연용 조작판이에요</span>
+        <button className="fbopen" onClick={() => window.dispatchEvent(new Event('curatio-feedback-open'))}>💬 의견 남기기</button>
       </header>
       <section>
         <h4>지금 화면</h4>

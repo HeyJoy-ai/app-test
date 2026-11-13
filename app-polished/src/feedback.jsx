@@ -11,7 +11,7 @@ const KEY = 'curatio.feedback';
 const TYPES = ['bug', 'idea', 'etc'];
 const TEXT = {
   ko: {
-    open: '의견 남기기', title: '이 목업에 대한 의견', sub: '불편한 점이나 바꾸면 좋을 점을 적어 주세요. 앱을 고치는 데 써요.',
+    open: '의견 남기기', short: '의견', title: '이 목업에 대한 의견', sub: '불편한 점이나 바꾸면 좋을 점을 적어 주세요. 앱을 고치는 데 써요.',
     bug: '문제가 있어요', idea: '이렇게 바꾸면 좋겠어요', etc: '기타',
     ph: '어떤 점이 그런지 자세히 적어 주세요', name: '이름 (선택)', screen: '지금 화면',
     send: '보내기', sending: '보내는 중…', cancel: '닫기',
@@ -19,7 +19,7 @@ const TEXT = {
     fail: '보내지 못해서 이 기기에만 저장했어요.', more: '하나 더 쓰기',
   },
   en: {
-    open: 'Feedback', title: 'Feedback on this mockup', sub: 'Tell us what felt off or what you would change. We use it to improve the app.',
+    open: 'Give feedback', short: 'Feedback', title: 'Feedback on this mockup', sub: 'Tell us what felt off or what you would change. We use it to improve the app.',
     bug: 'Something is wrong', idea: 'I would change this', etc: 'Other',
     ph: 'Describe it in as much detail as you can', name: 'Name (optional)', screen: 'Current screen',
     send: 'Send', sending: 'Sending…', cancel: 'Close',
@@ -27,7 +27,7 @@ const TEXT = {
     fail: 'Could not send, so it was saved on this device only.', more: 'Write another',
   },
   ja: {
-    open: 'ご意見', title: 'このモックへのご意見', sub: '使いにくい点や、変えたほうがよい点を書いてください。アプリの改善に使います。',
+    open: 'ご意見を送る', short: 'ご意見', title: 'このモックへのご意見', sub: '使いにくい点や、変えたほうがよい点を書いてください。アプリの改善に使います。',
     bug: '問題があります', idea: 'こう変えてほしい', etc: 'その他',
     ph: 'できるだけ詳しく書いてください', name: 'お名前（任意）', screen: '今の画面',
     send: '送信', sending: '送信中…', cancel: '閉じる',
@@ -79,6 +79,11 @@ export default function Feedback({ locale, ctx }) {
   }, [open, done]);
 
   const show = () => { setAt(ctx()); setDone(null); setOpen(true); };
+  // 테스트 패널 맨 위의 버튼으로도 연다
+  useEffect(() => {
+    window.addEventListener('curatio-feedback-open', show);
+    return () => window.removeEventListener('curatio-feedback-open', show);
+  });
   const submit = async (e) => {
     e.preventDefault();
     if (!text.trim() || busy) return;
@@ -101,7 +106,7 @@ export default function Feedback({ locale, ctx }) {
 
   return (
     <>
-      <button type="button" className="fbfab" onClick={show}><span aria-hidden="true">💬</span><span className="lbl">{L.open}</span></button>
+      <button type="button" className="fbfab" onClick={show}><span aria-hidden="true">💬</span><span className="lbl">{L.open}</span><span className="short">{L.short}</span></button>
       {open && (
         <div className="fbdim" onClick={(e) => e.target === e.currentTarget && setOpen(false)}>
           <form className="fb" role="dialog" aria-modal="true" aria-label={L.title} onSubmit={submit}>
