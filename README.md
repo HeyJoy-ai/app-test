@@ -11,6 +11,7 @@
 |---|---|
 | `app-polished/` | 앱 (Vite + React) |
 | `영상/` | 실제 앱을 눌러 녹화한 흐름 영상 3편과 보기 페이지 `CURATIO_흐름영상.html` |
+| `logo/` | 브랜드 정체성 문서 2종. `curatio-brand-identity.html`(청록, 지금 앱 색상)과 `curatio-brand-identity-new-icon.html`(새 아이콘 · 블루) |
 | `CURATIO_테스트_수정_보고.html` | 사용자 테스트와 수정 내역 |
 | `CURATIO_출시가정_단점보고.html` | 출시를 가정한 단점 테스트 결과(54건)와 그 뒤 고친 17가지 |
 
