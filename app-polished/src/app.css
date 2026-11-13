@@ -313,6 +313,8 @@ select.input { appearance: none; background: #fff url("data:image/svg+xml,%3Csvg
 .fbfab .short { display: none; }
 .dev header .fbopen { margin-top: 10px; width: 100%; min-height: 44px; background: var(--yellow); color: var(--ink); font-size: 15px; font-weight: 700; }
 .dev header .fbopen:hover { background: #F7CF62; }
+.dev header .flowlink { margin-top: 6px; display: grid; place-items: center; min-height: 40px; border-radius: 10px; background: var(--fill); color: var(--ink2); font-size: 14px; font-weight: 600; }
+.dev header .flowlink:hover { background: var(--line); }
 .fbdim { position: fixed; inset: 0; z-index: 200; background: rgba(0,0,0,.45); display: grid; place-items: center; padding: 16px; }
 .fb { width: 100%; max-width: 440px; max-height: 100%; overflow-y: auto; background: #fff; border-radius: 20px; padding: 22px 20px 18px; display: flex; flex-direction: column; gap: 12px; box-shadow: 0 20px 60px rgba(0,0,0,.3); }
 .fb h3 { margin: 0; font-size: 19px; font-weight: 700; }

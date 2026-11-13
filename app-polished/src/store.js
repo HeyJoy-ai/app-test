@@ -4,7 +4,8 @@ import { newId } from './logic.js';
 
 // 새로고침하면 늘 처음 설치한 상태로 시작한다 (시연용). 지난번 상태와 일기 임시저장까지 지운다.
 // ponytail: 실제 출시 때는 서버 계정 저장으로 바꾼다.
-try { localStorage.clear(); } catch { /* 막혀 있어도 그냥 시작 */ }
+// 단, 목업 의견(curatio.feedback)은 남긴다 — 시트로 못 보낸 의견이 새로고침에 사라지지 않게
+try { Object.keys(localStorage).filter((k) => k !== 'curatio.feedback').forEach((k) => localStorage.removeItem(k)); } catch { /* 막혀 있어도 그냥 시작 */ }
 
 export const initialState = (locale = 'ko', os = 'ios') => ({
   v: 3,

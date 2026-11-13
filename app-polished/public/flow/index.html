@@ -1,0 +1,251 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CURATIO 화면 흐름</title>
+<link rel="icon" href="/favicon.ico">
+<style>
+@font-face { font-family: Pretendard; src: url(/assets/Pretendard.woff2) format('woff2'); font-weight: 45 920; font-display: swap; }
+:root {
+  --bg: #F4F6F7; --card: #FFFFFF; --ink: #191F28; --ink2: #333D4B; --muted: #6B7684; --line: #E5E8EB; --fill: #F2F4F6;
+  --teal: #0B7F70; --teal-ink: #0A6B5E; --teal-soft: #E0F6F1; --shadow: 0 1px 2px rgba(0,0,0,.04), 0 6px 18px rgba(0,0,0,.06);
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) { --bg: #12161B; --card: #1B2027; --ink: #EEF1F4; --ink2: #CDD3DA; --muted: #98A2AE; --line: #2C333C; --fill: #242A32; --teal: #3DBFA8; --teal-ink: #6FD8C4; --teal-soft: #173A35; --shadow: 0 1px 2px rgba(0,0,0,.3), 0 6px 18px rgba(0,0,0,.3); }
+}
+:root[data-theme="dark"] { --bg: #12161B; --card: #1B2027; --ink: #EEF1F4; --ink2: #CDD3DA; --muted: #98A2AE; --line: #2C333C; --fill: #242A32; --teal: #3DBFA8; --teal-ink: #6FD8C4; --teal-soft: #173A35; --shadow: 0 1px 2px rgba(0,0,0,.3), 0 6px 18px rgba(0,0,0,.3); }
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--ink); font-family: Pretendard, 'Apple SD Gothic Neo', 'Noto Sans KR', sans-serif; letter-spacing: -0.02em; word-break: keep-all; -webkit-font-smoothing: antialiased; }
+a { color: inherit; }
+.wrap { max-width: 1240px; margin: 0 auto; padding: 0 24px; }
+
+header.top { position: sticky; top: 0; z-index: 10; background: color-mix(in srgb, var(--bg) 88%, transparent); backdrop-filter: blur(10px); border-bottom: 1px solid var(--line); }
+header.top .wrap { display: flex; align-items: center; gap: 16px; height: 60px; }
+.brand { font-weight: 800; letter-spacing: .08em; color: var(--teal); font-size: 15px; }
+nav.toc { display: flex; gap: 4px; overflow-x: auto; scrollbar-width: none; flex: 1; }
+nav.toc a { white-space: nowrap; text-decoration: none; font-size: 14px; font-weight: 500; color: var(--muted); padding: 7px 11px; border-radius: 8px; }
+nav.toc a:hover { background: var(--fill); color: var(--ink); }
+.openapp { flex: none; text-decoration: none; font-size: 14px; font-weight: 600; background: var(--teal); color: #fff; padding: 9px 14px; border-radius: 10px; }
+
+.hero { padding: 48px 0 28px; }
+.hero h1 { margin: 0 0 10px; font-size: 34px; line-height: 44px; font-weight: 800; letter-spacing: -0.03em; }
+.hero p { margin: 0; font-size: 16px; line-height: 26px; color: var(--muted); max-width: 720px; }
+.hero .opts { margin-top: 20px; display: flex; flex-wrap: wrap; gap: 8px; align-items: center; font-size: 14px; color: var(--muted); }
+.seg { display: inline-flex; background: var(--fill); border-radius: 10px; padding: 3px; }
+.seg button { border: 0; background: none; font: inherit; font-size: 14px; color: var(--muted); padding: 6px 12px; border-radius: 8px; cursor: pointer; }
+.seg button[aria-pressed="true"] { background: var(--card); color: var(--ink); font-weight: 600; box-shadow: 0 1px 3px rgba(0,0,0,.1); }
+
+/* 큰 줄기 */
+.main { background: var(--card); border: 1px solid var(--line); border-radius: 20px; padding: 22px 22px 18px; box-shadow: var(--shadow); }
+.main h2 { margin: 0 0 4px; font-size: 18px; }
+.main .sub { margin: 0 0 16px; font-size: 14px; color: var(--muted); }
+.strip { display: flex; align-items: flex-start; gap: 0; overflow-x: auto; padding-bottom: 6px; }
+.strip .st { flex: none; width: 120px; text-decoration: none; display: flex; flex-direction: column; gap: 8px; }
+.strip .st img { width: 120px; border-radius: 14px; border: 1px solid var(--line); background: var(--fill); aspect-ratio: 390/844; object-fit: cover; object-position: top; }
+.strip .st b { font-size: 14px; font-weight: 600; line-height: 19px; }
+.strip .st span { font-size: 12px; color: var(--muted); line-height: 16px; }
+.strip .st:hover img { outline: 2px solid var(--teal); outline-offset: 2px; }
+.strip .ar { flex: none; width: 30px; height: 260px; display: grid; place-items: center; color: var(--teal); font-size: 18px; }
+
+/* 영역 */
+section.grp { padding-top: 56px; scroll-margin-top: 70px; }
+section.grp > h2 { margin: 0; font-size: 24px; line-height: 32px; font-weight: 750; display: flex; align-items: baseline; gap: 10px; }
+section.grp > h2 small { font-size: 14px; font-weight: 500; color: var(--muted); }
+section.grp > p { margin: 6px 0 20px; font-size: 15px; line-height: 24px; color: var(--muted); max-width: 760px; }
+.cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 18px; }
+.card { background: var(--card); border: 1px solid var(--line); border-radius: 18px; overflow: hidden; display: flex; flex-direction: column; box-shadow: var(--shadow); scroll-margin-top: 80px; }
+.card:target { outline: 3px solid var(--teal); }
+.card .shot { display: block; border: 0; padding: 14px 14px 0; background: var(--fill); cursor: zoom-in; }
+.card .shot img { display: block; width: 100%; aspect-ratio: 390/600; object-fit: cover; object-position: top; border-radius: 12px 12px 0 0; }
+.card .body { padding: 12px 14px 14px; display: flex; flex-direction: column; gap: 8px; flex: 1; }
+.card .num { font-size: 12px; font-weight: 700; color: var(--teal); }
+.card h3 { margin: -4px 0 0; font-size: 16px; line-height: 22px; font-weight: 700; }
+.card .desc { margin: 0; font-size: 13px; line-height: 19px; color: var(--muted); }
+.card code { font-family: ui-monospace, Menlo, monospace; font-size: 11px; color: var(--muted); letter-spacing: 0; }
+.card .to { display: flex; flex-wrap: wrap; gap: 4px; align-items: center; font-size: 12px; color: var(--muted); }
+.card .to a { text-decoration: none; background: var(--fill); color: var(--ink2); padding: 3px 8px; border-radius: 6px; font-size: 12px; }
+.card .to a:hover { background: var(--teal-soft); color: var(--teal-ink); }
+.card .go { margin-top: auto; text-align: center; text-decoration: none; font-size: 14px; font-weight: 600; color: var(--teal-ink); background: var(--teal-soft); padding: 9px; border-radius: 10px; }
+.card .go:hover { filter: brightness(.97); }
+
+footer { margin: 72px 0 40px; padding-top: 20px; border-top: 1px solid var(--line); font-size: 13px; line-height: 20px; color: var(--muted); }
+
+dialog { border: 0; padding: 0; background: transparent; max-width: 96vw; max-height: 96vh; }
+dialog::backdrop { background: rgba(0,0,0,.7); }
+dialog img { display: block; max-height: 90vh; max-width: 92vw; border-radius: 28px; }
+dialog p { margin: 10px 0 0; text-align: center; color: #fff; font-size: 15px; font-weight: 600; }
+
+@media (max-width: 640px) {
+  .wrap { padding: 0 16px; }
+  .openapp { display: none; }
+  .hero { padding: 28px 0 20px; }
+  .hero h1 { font-size: 26px; line-height: 34px; }
+  .cards { grid-template-columns: repeat(2, 1fr); gap: 12px; }
+  .card .shot { padding: 10px 10px 0; }
+  .card .body { padding: 10px; }
+  .card .desc, .card .to { display: none; }
+  .strip .st, .strip .st img { width: 96px; }
+  .strip .ar { width: 22px; height: 210px; }
+}
+</style>
+</head>
+<body>
+<header class="top"><div class="wrap">
+  <span class="brand">CURATIO</span>
+  <nav class="toc" id="toc"></nav>
+  <a class="openapp" href="/" target="_blank" rel="noopener">앱 열기 ↗</a>
+</div></header>
+
+<div class="wrap">
+  <div class="hero">
+    <h1>화면 흐름</h1>
+    <p>CURATIO 앱의 화면 <b id="count"></b>개를 사용 흐름 순서로 모았어요. 화면을 누르면 크게 보이고, <b>앱에서 열기</b>를 누르면 그 화면부터 바로 앱을 써 볼 수 있어요.</p>
+    <div class="opts">앱에서 열 때 언어
+      <span class="seg" id="lang"><button data-v="ko" aria-pressed="true">한국어</button><button data-v="en">English</button><button data-v="ja">日本語</button></span>
+      기기
+      <span class="seg" id="os"><button data-v="ios" aria-pressed="true">iOS</button><button data-v="android">Android</button></span>
+    </div>
+  </div>
+
+  <div class="main">
+    <h2>처음 쓰는 사람의 큰 줄기</h2>
+    <p class="sub">앱을 처음 열고, 하루를 기록하고, 쌓인 기록으로 진료를 준비하기까지</p>
+    <div class="strip" id="strip"></div>
+  </div>
+
+  <div id="groups"></div>
+
+  <footer>
+    화면은 시연용 데이터로 찍었어요. 사람 이름과 기록은 예시예요. 화면 이미지는 앱을 고친 뒤 다시 찍어야 바뀌어요.<br>
+    앱에서 열면 테스트 패널과 의견 남기기 버튼이 함께 보여요. 고칠 점은 그 버튼으로 남겨 주세요.
+  </footer>
+</div>
+
+<dialog id="zoom"><img alt=""><p></p></dialog>
+
+<script>
+// [화면 코드, 이름, 설명, 시연 사용자, 이동하는 화면들, params]
+const GROUPS = [
+  { id: 'onboarding', name: '첫 실행 · 설문', desc: '가입하기 전에 설문으로 자기 작동 유형을 먼저 봐요. 가입은 결과를 본 다음에 해요.', items: [
+    ['start', '시작 화면', '앱 소개와 시작하기 · 로그인 버튼', null, ['survey', 'login']],
+    ['survey', '설문', '질문을 하나씩 눌러 답해요 (약 2분)', null, ['surveyResult']],
+    ['surveyResult', '설문 결과 미리보기', '가장 가까운 작동 유형을 보여 주고 가입으로 이어져요', 'minjun', ['login', 'signupInfo']],
+  ]},
+  { id: 'auth', name: '가입 · 로그인', desc: '소셜 계정(카카오 · Apple · Google · LINE) 또는 아이디로 가입해요. 필수 동의는 4개예요.', items: [
+    ['login', '로그인', '나라별 소셜 로그인 버튼과 아이디 로그인', null, ['signupConsent', 'idLogin']],
+    ['idLogin', '아이디 로그인', '아이디 · 비밀번호로 로그인', null, ['signupInfo']],
+    ['signupConsent', '가입 · 닉네임 · 약관', '소셜 가입 뒤 닉네임과 약관 동의', null, ['home']],
+    ['signupInfo', '아이디 가입 · 정보 입력', '아이디 가입에 필요한 정보와 약관 동의', null, ['home']],
+  ]},
+  { id: 'home', name: '홈 · 기록', desc: '하루에 얼굴 하나만 골라도 기록이 끝나요. 더 남기고 싶으면 말이나 글로 남겨요.', items: [
+    ['home', '홈', '이번 주 기분 · 복약 달력과 오늘 기록하기', 'seoyeon', ['moodFlow', 'talk', 'diary', 'medFlow', 'medEdit', 'records', 'plans']],
+    ['moodFlow', '마음 기록', '기분 → 상태 → 확인, 세 단계', 'seoyeon', ['home']],
+    ['talk', '기록 대화', '질문에 답하거나 칩을 눌러 하루를 말로 남겨요', 'seoyeon', ['home']],
+    ['diary', '글로 쓰기', '하루를 글로 적어요 (최대 2,000자)', 'seoyeon', ['home']],
+    ['records', '기록 탭', '날짜별로 남긴 기록 모아 보기', 'seoyeon', ['moodFlow', 'diary', 'medFlow', 'insights']],
+    ['insights', '나의 변화', '최근 7일 · 30일 · 전체 기간의 기분과 복약 패턴', 'pro', ['visitReport', 'aiSummary', 'records']],
+    ['visitReport', '진료 준비 리포트', '최근 30일 기록을 진료 때 보여 줄 수 있게 정리', 'pro', []],
+  ]},
+  { id: 'med', name: '복약', desc: '약을 등록하면 알림 시간에 맞춰 알려 주고, 먹은 시각 위에 그날의 기분과 반응을 겹쳐 보여 줘요.', items: [
+    ['medEdit', '복약 등록 · 내 약 관리', '약 이름 · 용량 · 시간 (최대 3개)', 'seoyeon', []],
+    ['medFlow', '약효 흐름', '오늘 먹은 시각과 약효 곡선, 그 위의 기분 기록', 'pro', ['medEdit', 'moodFlow']],
+    ['lock', '잠금 화면 알림', '복약 시간 · 약 먹은 뒤 반응 · 기분 체크 알림', 'seoyeon', ['medFlow'], { kind: 'med' }],
+  ]},
+  { id: 'ai', name: 'AI', desc: '서버 AI 없이 기기 안에서 내 기록만 보고 답해요.', items: [
+    ['ai', 'AI · 상담 홈', '대화 시작과 지난 대화 요약 목록', 'pro', ['aiAsk', 'talk', 'aiSummary', 'mmtiResult', 'visitReport']],
+    ['aiAsk', 'AI · 물어보기', '"약 먹고 언제 처져요?" 같은 질문에 최근 30일 기록으로 답해요', 'pro', []],
+    ['aiSummary', 'AI · 대화 요약', '한 번의 기록 대화를 요약 · 키워드로', 'pro', [], null, 'ai'],
+  ]},
+  { id: 'membership', name: '멤버십 · 유전자 검사', desc: 'PRO 플랜과 유전자 검사 키트. 1년 플랜에는 키트가 포함돼요 (한국).', items: [
+    ['membership', '멤버십', '이용 중인 플랜과 검사 상태', 'pro', ['plans', 'kitGet', 'kitRegister', 'reportProgress', 'mmtiResult']],
+    ['plans', '플랜 고르기', '무료 · 1주 체험 · 4주 · 3개월 · 1년', 'seoyeon', []],
+    ['kitGet', '키트 받는 방법', '검사 병원 안내 · 해외 직구 · 바로 주문', 'seoyeon', ['kitRegister']],
+    ['kitRegister', '키트 등록', '바코드 촬영 또는 직접 입력, 본인 · 자녀 선택', 'seoyeon', ['reportProgress']],
+    ['reportProgress', '분석 진행', '검체 도착 → 분석 중 → 리포트 생성 → 결과 도착', 'pro', ['geneIntro', 'mmtiResult']],
+    ['geneIntro', '유전자 결과 · 처음 안내', '결과가 처음 도착했을 때 읽는 법 안내', 'pro', ['mmtiResult']],
+    ['mmtiResult', 'MMTI 결과', '나의 작동 유형 (6개 중 하나)', 'pro', ['mmtiDetail', 'mmtiGroups']],
+    ['mmtiDetail', '세부 분석', '축별 점수와 관련 유전 지표', 'pro', []],
+    ['mmtiGroups', 'MMTI 작동 유형', '6개 유형 한눈에 보기', 'pro', []],
+    ['childGene', '자녀 유전자 결과', '학부모가 받은 자녀 키트 결과', 'parent', []],
+    ['testHistory', '검사 이력', '지금까지의 설문 · 유전자 검사', 'pro', []],
+  ]},
+  { id: 'my', name: 'MY', desc: '계정 · 알림 · 진료일 · 리포트 보관함 · 데이터 동의.', items: [
+    ['my', 'MY', '기록한 날 · 검사 · 유형 요약과 설정 목록', 'pro', ['account', 'alarms', 'visit', 'reports', 'medEdit', 'dataConsent', 'testHistory']],
+    ['account', '계정 정보', '로그인 계정 · 닉네임 · 이메일 · 로그아웃 · 탈퇴', 'pro', ['nickname', 'email', 'withdraw']],
+    ['nickname', '닉네임', '2~10자', 'pro', []],
+    ['email', '이메일 변경', '결과 · 리포트를 받을 이메일', 'pro', []],
+    ['alarms', '알림 설정', '복약 · 다시 알림 · 기록 공백 · 결과 도착 등', 'pro', ['alarmTime']],
+    ['alarmTime', '복약 알림 시간', '알림 받을 시각', 'pro', []],
+    ['visit', '다음 진료일', '진료 날짜와 하루 전 알림', 'pro', ['visitReport']],
+    ['reports', '리포트 보관함', '월간 리포트 목록', 'pro', ['report']],
+    ['report', '월간 리포트', '한 달 기록을 정리한 리포트', 'pro', []],
+    ['dataConsent', '개인 데이터 · 동의', '검사 결과와 기록을 연결할지 데이터마다 선택', 'pro', []],
+    ['withdraw', '회원 탈퇴', '30일 안에 다시 로그인하면 되살릴 수 있어요', 'pro', []],
+  ]},
+];
+const MAIN = [['start', '앱 열기'], ['survey', '설문 2분'], ['surveyResult', '내 유형 미리보기'], ['login', '가입'], ['home', '오늘 기록'], ['medFlow', '약효 흐름'], ['insights', '패턴 알아차림'], ['visitReport', '진료 준비']];
+
+const byId = {};
+GROUPS.forEach((g) => g.items.forEach((it, i) => { byId[it[0]] = { it, g, n: i + 1 }; }));
+const opt = { lang: 'ko', os: 'ios' };
+try { Object.assign(opt, JSON.parse(localStorage.getItem('flow.opt') || '{}')); } catch {}
+
+const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+function appUrl(id) {
+  const [code, , , user, , params, openAs] = byId[id].it;
+  const q = new URLSearchParams({ screen: openAs || code });
+  if (user) q.set('user', user);
+  if (params && !openAs) q.set('p', JSON.stringify(params));
+  if (opt.lang !== 'ko') q.set('lang', opt.lang);
+  if (opt.os !== 'ios') q.set('os', opt.os);
+  return '/?' + q;
+}
+const img = (id) => `/flow/img/${id}.jpg`;
+
+document.getElementById('count').textContent = Object.keys(byId).length;
+document.getElementById('toc').innerHTML = GROUPS.map((g) => `<a href="#g-${g.id}">${esc(g.name)}</a>`).join('');
+document.getElementById('strip').innerHTML = MAIN.map(([id, cap], i) => `${i ? '<span class="ar" aria-hidden="true">→</span>' : ''}<a class="st" href="#s-${id}"><img src="${img(id)}" alt="" loading="lazy"><b>${i + 1}. ${esc(cap)}</b><span>${esc(byId[id].it[1])}</span></a>`).join('');
+
+function render() {
+  document.getElementById('groups').innerHTML = GROUPS.map((g) => `
+    <section class="grp" id="g-${g.id}">
+      <h2>${esc(g.name)} <small>${g.items.length}개 화면</small></h2>
+      <p>${esc(g.desc)}</p>
+      <div class="cards">${g.items.map(([id, name, desc, , to], i) => `
+        <article class="card" id="s-${id}">
+          <button class="shot" data-zoom="${id}" aria-label="${esc(name)} 크게 보기"><img src="${img(id)}" alt="${esc(name)} 화면" loading="lazy"></button>
+          <div class="body">
+            <span class="num">${i + 1}</span>
+            <h3>${esc(name)}</h3>
+            <p class="desc">${esc(desc)}</p>
+            <code>${id}</code>
+            ${to.length ? `<div class="to">이동 → ${to.filter((t) => byId[t]).map((t) => `<a href="#s-${t}">${esc(byId[t].it[1])}</a>`).join('')}</div>` : ''}
+            <a class="go" href="${appUrl(id)}" target="_blank" rel="noopener">앱에서 열기 ↗</a>
+          </div>
+        </article>`).join('')}
+      </div>
+    </section>`).join('');
+}
+render();
+
+for (const k of ['lang', 'os']) {
+  const seg = document.getElementById(k);
+  const sync = () => seg.querySelectorAll('button').forEach((b) => b.setAttribute('aria-pressed', b.dataset.v === opt[k]));
+  sync();
+  seg.addEventListener('click', (e) => {
+    const v = e.target.closest('button')?.dataset.v; if (!v) return;
+    opt[k] = v; sync(); render();
+    try { localStorage.setItem('flow.opt', JSON.stringify(opt)); } catch {}
+  });
+}
+
+const dlg = document.getElementById('zoom');
+document.addEventListener('click', (e) => {
+  const z = e.target.closest('[data-zoom]');
+  if (z) { dlg.querySelector('img').src = img(z.dataset.zoom); dlg.querySelector('p').textContent = byId[z.dataset.zoom].it[1]; dlg.showModal(); return; }
+  if (e.target === dlg || e.target.closest('dialog')) dlg.close();
+});
+</script>
+</body>
+</html>

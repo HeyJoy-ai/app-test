@@ -10,6 +10,15 @@ import Feedback, { FEEDBACK_URL, downloadFeedback, savedFeedback } from './feedb
 const mods = import.meta.glob('./screens/*.jsx', { eager: true });
 export const SCREENS = Object.assign({}, ...Object.values(mods).map((m) => m.default));
 
+// 화면 흐름도(/flow/)에서 화면 바로 열기: ?screen=home&user=pro&lang=en&os=android  (params 는 &p={"kind":"med"})
+if (typeof location !== 'undefined') {
+  const q = new URLSearchParams(location.search);
+  const user = q.get('user'), screen = q.get('screen'), lang = q.get('lang'), os = q.get('os') === 'android' ? 'android' : 'ios';
+  if (user && PERSONAS.some((x) => x.id === user)) loadState(personaState(user, os, PROFILES[lang] ? lang : undefined));
+  else if (lang || os !== 'ios') set({ ...(PROFILES[lang] ? { locale: lang } : {}), os });
+  if (screen && SCREENS[screen]) { let p; try { p = JSON.parse(q.get('p') || 'null') || undefined; } catch { /* 잘못된 값은 무시 */ } reset(screen, p, 'none'); }
+}
+
 function Missing({ name }) {
   return (
     <Screen header={<TopBar title={name} />}>
@@ -125,6 +134,7 @@ function DevPanel({ open }) {
         <strong>테스트 패널</strong>
         <span>앱에는 없는 시연용 조작판이에요</span>
         <button className="fbopen" onClick={() => window.dispatchEvent(new Event('curatio-feedback-open'))}>💬 의견 남기기</button>
+        <a className="flowlink" href="/flow/" target="_blank" rel="noopener">🗺 화면 흐름도 보기 ↗</a>
       </header>
       <section>
         <h4>지금 화면</h4>
