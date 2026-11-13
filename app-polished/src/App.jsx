@@ -4,7 +4,7 @@ import { PERSONAS, personaState } from './demo.js';
 import { clockHM, missing, t } from './i18n.js';
 import { Screen, TopBar, systemBack } from './ui.jsx';
 import { PROFILES } from './profiles.js';
-import Feedback, { FEEDBACK_URL, downloadFeedback, savedFeedback } from './feedback.jsx';
+import Feedback from './feedback.jsx';
 
 // screens/*.jsx 가 export default { 화면이름: 컴포넌트 } 를 내보내면 자동 등록된다
 const mods = import.meta.glob('./screens/*.jsx', { eager: true });
@@ -121,13 +121,6 @@ function DevPanel({ open }) {
   const s = useStore();
   const top = current();
   const names = Object.keys(SCREENS);
-  const [fbCount, setFbCount] = useState(0);
-  useEffect(() => {
-    const sync = () => setFbCount(savedFeedback().length);
-    sync();
-    window.addEventListener('curatio-feedback', sync);
-    return () => window.removeEventListener('curatio-feedback', sync);
-  }, []);
   return (
     <aside className={`dev${open ? ' show' : ''}`} aria-label="테스트 패널">
       <header>
@@ -185,13 +178,6 @@ function DevPanel({ open }) {
           <button onClick={() => go('lock', { kind: 'reaction' })}>🩺 약 먹은 뒤 반응</button>
           <button onClick={() => go('lock', { kind: 'checkin' })}>🙂 기분 체크</button>
           <button onClick={() => go('lock', { kind: 'miss' })}>🥺 기록이 뜸할 때</button>
-        </div>
-      </section>
-      <section>
-        <h4>받은 의견</h4>
-        <div className="who">이 기기에 <b>{fbCount}개</b> · {FEEDBACK_URL ? '구글 시트로도 보내요' : '구글 시트는 아직 연결 안 됨'}</div>
-        <div className="btns">
-          <button disabled={!fbCount} onClick={downloadFeedback}>⬇ 표 파일(CSV)로 받기</button>
         </div>
       </section>
       {import.meta.env.DEV && s.locale !== 'ko' && <MissingI18n />}

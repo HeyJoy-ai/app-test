@@ -5,7 +5,7 @@ import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 // 주소: tools/feedback-sheet.gs 를 구글 시트에 붙여 배포하면 나오는 웹 앱 주소.
 // Vercel 환경 변수 VITE_FEEDBACK_URL 로 넣거나, 아래 상수에 직접 적는다.
 const SHEET_URL = 'https://script.google.com/macros/s/AKfycbwrR2STG60BSImSVxxt-yN0d2MgRnwYjnFlYixsso2aCpP0I4xODqsu16zjuiRiemBF/exec';
-export const FEEDBACK_URL = import.meta.env.VITE_FEEDBACK_URL || SHEET_URL;
+const FEEDBACK_URL = import.meta.env.VITE_FEEDBACK_URL || SHEET_URL;
 
 const KEY = 'curatio.feedback';
 const TYPES = ['bug', 'idea', 'etc'];
@@ -42,26 +42,11 @@ const TEXT = {
   },
 };
 
-export function savedFeedback() {
+function savedFeedback() {
   try { return JSON.parse(localStorage.getItem(KEY) || '[]'); } catch { return []; }
 }
 function keep(item) {
   try { localStorage.setItem(KEY, JSON.stringify([...savedFeedback(), item])); } catch { /* 저장이 막힌 브라우저 */ }
-  window.dispatchEvent(new Event('curatio-feedback')); // 테스트 패널의 개수 갱신
-}
-
-// 받은 의견을 표 파일로. 엑셀이 한글을 읽도록 BOM을 붙인다
-const COLS = [['at', '시각'], ['type', '종류'], ['text', '내용'], ['name', '이름'], ['screenLabel', '화면'], ['part', '고른 곳'], ['pos', '위치'], ['screen', '화면 코드'], ['locale', '언어'], ['os', '기기'], ['user', '데모 사용자'], ['sent', '시트 전송'], ['url', '주소'], ['ua', '브라우저']];
-export function downloadFeedback() {
-  // = + - @ 로 시작하는 글이 엑셀에서 수식으로 실행되지 않게 앞에 ' 를 붙인다
-  const cell = (v) => { const t = String(v ?? ''); return `"${(/^[=+\-@]/.test(t) ? "'" + t : t).replace(/"/g, '""')}"`; };
-  const rows = [COLS.map(([, h]) => cell(h)), ...savedFeedback().map((r) => COLS.map(([k]) => cell(r[k])))];
-  const blob = new Blob(['﻿' + rows.map((r) => r.join(',')).join('\r\n')], { type: 'text/csv;charset=utf-8' });
-  const a = document.createElement('a');
-  a.href = URL.createObjectURL(blob);
-  a.download = `curatio-feedback-${new Date().toISOString().slice(0, 10)}.csv`;
-  a.click();
-  setTimeout(() => URL.revokeObjectURL(a.href), 1000);
 }
 
 // 누른 곳을 사람이 읽을 이름으로: 「글로 쓰기」 버튼
