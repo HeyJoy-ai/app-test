@@ -315,10 +315,29 @@ select.input { appearance: none; background: #fff url("data:image/svg+xml,%3Csvg
 .dev header .fbopen:hover { background: #F7CF62; }
 .dev header .flowlink { margin-top: 6px; display: grid; place-items: center; min-height: 40px; border-radius: 10px; background: var(--fill); color: var(--ink2); font-size: 14px; font-weight: 600; }
 .dev header .flowlink:hover { background: var(--line); }
-.fbdim { position: fixed; inset: 0; z-index: 200; background: rgba(0,0,0,.45); display: grid; place-items: center; padding: 16px; }
+.fbfab[aria-pressed='true'] { background: var(--ink); color: #fff; box-shadow: 0 0 0 4px rgba(25,31,40,.2), 0 8px 24px rgba(0,0,0,.25); }
+/* 고르는 동안: 폰 화면 위 커서가 말풍선으로 바뀐다. 끝(꼬리)이 누르는 지점 */
+body.fb-picking .phone .viewport, body.fb-picking .phone .viewport * { cursor: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='34' height='34' viewBox='0 0 34 34'><path d='M5 2h25a3 3 0 0 1 3 3v15a3 3 0 0 1-3 3H14l-11 9 2-9a3 3 0 0 1-3-3V5a3 3 0 0 1 3-3z' fill='%23F2C34B' stroke='%23191F28' stroke-width='1.6' stroke-linejoin='round'/><circle cx='11' cy='12.5' r='1.9' fill='%23191F28'/><circle cx='17.5' cy='12.5' r='1.9' fill='%23191F28'/><circle cx='24' cy='12.5' r='1.9' fill='%23191F28'/></svg>") 3 32, crosshair !important; }
+body.fb-picking .phone { box-shadow: 0 0 0 10px #111, 0 0 0 14px var(--yellow), 0 30px 60px rgba(0,0,0,.25); }
+.fbhl { position: fixed; z-index: 199; pointer-events: none; border: 2.5px solid var(--yellow); border-radius: 10px; background: rgba(242,195,75,.16); box-shadow: 0 0 0 9999px rgba(0,0,0,0); transition: all .08s ease-out; }
+.fbpin { position: fixed; z-index: 199; pointer-events: none; width: 34px; height: 34px; margin: -32px 0 0 -3px; background: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='34' height='34' viewBox='0 0 34 34'><path d='M5 2h25a3 3 0 0 1 3 3v15a3 3 0 0 1-3 3H14l-11 9 2-9a3 3 0 0 1-3-3V5a3 3 0 0 1 3-3z' fill='%23F2C34B' stroke='%23191F28' stroke-width='1.6' stroke-linejoin='round'/><circle cx='11' cy='12.5' r='1.9' fill='%23191F28'/><circle cx='17.5' cy='12.5' r='1.9' fill='%23191F28'/><circle cx='24' cy='12.5' r='1.9' fill='%23191F28'/></svg>") no-repeat; filter: drop-shadow(0 2px 4px rgba(0,0,0,.3)); }
+.fbbar { position: fixed; top: 16px; left: 50%; transform: translateX(-50%); z-index: 220; display: flex; align-items: center; gap: 8px; padding: 8px 8px 8px 18px; border-radius: 16px; background: var(--ink); color: #fff; box-shadow: 0 10px 30px rgba(0,0,0,.3); max-width: calc(100vw - 24px); }
+.fbbar .msg { font-size: 15px; font-weight: 600; white-space: nowrap; }
+.fbbar button { height: 38px; padding: 0 12px; border-radius: 10px; background: rgba(255,255,255,.14); color: #fff; font-size: 14px; font-weight: 500; white-space: nowrap; }
+.fbbar button:hover { background: rgba(255,255,255,.24); }
+.fbbar .x { background: none; color: #C9CFD6; }
+/* 의견 쓰는 동안에도 고른 곳이 보이게: 어둡게 덮지 않고, 넓은 화면에서는 폰 옆(오른쪽)에 띄운다 */
+.fbdim { position: fixed; inset: 0; z-index: 200; background: rgba(0,0,0,.18); display: grid; place-items: center end; padding: 24px; }
+.fbdim.pinned { background: transparent; }
+.fbdim.pinned .fb { width: 400px; box-shadow: 0 0 0 1px rgba(0,0,0,.06), 0 18px 50px rgba(0,0,0,.28); }
 .fb { width: 100%; max-width: 440px; max-height: 100%; overflow-y: auto; background: #fff; border-radius: 20px; padding: 22px 20px 18px; display: flex; flex-direction: column; gap: 12px; box-shadow: 0 20px 60px rgba(0,0,0,.3); }
 .fb h3 { margin: 0; font-size: 19px; font-weight: 700; }
 .fb .fbsub { margin: -6px 0 0; font-size: 14px; line-height: 21px; color: var(--muted); }
+.fb .fbpart { display: flex; align-items: center; gap: 10px; padding: 12px 12px 12px 14px; border-radius: 12px; background: #FFF7E0; border: 1px solid #F2DDA0; }
+.fb .fbpart > div { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.fb .fbpart span { font-size: 12px; color: var(--orange-ink); font-weight: 600; }
+.fb .fbpart b { font-size: 15px; line-height: 21px; font-weight: 600; color: var(--ink); overflow-wrap: anywhere; }
+.fb .fbpart button { flex: none; height: 34px; padding: 0 12px; border-radius: 9px; background: #fff; border: 1px solid #E8D59C; font-size: 13px; font-weight: 600; color: var(--ink2); }
 .fb .fbtypes { display: flex; flex-wrap: wrap; gap: 6px; }
 .fb .fbtypes button { min-height: 38px; padding: 6px 14px; border-radius: 19px; background: var(--fill); color: var(--ink2); font-size: 14px; font-weight: 500; }
 .fb .fbtypes button[aria-checked='true'] { background: var(--teal); color: #fff; font-weight: 600; }
@@ -343,8 +362,16 @@ select.input { appearance: none; background: #fff url("data:image/svg+xml,%3Csvg
   .fbfab .lbl { display: none; }
   .fbfab .short { display: inline; }
 }
+@media (max-width: 1000px) {
+  .fbdim { place-items: end center; padding: 0 0 16px; }
+  .fbdim.top { place-items: start center; padding: 16px 0 0; }
+}
 @media (max-width: 520px) {
+  .fbbar { top: 8px; padding: 6px 6px 6px 12px; gap: 4px; flex-wrap: wrap; justify-content: center; }
+  .fbbar .msg { width: 100%; text-align: center; font-size: 14px; padding: 2px 0 4px; }
   .fbdim { place-items: end center; padding: 0; }
+  .fbdim.top { place-items: start center; }
+  .fbdim.top .fb { border-radius: 0 0 20px 20px; padding-bottom: 18px; }
   .fb { max-width: none; border-radius: 20px 20px 0 0; padding-bottom: calc(18px + env(safe-area-inset-bottom)); }
 }
 
