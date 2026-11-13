@@ -4,6 +4,7 @@ import { PERSONAS, personaState } from './demo.js';
 import { clockHM, missing, t } from './i18n.js';
 import { Screen, TopBar, systemBack } from './ui.jsx';
 import { PROFILES } from './profiles.js';
+import Feedback, { FEEDBACK_URL, downloadFeedback, savedFeedback } from './feedback.jsx';
 
 // screens/*.jsx 가 export default { 화면이름: 컴포넌트 } 를 내보내면 자동 등록된다
 const mods = import.meta.glob('./screens/*.jsx', { eager: true });
@@ -84,7 +85,8 @@ export default function App() {
         </div>
       </div>
       {DEMO && <DevPanel open={devOpen} />}
-      {DEMO && <button className="devfab" onClick={() => setDevOpen((x) => !x)} aria-label="개발 패널">⚙</button>}
+      {DEMO && <button className="devfab" onClick={() => setDevOpen((x) => !x)} aria-label="테스트 패널">⚙</button>}
+      {DEMO && <Feedback locale={s.locale} ctx={() => { const st = getState(); const c = current(); return { screen: c.name, screenLabel: SCREENS[c.name]?.label || c.name, locale: st.locale, os: st.os, user: st.account?.nickname || '' }; }} />}
     </div>
   );
 }
@@ -99,8 +101,8 @@ const SIMS = [
   ['sessionExpired', '로그인 만료'],
 ];
 
-// 개발 패널은 개발 서버나 시연 주소(?demo)에서만. 출시 빌드에는 보이지 않는다
-const DEMO = import.meta.env.DEV || (typeof location !== 'undefined' && new URLSearchParams(location.search).has('demo'));
+// 지금은 시연용 목업이라 테스트 패널 · 의견 버튼을 배포 주소에서도 보인다. 주소에 ?app 을 붙이면 앱만 보인다
+const DEMO = !(typeof location !== 'undefined' && new URLSearchParams(location.search).has('app'));
 
 // 화면 캡처 스크립트용 (개발 서버에서만). 파라미터가 있는 화면 이동 · 상태 바꾸기에 쓴다.
 if (import.meta.env.DEV && typeof window !== 'undefined') window.__dev = { go, reset, set, merge, loadState, resetAll, personaState, getState };
@@ -110,60 +112,77 @@ function DevPanel({ open }) {
   const s = useStore();
   const top = current();
   const names = Object.keys(SCREENS);
+  const [fbCount, setFbCount] = useState(0);
+  useEffect(() => {
+    const sync = () => setFbCount(savedFeedback().length);
+    sync();
+    window.addEventListener('curatio-feedback', sync);
+    return () => window.removeEventListener('curatio-feedback', sync);
+  }, []);
   return (
-    <aside className={`dev${open ? ' show' : ''}`} aria-label="개발 패널">
-      <div>
+    <aside className={`dev${open ? ' show' : ''}`} aria-label="테스트 패널">
+      <header>
+        <strong>테스트 패널</strong>
+        <span>앱에는 없는 시연용 조작판이에요</span>
+      </header>
+      <section>
         <h4>지금 화면</h4>
-        <div className="now">{SCREENS[top.name]?.label || top.name} · {top.name}{top.params ? ` ${JSON.stringify(top.params)}` : ''}</div>
-        <select className="mt8" value="" onChange={(e) => e.target.value && go(e.target.value)} aria-label="화면으로 이동">
-          <option value="">화면으로 바로 가기…</option>
+        <div className="now"><b>{SCREENS[top.name]?.label || top.name}</b><code>{top.name}{top.params ? ` ${JSON.stringify(top.params)}` : ''}</code></div>
+        <select value="" onChange={(e) => e.target.value && go(e.target.value)} aria-label="화면으로 이동">
+          <option value="">다른 화면으로 바로 가기…</option>
           {names.map((n) => <option key={n} value={n}>{SCREENS[n].label ? `${SCREENS[n].label} · ${n}` : n}</option>)}
         </select>
-      </div>
-      <div>
-        <h4>사용자</h4>
         <div className="btns">
-          <button onClick={() => resetAll()}>🌱 처음 설치 (빈 상태)</button>
-          {PERSONAS.map((x) => <button key={x.id} data-persona={x.id} onClick={() => loadState(personaState(x.id, s.os))}>{x.label}</button>)}
+          <button onClick={systemBack}>◀ 뒤로</button>
+          <button onClick={() => reset(getState().account ? 'home' : 'start')}>⌂ 처음 화면</button>
         </div>
-        <div className="tiny mt8" style={{ color: '#99A3AE' }}>{s.account ? `${s.account.nickname} · 기록 ${s.records.length}개` : '로그인 안 함'}</div>
-      </div>
-      <div>
+      </section>
+      <section>
+        <h4>사용자 바꾸기</h4>
+        <div className="who">{s.account ? <>지금: <b>{s.account.nickname}</b> · 기록 {s.records.length}개</> : '지금: 로그인 안 함'}</div>
+        <div className="list">
+          <button onClick={() => resetAll()}><b>🌱 처음 설치</b><span>아무 기록도 없는 빈 상태</span></button>
+          {PERSONAS.map((x) => { const [name, ...rest] = x.label.split(' · '); return <button key={x.id} data-persona={x.id} onClick={() => loadState(personaState(x.id, s.os))}><b>{name}</b><span>{rest.join(' · ')}</span></button>; })}
+        </div>
+      </section>
+      <section>
         <h4>언어 · 나라</h4>
         <div className="btns">
           {Object.entries(PROFILES).map(([k, p]) => <button key={k} aria-pressed={s.locale === k} onClick={() => set({ locale: k })}>{p.flag} {p.label}</button>)}
         </div>
-      </div>
-      <div>
+      </section>
+      <section>
         <h4>기기</h4>
         <div className="btns">
           <button aria-pressed={s.os === 'ios'} onClick={() => set({ os: 'ios' })}>iOS</button>
           <button aria-pressed={s.os === 'android'} onClick={() => set({ os: 'android' })}>Android</button>
         </div>
-      </div>
-      <div>
-        <h4>상황 만들기</h4>
+      </section>
+      <section>
+        <h4>상황 만들기 <small>누르면 켜지고, 다시 누르면 꺼져요</small></h4>
         <div className="btns">
           {SIMS.map(([k, label]) => <button key={k} aria-pressed={!!s.sim[k]} onClick={() => merge('sim', { [k]: !s.sim[k] })}>{label}</button>)}
+        </div>
+        <div className="btns">
           <button onClick={() => { const cut = new Date(); cut.setDate(cut.getDate() - 1); cut.setHours(0, 0, 0, 0); set((st) => ({ records: st.records.filter((r) => new Date(r.at) < cut) })); }}>최근 이틀 기록 비우기</button>
         </div>
-      </div>
-      <div>
-        <h4>알림 미리보기 (잠금 화면)</h4>
+      </section>
+      <section>
+        <h4>알림 미리보기 <small>잠금 화면</small></h4>
         <div className="btns">
           <button onClick={() => go('lock', { kind: 'med' })}>💊 복약 시간</button>
           <button onClick={() => go('lock', { kind: 'reaction' })}>🩺 약 먹은 뒤 반응</button>
           <button onClick={() => go('lock', { kind: 'checkin' })}>🙂 기분 체크</button>
           <button onClick={() => go('lock', { kind: 'miss' })}>🥺 기록이 뜸할 때</button>
         </div>
-      </div>
-      <div>
-        <h4>이동</h4>
+      </section>
+      <section>
+        <h4>받은 의견</h4>
+        <div className="who">이 기기에 <b>{fbCount}개</b> · {FEEDBACK_URL ? '구글 시트로도 보내요' : '구글 시트는 아직 연결 안 됨'}</div>
         <div className="btns">
-          <button onClick={systemBack}>◀ 뒤로</button>
-          <button onClick={() => reset(getState().account ? 'home' : 'start')}>⌂ 처음 화면</button>
+          <button disabled={!fbCount} onClick={downloadFeedback}>⬇ 표 파일(CSV)로 받기</button>
         </div>
-      </div>
+      </section>
       {import.meta.env.DEV && s.locale !== 'ko' && <MissingI18n />}
     </aside>
   );
@@ -175,8 +194,8 @@ function MissingI18n() {
   if (!list.length) return null;
   return (
     <details>
-      <summary className="tiny" style={{ color: '#F2C34B', cursor: 'pointer' }}>번역 없는 문구 {list.length}개</summary>
-      <pre style={{ whiteSpace: 'pre-wrap', fontSize: 11, color: '#99A3AE' }}>{list.join('\n')}</pre>
+      <summary className="tiny" style={{ color: '#8A4B00', cursor: 'pointer' }}>번역 없는 문구 {list.length}개</summary>
+      <pre style={{ whiteSpace: 'pre-wrap', fontSize: 12, color: '#4E5968' }}>{list.join('\n')}</pre>
     </details>
   );
 }

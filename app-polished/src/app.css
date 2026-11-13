@@ -278,20 +278,67 @@ select.input { appearance: none; background: #fff url("data:image/svg+xml,%3Csvg
 .week .pillmark.on { background: var(--teal-soft); color: var(--teal); }
 .week .future { opacity: .45; }
 
-/* ---------- 개발 패널 ---------- */
-.dev { width: 300px; max-height: 844px; overflow-y: auto; flex: none; background: #1F2933; color: #E5E8EB; border-radius: 16px; padding: 16px; font-size: 13px; display: flex; flex-direction: column; gap: 14px; letter-spacing: 0; }
-.dev h4 { margin: 0 0 6px; font-size: 12px; color: #99A3AE; font-weight: 600; }
+/* ---------- 테스트 패널 (앱 밖) ---------- */
+.dev { width: 340px; max-height: 844px; overflow-y: auto; flex: none; background: #fff; color: var(--ink); border: 1px solid var(--line); border-radius: 16px; font-size: 14px; line-height: 20px; display: flex; flex-direction: column; letter-spacing: -0.01em; box-shadow: 0 10px 30px rgba(0,0,0,.08); }
+.dev header { padding: 16px 18px 14px; border-bottom: 1px solid var(--line); display: flex; flex-direction: column; gap: 2px; }
+.dev header strong { font-size: 16px; font-weight: 700; }
+.dev header span { font-size: 13px; color: var(--muted); }
+.dev section, .dev details { padding: 14px 18px; border-bottom: 1px solid var(--line); display: flex; flex-direction: column; gap: 8px; }
+.dev section:last-child { border-bottom: 0; }
+.dev h4 { margin: 0; font-size: 14px; font-weight: 700; color: var(--ink); display: flex; align-items: baseline; gap: 6px; flex-wrap: wrap; }
+.dev h4 small { font-size: 12px; font-weight: 500; color: var(--muted); }
 .dev .btns { display: flex; flex-wrap: wrap; gap: 6px; }
-.dev button { height: 30px; padding: 0 10px; border-radius: 8px; background: #323F4B; color: #E5E8EB; font-size: 12px; }
-.dev button[aria-pressed='true'] { background: var(--teal); color: #fff; }
-.dev select { width: 100%; height: 32px; border-radius: 8px; background: #323F4B; color: #E5E8EB; border: 0; padding: 0 8px; font-size: 12px; }
-.dev .now { font-size: 12px; color: #99E2D4; }
+.dev button { min-height: 36px; padding: 6px 12px; border-radius: 10px; background: var(--fill); color: var(--ink2); font-size: 14px; font-weight: 500; border: 1px solid transparent; }
+.dev button:hover { background: var(--line); }
+.dev button:disabled { opacity: .45; cursor: default; }
+.dev button[aria-pressed='true'] { background: var(--teal); color: #fff; font-weight: 600; }
+.dev button[aria-pressed='true']::before { content: '✓ '; }
+.dev .list { display: flex; flex-direction: column; gap: 6px; }
+.dev .list button { display: flex; flex-direction: column; align-items: flex-start; gap: 1px; width: 100%; padding: 8px 12px; text-align: left; background: #fff; border-color: var(--line); }
+.dev .list button:hover { background: var(--soft); border-color: var(--line2); }
+.dev .list b { font-size: 14px; font-weight: 600; color: var(--ink); }
+.dev .list span { font-size: 13px; color: var(--muted); }
+.dev select { width: 100%; height: 40px; border-radius: 10px; background: #fff; color: var(--ink); border: 1px solid var(--line2); padding: 0 10px; font-size: 14px; }
+.dev .now { display: flex; flex-direction: column; gap: 2px; padding: 10px 12px; border-radius: 10px; background: var(--teal-soft); }
+.dev .now b { font-size: 15px; font-weight: 700; color: var(--teal-ink); }
+.dev .now code { font-family: ui-monospace, Menlo, monospace; font-size: 12px; color: var(--ink3); word-break: break-all; letter-spacing: 0; }
+.dev .who { font-size: 13px; color: var(--ink3); }
+.dev .who b { color: var(--ink); font-weight: 600; }
 .devfab { display: none; }
+
+/* ---------- 의견 남기기 (앱 밖) ---------- */
+.fbfab { position: fixed; right: 20px; bottom: 20px; z-index: 101; display: flex; align-items: center; gap: 6px; height: 46px; padding: 0 18px; border-radius: 23px; background: var(--ink); color: #fff; font-size: 15px; font-weight: 600; box-shadow: 0 6px 20px rgba(0,0,0,.22); }
+.fbfab:hover { background: #000; }
+.fbdim { position: fixed; inset: 0; z-index: 200; background: rgba(0,0,0,.45); display: grid; place-items: center; padding: 16px; }
+.fb { width: 100%; max-width: 440px; max-height: 100%; overflow-y: auto; background: #fff; border-radius: 20px; padding: 22px 20px 18px; display: flex; flex-direction: column; gap: 12px; box-shadow: 0 20px 60px rgba(0,0,0,.3); }
+.fb h3 { margin: 0; font-size: 19px; font-weight: 700; }
+.fb .fbsub { margin: -6px 0 0; font-size: 14px; line-height: 21px; color: var(--muted); }
+.fb .fbtypes { display: flex; flex-wrap: wrap; gap: 6px; }
+.fb .fbtypes button { min-height: 38px; padding: 6px 14px; border-radius: 19px; background: var(--fill); color: var(--ink2); font-size: 14px; font-weight: 500; }
+.fb .fbtypes button[aria-checked='true'] { background: var(--teal); color: #fff; font-weight: 600; }
+.fb textarea, .fb input { width: 100%; border: 1px solid var(--line2); border-radius: 12px; padding: 12px 14px; font-size: 16px; line-height: 24px; background: #fff; resize: vertical; }
+.fb textarea:focus, .fb input:focus { outline: 2px solid var(--teal); outline-offset: 0; border-color: var(--teal); }
+.fb .fbctx { margin: 0; font-size: 13px; color: var(--muted); }
+.fb .fbctx b { color: var(--ink2); font-weight: 600; }
+.fb .fbrow { display: flex; gap: 8px; margin-top: 4px; }
+.fb .fbrow button { flex: 1; height: 50px; border-radius: 14px; font-size: 16px; font-weight: 600; }
+.fb .fbrow .ghost { background: var(--fill); color: var(--ink2); }
+.fb .fbrow .main { background: var(--teal); color: #fff; }
+.fb .fbrow .main:disabled { background: var(--line2); cursor: default; }
+.fb .fbmsg { margin: 0; padding: 14px; border-radius: 12px; font-size: 15px; line-height: 22px; background: var(--teal-soft); color: var(--teal-ink); }
+.fb .fbmsg.local, .fb .fbmsg.fail { background: var(--orange-soft); color: var(--orange-ink); }
+
 @media (max-width: 1000px) {
-  .dev { position: fixed; right: 12px; bottom: 64px; z-index: 100; max-height: 70vh; display: none; box-shadow: 0 10px 40px rgba(0,0,0,.4); }
+  .dev { position: fixed; right: 12px; top: 12px; bottom: 12px; z-index: 100; max-width: calc(100vw - 24px); max-height: none; display: none; box-shadow: 0 10px 40px rgba(0,0,0,.35); }
   .dev.show { display: flex; }
-  /* 탭 바(MY)를 가리지 않게 오른쪽 가장자리 가운데에 작게 */
-  .devfab { display: grid; place-items: center; position: fixed; right: 0; top: 45%; z-index: 101; width: 28px; height: 44px; border-radius: 12px 0 0 12px; background: #1F2933; color: #fff; font-size: 15px; opacity: .55; }
+  /* 탭 바(MY)를 가리지 않게 오른쪽 가장자리 가운데에 작게. 그 아래에 의견 버튼 */
+  .devfab { display: grid; place-items: center; position: fixed; right: 0; top: 40%; z-index: 101; width: 32px; height: 44px; border-radius: 12px 0 0 12px; background: #1F2933; color: #fff; font-size: 16px; opacity: .7; }
+  .fbfab { right: 0; bottom: auto; top: calc(40% + 50px); width: 32px; height: 44px; padding: 0; justify-content: center; border-radius: 12px 0 0 12px; background: #1F2933; opacity: .7; box-shadow: none; font-size: 15px; }
+  .fbfab .lbl { display: none; }
+}
+@media (max-width: 520px) {
+  .fbdim { place-items: end center; padding: 0; }
+  .fb { max-width: none; border-radius: 20px 20px 0 0; padding-bottom: calc(18px + env(safe-area-inset-bottom)); }
 }
 
 /* 토스트는 늘 위에: 아래 고정 버튼 · + 버튼 · 화면 끝에 있는 카드 버튼(대화 정리 · MMTI 결과 등)을 가리지 않게. 위쪽 머리줄은 2.8초만 덮는다 */
