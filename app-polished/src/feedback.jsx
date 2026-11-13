@@ -4,7 +4,7 @@ import { useEffect, useRef, useState } from 'react';
 // 받은 의견은 ① 이 기기(localStorage)에 늘 저장하고 ② 주소가 있으면 구글 시트로도 보낸다.
 // 주소: tools/feedback-sheet.gs 를 구글 시트에 붙여 배포하면 나오는 웹 앱 주소.
 // Vercel 환경 변수 VITE_FEEDBACK_URL 로 넣거나, 아래 상수에 직접 적는다.
-const SHEET_URL = '';
+const SHEET_URL = 'https://script.google.com/macros/s/AKfycbwrR2STG60BSImSVxxt-yN0d2MgRnwYjnFlYixsso2aCpP0I4xODqsu16zjuiRiemBF/exec';
 export const FEEDBACK_URL = import.meta.env.VITE_FEEDBACK_URL || SHEET_URL;
 
 const KEY = 'curatio.feedback';
