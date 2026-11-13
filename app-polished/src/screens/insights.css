@@ -1,0 +1,52 @@
+/* AI 탭 · 멤버십 화면 전용 */
+.icard { display: flex; flex-direction: column; gap: 14px; padding: 20px 18px; border-radius: 20px; background: #fff; }
+.icard .ttl { font-size: 18px; font-weight: 700; line-height: 26px; letter-spacing: -0.02em; }
+.ibox { display: flex; gap: 10px; padding: 14px; border-radius: 14px; background: var(--teal-soft); }
+.ratio { display: flex; flex-direction: column; gap: 8px; }
+.ratio .bar { height: 10px; border-radius: 5px; background: var(--fill); overflow: hidden; }
+.ratio .bar > span { display: block; height: 100%; border-radius: 5px; background: var(--teal); }
+.phr { display: flex; align-items: center; gap: 10px; }
+.phr .fillbar { display: flex; align-items: center; height: 40px; padding: 0 14px; border-radius: 12px; background: var(--teal-soft); color: var(--teal-ink); font-size: 14px; font-weight: 600; white-space: nowrap; min-width: max-content; line-height: 21px; letter-spacing: -0.01em; }
+.phr .fillbar.top { background: var(--teal); color: #fff; }
+.cal { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); row-gap: 6px; }
+.cal .wd { text-align: center; font-size: 13px; color: var(--muted); padding-bottom: 4px; line-height: 20px; letter-spacing: -0.01em; }
+.cal .day { display: flex; flex-direction: column; align-items: center; gap: 4px; }
+.cal .num { width: 34px; height: 34px; border-radius: 17px; display: grid; place-items: center; font-size: 14px; line-height: 21px; letter-spacing: -0.01em; }
+.cal .num.today { box-shadow: inset 0 0 0 2px var(--ink); }
+.cal .dot { width: 5px; height: 5px; border-radius: 3px; }
+.legend { display: inline-block; width: 12px; height: 12px; border-radius: 6px; }
+.stat2 { flex: 1; display: flex; flex-direction: column; gap: 2px; padding: 18px 18px 16px; border-radius: 20px; background: #fff; }
+.stat2 .big { font-size: 22px; font-weight: 700; line-height: 30px; letter-spacing: -0.03em; }
+.steps { display: flex; justify-content: space-between; position: relative; padding: 0 6px; }
+.steps::before { content: ''; position: absolute; left: 22px; right: 22px; top: 11px; height: 2px; background: var(--line); }
+.steps .s { position: relative; display: flex; flex-direction: column; align-items: center; gap: 8px; font-size: 12px; color: var(--muted); width: 64px; text-align: center; line-height: 18px; letter-spacing: -0.01em; }
+.steps .c { width: 24px; height: 24px; border-radius: 12px; background: #fff; box-shadow: inset 0 0 0 2px var(--line2); display: grid; place-items: center; }
+.steps .s.on .c { background: var(--teal); box-shadow: none; color: #fff; }
+.steps .s.now .c { background: #fff; box-shadow: inset 0 0 0 2px var(--teal); }
+.steps .s.on, .steps .s.now { color: var(--ink); font-weight: 600; }
+.axis { display: flex; flex-direction: column; gap: 8px; padding: 16px 0; border-bottom: 1px solid var(--line); }
+.axis .track { position: relative; height: 10px; border-radius: 5px; background: var(--fill); }
+.axis .track > span { position: absolute; top: -4px; width: 18px; height: 18px; border-radius: 9px; background: var(--teal); box-shadow: 0 0 0 3px #fff; transform: translateX(-50%); }
+.axis .letter { width: 32px; height: 32px; border-radius: 8px; background: var(--teal-soft); color: var(--teal-ink); display: grid; place-items: center; font-weight: 700; }
+.group { display: flex; flex-direction: column; gap: 6px; padding: 18px; border-radius: 16px; background: var(--soft); text-align: left; width: 100%; }
+.group.mine { background: var(--teal-soft); box-shadow: inset 0 0 0 2px var(--teal); }
+.hero { display: flex; flex-direction: column; gap: 6px; padding: 24px 20px; border-radius: 20px; background: linear-gradient(150deg, #0B7F70, #0A4F46); color: #fff; }
+.hero .muted { color: rgba(255,255,255,.75); }
+.scan { position: relative; height: 200px; border-radius: 16px; background: #1F2933; display: grid; place-items: center; color: #fff; overflow: hidden; }
+.scan .frame { position: absolute; inset: 40px 50px; border: 2px dashed rgba(255,255,255,.6); border-radius: 10px; }
+
+/* 유전자 결과 5단계 막대 (낮음 ~ 높음) */
+.lvl { display: grid; grid-template-columns: repeat(5, 1fr); gap: 4px; }
+.lvl span { height: 8px; border-radius: 4px; background: var(--fill); }
+.lvl span.on { background: var(--teal); }
+
+/* 진료 준비 리포트: 항목 이름 위 · 값 아래 (긴 값이 오른쪽 정렬로 여러 줄 꺾이지 않게) */
+.vrep { padding-top: 4px; padding-bottom: 4px; }
+.vrep-row { display: flex; flex-direction: column; gap: 2px; padding: 12px 0; }
+.vrep-row + .vrep-row { border-top: 1px solid var(--line); }
+.vrep-v { font-size: 17px; font-weight: 700; line-height: 25px; color: var(--ink); }
+
+/* 먼저 맞혀 보기: 나의 변화 맨 위. 답한 뒤 '내 기록' 칸을 강조 */
+.guess { border: 1.5px solid var(--teal-line); }
+.guess .stat2.on { background: var(--teal-soft); }
+.guess .stat2.on .big { color: var(--teal-ink); }

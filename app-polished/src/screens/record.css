@@ -1,0 +1,31 @@
+/* 기록 화면 전용 */
+.rseg { display: flex; gap: 4px; padding: 4px; border-radius: 12px; background: #fff; box-shadow: inset 0 0 0 1px var(--line); }
+.rseg button { flex: 1; min-height: 38px; position: relative; }
+/* 목업 크기(38px) 유지, 누르는 영역만 위아래 넓힘 */
+.rseg button::after { content: ""; position: absolute; left: 0; right: 0; top: -4px; bottom: -4px; }
+.rseg button { border-radius: 8px; font-size: 15px; font-weight: 500; color: var(--muted); line-height: 23px; letter-spacing: -0.02em; }
+.rseg button[aria-pressed='true'] { background: var(--teal); color: #fff; font-weight: 600; }
+.rsum { display: flex; }
+.rsum > span { flex: 1; display: flex; flex-direction: column; align-items: center; gap: 4px; }
+.rsum .ic { width: 44px; height: 44px; border-radius: 22px; background: var(--teal-soft); display: grid; place-items: center; color: var(--teal); }
+.rsum .ic.off { background: var(--fill); color: var(--faint); }
+.rsum .v { font-size: 15px; font-weight: 600; line-height: 23px; letter-spacing: -0.02em; }
+.tl { display: flex; flex-direction: column; gap: 10px; padding: 14px 16px 16px; }
+.tl .kind { font-size: 13px; font-weight: 600; color: var(--teal-ink); line-height: 20px; letter-spacing: -0.01em; }
+.tl .main { display: flex; align-items: center; gap: 8px; font-size: 16px; font-weight: 600; line-height: 24px; letter-spacing: -0.02em; }
+.tag { display: inline-flex; align-items: center; gap: 6px; min-height: 34px; padding: 0 12px; border-radius: 10px; box-shadow: inset 0 0 0 1px var(--line); font-size: 14px; font-weight: 500; line-height: 21px; letter-spacing: -0.01em; }
+.bubble { max-width: 82%; padding: 12px 14px; border-radius: 16px; font-size: 15px; line-height: 23px; letter-spacing: -0.02em; }
+.bubble.app { background: var(--fill); border-top-left-radius: 4px; align-self: flex-start; }
+.bubble.me { background: var(--teal); color: #fff; border-top-right-radius: 4px; align-self: flex-end; }
+.chatbar { display: flex; align-items: center; gap: 8px; padding: 8px 12px 12px; border-top: 1px solid var(--line); background: #fff; }
+.chatbar .input { height: 44px; border-radius: 22px; }
+.round { width: 44px; height: 44px; flex: none; border-radius: 22px; display: grid; place-items: center; background: var(--fill); color: var(--ink2); }
+.round.on { background: var(--teal); color: #fff; }
+.round.rec { background: var(--red); color: #fff; animation: pulse 1s infinite; }
+@keyframes pulse { 50% { box-shadow: 0 0 0 8px rgba(214,21,63,.15); } }
+/* 기록 탭 시간 줄: 기록마다 시각을 왼쪽 점과 함께 */
+.tline { position: relative; display: flex; flex-direction: column; gap: 16px; padding: 20px 0 0 22px; }
+.tline::before { content: ""; position: absolute; left: 5px; top: 30px; bottom: 24px; width: 2px; border-radius: 1px; background: var(--line); }
+.tline-item { position: relative; display: flex; flex-direction: column; gap: 8px; }
+.tline-time { font-size: 15px; font-weight: 600; line-height: 22px; letter-spacing: -0.02em; color: var(--ink2); }
+.tline-time::before { content: ""; position: absolute; left: -22px; top: 5px; width: 12px; height: 12px; border-radius: 6px; background: #fff; box-shadow: inset 0 0 0 3px var(--teal); }
