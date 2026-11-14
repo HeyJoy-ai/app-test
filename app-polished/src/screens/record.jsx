@@ -527,7 +527,8 @@ function Diary({ params }) {
         </Field>
         {isCrisis(debounced) && <CrisisCard />}
         <Btn kind={listening ? 'primary' : 'soft'} size="sm" onClick={speak} style={{ alignSelf: 'flex-start' }}><Icon name="mic" size={16} />{listening ? t('그만 듣기') : t('말로 적기')}</Btn>
-        {all.length > 0 && (
+        {/* 위기 카드가 떠 있을 땐 키워드 고르기를 숨긴다 ('혼자 견디지 않아도 돼요' 밑에 '일상 기록' 태그가 붙지 않게) */}
+        {all.length > 0 && !isCrisis(debounced) && (
           <div className="col g8">
             <span className="col g4"><span className="h3">{t('AI가 찾은 키워드')}</span><span className="tiny">{t('맞는 것만 남겨 주세요')}</span></span>
             <div className="rowx wrap g8">

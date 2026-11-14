@@ -432,3 +432,7 @@ assert.equal(isDipMoment({ type: 'mood', mood: 'tired' }), true, '보통 낮은 
 assert.equal(isDip({ type: 'mood', mood: 'tired', allDay: true }), true, '하루 종일도 처진 날로는 센다');
 
 console.log('logic check: all passed');
+// 위기 단어까지는 아닌 힘든 말도 '일상 기록'으로 흘려보내지 않는다
+assert.deepEqual(extractKeywords('또 실수해서 다 그만두고 싶다', 'ko'), ['속상함', '자책'], '또 실수 · 그만두고 싶다');
+assert.deepEqual(extractKeywords('실수 없이 잘 끝냈다', 'ko'), ['일상 기록'], '실수 없이는 자책 아님');
+console.log('logic check (adhd): passed');
