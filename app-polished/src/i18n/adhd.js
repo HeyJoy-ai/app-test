@@ -25,6 +25,10 @@ export default {
   '지금까지 고른 걸 저장할까요?': { en: 'Save what you picked so far?', ja: 'ここまで選んだ内容を保存しますか？' },
   '저장하지 않으면 남지 않아요.': { en: "If you don't save, it won't be kept.", ja: '保存しないと残りません。' },
   '쓰던 글을 저장해 뒀어요': { en: 'Draft saved', ja: '書きかけを保存しました' },
+  // R2-10 · R2-13
+  '쓰던 글은 글로 쓰기를 다시 누르면 이어서 쓸 수 있어요': { en: 'Tap Write again to continue your draft', ja: '書きかけは「書く」をもう一度押すと続きから書けます' },
+  '약 상자나 처방전에 적힌 숫자를 골라 주세요': { en: 'Pick the number on your pill box or prescription', ja: '薬の箱や処方せんの数字を選んでください' },
+  '약 상자나 처방전에 적힌 숫자를 입력해 주세요': { en: 'Enter the number on your pill box or prescription', ja: '薬の箱や処方せんの数字を入力してください' },
   // R2-6. 돌아온 날
   '오늘 약부터 하나만 눌러 줄래요? 지난 기록은 그대로 있어요.': { en: "Could you start with today's dose? Your past logs are still here.", ja: '今日の薬からひとつ押してみませんか？過去の記録はそのまま残っています。' },
   // R2-9. 4축 코드 쉬운 말

@@ -40,7 +40,7 @@ function MedEdit({ params }) {
     up({ name: m.name, dose: m.doses.includes(f.dose) ? f.dose : '' }); // 처방과 다른 용량이 몰래 저장되지 않게 직접 고르게 한다
   };
   const nameErr = tried && !f.name.trim() ? (custom ? t('약 이름을 입력해 주세요') : t('약을 골라 주세요')) : null;
-  const doseErr = tried && f.name.trim() && !f.dose.trim() ? (custom ? t('용량을 입력해 주세요') : t('용량을 골라 주세요')) : null;
+  const doseErr = tried && f.name.trim() && !f.dose.trim() ? (custom ? t('약 상자나 처방전에 적힌 숫자를 입력해 주세요') : t('약 상자나 처방전에 적힌 숫자를 골라 주세요')) : null;
   const dayErr = tried && !f.days.length ? t('먹는 요일을 하나 이상 골라 주세요') : null;
   const timeErr = f.time2 && f.time2 <= f.time ? t('2회차 시간은 1회차보다 늦게 골라 주세요') : null;
   const setTwice = (two) => up({ time2: two ? f.time2 || (f.time < '13:00' ? '13:00' : '20:00') : undefined });
