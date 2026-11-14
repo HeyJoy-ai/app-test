@@ -274,10 +274,24 @@ export function TimeWheel({ value, onChange }) {
 }
 
 // ---------- 겹쳐 뜨는 것 ----------
+// 연타 보호: 창이 뜬 직후 두 번째 탭이 배경에 떨어져 창이 말없이 닫히거나,
+// 창이 닫힌 직후 두 번째 탭이 그 아래(탭 바 등)를 누르지 않게 한다
+let swallowUntil = 0;
+if (typeof document !== 'undefined') {
+  document.addEventListener('click', (e) => { if (Date.now() < swallowUntil) { e.stopPropagation(); e.preventDefault(); } }, true);
+}
+function useTapGuard() {
+  const born = useRef(Date.now());
+  // 뜰 때(두 번째 탭이 창 안 버튼 · 배경에 떨어지지 않게)와 닫힐 때(그 아래를 누르지 않게) 잠깐 탭을 받지 않는다
+  useEffect(() => { swallowUntil = Date.now() + 350; return () => { swallowUntil = Date.now() + 350; }; }, []);
+  return (fn) => () => { if (Date.now() - born.current > 400) fn?.(); };
+}
+
 export function Sheet({ onClose, children, label }) {
   useBackHandler(onClose);
+  const guard = useTapGuard();
   return (
-    <div className="backdrop" onClick={onClose} role="dialog" aria-modal="true" aria-label={label}>
+    <div className="backdrop" onClick={guard(onClose)} role="dialog" aria-modal="true" aria-label={label}>
       <div className="sheet" onClick={(e) => e.stopPropagation()}>
         <div className="handle" />
         {children}
@@ -288,8 +302,9 @@ export function Sheet({ onClose, children, label }) {
 // actions: [{ label, kind, run }]
 export function Dialog({ title, desc, actions, onClose, children }) {
   useBackHandler(onClose);
+  const guard = useTapGuard();
   return (
-    <div className="backdrop" onClick={onClose} role="alertdialog" aria-modal="true" aria-label={title}>
+    <div className="backdrop" onClick={guard(onClose)} role="alertdialog" aria-modal="true" aria-label={title}>
       <div className="dialog" onClick={(e) => e.stopPropagation()}>
         <span className="t">{title}</span>
         {desc && <span className="d">{desc}</span>}
