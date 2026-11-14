@@ -130,7 +130,8 @@ function mmtiAnswer(id, s) {
   const m = mmti(s.survey.asrs, s.survey.concern);
   const g = groupById(m.group);
   if (id === 'group') return { text: `${t('{g}이에요.', { g: t(g.ko) })} ${t(g.desc)}`, more: { ko: 'MMTI 결과 보기', go: () => go('mmtiResult') } };
-  if (id === 'code') return { text: m.axes.map((x) => (x.mid ? `${t(x.ko)}${sep()}${t('가운데')}` : `${t(x.ko)} ${x.letter}${sep()}${t(x.score >= 60 ? x.hi : x.lo).replace(/\s*\S$/, '')}`)).join('\n') + `\n${t('4가지 축에서 어느 쪽에 가까운지를 글자 하나씩으로 줄인 거예요.')}` };
+  // '산만형 · 과부하형' 같은 이름은 딱지처럼 들려서, 축마다 '어떤 편인지'를 풀어 쓴 한 줄로 답한다
+  if (id === 'code') return { text: m.axes.map((x) => (x.mid ? `${t(x.ko)}${sep()}${t('가운데')}` : `${t(x.ko)} ${x.letter}${sep()}${t(AXIS_PLAIN[x.score >= 60 ? x.hi : x.lo])}`)).join('\n') + `\n${t('4가지 축에서 어느 쪽에 가까운지를 글자 하나씩으로 줄인 거예요.')}` };
   if (id === 'tip') {
     const top = answerTips(s.survey.asrs)[0];
     if (!top) return { text: t('자주 겪는다고 답한 어려움은 없었어요. 기록을 남기면 실제 패턴을 찾아 드려요.') };
@@ -144,11 +145,17 @@ function mmtiAnswer(id, s) {
 }
 
 const askedMemo = {};
+const AXIS_PLAIN = {
+  '집중형 F': '한 가지에 오래 머무는 편이에요', '산만형 S': '관심이 여러 곳으로 옮겨 가는 편이에요',
+  '차분형 C': '속도가 비교적 일정한 편이에요', '과열형 H': '몸과 마음이 빨리 달아오르는 편이에요',
+  '안정형 E': '감정이 비교적 고른 편이에요', '반응형 R': '감정이 크게 오르내리는 편이에요',
+  '정돈형 O': '할 일을 나눠서 처리하는 편이에요', '과부하형 L': '할 일이 쌓이면 손이 멈추는 편이에요',
+};
 function AiAsk({ params }) {
   const s = useStore();
   const kind = params?.kind === 'mmti' ? 'mmti' : 'records';
   // 답 안의 날짜를 눌러 기록을 보고 돌아와도 받은 답이 남게 (ponytail: 모듈 변수. 새로고침하면 어차피 처음부터)
-  const [asked, setAskedRaw] = useState(() => askedMemo[kind] || []);
+  const [asked, setAskedRaw] = useState(() => askedMemo[kind] || (params?.ask ? [params.ask] : [])); // MMTI 결과 '쉬운 말로 보기'는 답이 열린 채로
   const setAsked = (v) => { askedMemo[kind] = v; setAskedRaw(v); };
   const a = kind === 'records' ? analyze(s, 30) : null;
   const ready = kind === 'records' || s.survey.done;

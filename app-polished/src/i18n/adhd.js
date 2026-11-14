@@ -27,6 +27,15 @@ export default {
   '쓰던 글을 저장해 뒀어요': { en: 'Draft saved', ja: '書きかけを保存しました' },
   // R2-6. 돌아온 날
   '오늘 약부터 하나만 눌러 줄래요? 지난 기록은 그대로 있어요.': { en: "Could you start with today's dose? Your past logs are still here.", ja: '今日の薬からひとつ押してみませんか？過去の記録はそのまま残っています。' },
+  // R2-9. 4축 코드 쉬운 말
+  '한 가지에 오래 머무는 편이에요': { en: 'You tend to stay on one thing for a long time', ja: 'ひとつのことに長くとどまるほうです' },
+  '관심이 여러 곳으로 옮겨 가는 편이에요': { en: 'Your attention tends to move between things', ja: '関心があちこちに移るほうです' },
+  '속도가 비교적 일정한 편이에요': { en: 'Your pace tends to stay steady', ja: 'ペースが比較的一定なほうです' },
+  '몸과 마음이 빨리 달아오르는 편이에요': { en: 'You tend to rev up quickly', ja: '心も体もすぐに熱くなるほうです' },
+  '감정이 비교적 고른 편이에요': { en: 'Your feelings tend to stay even', ja: '気持ちが比較的安定しているほうです' },
+  '감정이 크게 오르내리는 편이에요': { en: 'Your feelings tend to swing widely', ja: '気持ちの上下が大きいほうです' },
+  '할 일을 나눠서 처리하는 편이에요': { en: 'You tend to break tasks into pieces', ja: 'やることを分けて片づけるほうです' },
+  '할 일이 쌓이면 손이 멈추는 편이에요': { en: 'You tend to freeze when tasks pile up', ja: 'やることが溜まると手が止まるほうです' },
   // I. 이른 복약 확인
   '{time} 약을 지금 먹었어요?': { en: 'Did you take your {time} dose now?', ja: '{time}の薬を今飲みましたか？' },
   '예정보다 일찍 눌렀어요. 맞으면 지금 시각으로 남겨요.': { en: "That's earlier than planned. If it's right, we'll log it now.", ja: '予定より早いです。合っていれば今の時刻で記録します。' },
