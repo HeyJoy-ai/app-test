@@ -249,7 +249,7 @@ function doseSeries(doses, start = new Date(doses[0].at)) {
 const reducedMotion = () => typeof window !== 'undefined' && window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
 
 // live: 오늘이면 '지금' 선을 긋고, 처음 고른 시각도 지금
-function Curve({ doses, live, reactions, moods, planned = [] }) {
+export function Curve({ doses, live, reactions, moods, planned = [] }) {
   // 가로축은 첫 복용 시각의 정각부터: 눈금은 시계 정각, 커서 · 막대는 시계 15분 칸에 맞는다
   // 약보다 먼저 남긴 기분 · 반응이 있으면 그 시각부터 (늦게 먹은 날에도 낮에 남긴 '지침'이 보이게)
   const t0 = Math.min(...[...doses, ...moods, ...reactions].map((r) => new Date(r.at).getTime()));

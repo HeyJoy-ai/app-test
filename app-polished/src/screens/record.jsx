@@ -1,6 +1,6 @@
 // 기록 남기기(마음 기록 3단계 · 말로/글로 답하는 기록 대화 · 글로 쓰기)와 기록 탭.
 // 기록 탭의 첫날 · 빈 날 · 오늘 비어 있음 · 불러오기 실패 · 복약 탭은 모두 이 한 화면이 상태로 그린다.
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { addRecord, back, getState, go, merge, pendingDeleted, removeRecord, reset, replace, set, toast, updateRecord, useStore } from '../store.js';
 import { fmtDuration, fmtMDW, fmtMDWLong, fmtTime, fmtYM, sep, t } from '../i18n.js';
 import {
@@ -11,6 +11,7 @@ import { QuickMenu } from './home.jsx';
 import { AppHeader, Banner, Btn, Chip, CrisisCard, Dialog, Field, Icon, MoodGrid, MoodPicker, Screen, Sheet, Spinner, TimeWheel, TopBar, WeekStrip, img, toggle } from '../ui.jsx';
 import { takeMed, takeMedOn } from './home.jsx';
 import { HistoryLock, fullHistory, isOldDay } from './membership.jsx';
+import { Curve } from './med.jsx';
 import './record.css';
 
 // 고정 목록에 있는 말만 번역하고, 사용자가 직접 쓴 말은 그대로
@@ -800,13 +801,22 @@ function DaySummary({ day, recs, filter, onFilter }) {
 }
 
 // 복약 필터: 이번 주 먹은 날 / 먹을 날
+// 고른 날 약을 먹었으면 약효 흐름 그래프를 이 자리에 바로 그린다 (약효 흐름 화면과 같은 그래프)
 function MedWeek({ day }) {
   const s = useStore();
   const today = dayKey();
   const days = weekDays(0, fromKey(day)).filter((d) => dayKey(d) <= today);
   const due = days.filter((d) => isMedDay(s.med, d)).length;
   const took = days.filter((d) => medOn(s, dayKey(d))).length;
+  const recs = useMemo(() => recordsOn(s, day), [s.records, day]); // 같은 배열을 넘겨 곡선이 매번 다시 그려지지 않게
+  const doses = useMemo(() => recs.filter((r) => r.type === 'med'), [recs]);
   return (
+    <>
+    {doses.length > 0 && (
+      <div className="mt12">
+        <Curve key={day} doses={doses} live={day === today} reactions={recs.filter((r) => r.type === 'reaction')} moods={recs.filter((r) => r.type === 'mood')} />
+      </div>
+    )}
     <div className="card col g8 mt12">
       <span className="rowx between">
         <span className="h3">{t('이번 주')}</span>
@@ -817,6 +827,7 @@ function MedWeek({ day }) {
         <span className="link">{t('약효 흐름 보기')}</span>
       </button>
     </div>
+    </>
   );
 }
 
