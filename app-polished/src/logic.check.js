@@ -488,3 +488,13 @@ import('./logic.js').then(({ visitSummary }) => {
   assert.ok(!v.questions.some((q) => /우울감/.test(q.ko)), '지침만으로는 우울감 질문 안 함');
   console.log('logic check (r2 visit questions): passed');
 });
+import('./logic.js').then(({ visitSummary }) => {
+  const CON = '콘서타 (메틸페니데이트)';
+  const at = (d, h) => { const x = new Date(); x.setDate(x.getDate() - d); x.setHours(h, 0, 0, 0); return x.toISOString(); };
+  const rs = [];
+  for (let d = 1; d <= 6; d++) rs.push(d <= 2 ? { id: `k${d}`, type: 'skip', name: CON, at: at(d, 9) } : { id: `m${d}`, type: 'med', name: CON, at: at(d, 9) }, { id: `l${d}`, type: 'mood', mood: 'okay', at: at(d, 16) });
+  const v = visitSummary({ records: rs, meds: [{ name: CON, days: [0, 1, 2, 3, 4, 5, 6] }] }, 30);
+  const q = v.questions.find((x) => x.skip != null);
+  assert.ok(q && q.skip === 2 && q.miss === 2, '건너뛴 2번을 밝힌다');
+  console.log('logic check (r2 skip vs miss): passed');
+});

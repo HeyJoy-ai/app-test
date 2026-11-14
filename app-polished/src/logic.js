@@ -520,7 +520,9 @@ export function visitSummary(s, range = 30, today = new Date()) {
     const planned = rows.reduce((x, r) => x + r.plan, 0);
     const taken = rows.reduce((x, r) => x + r.n, 0);
     const byDose = slots === 2 ? [1, 2].map((k) => ({ due: rows.filter((r) => r.plan >= k).length, took: rows.filter((r) => r.n >= k).length })) : null;
-    return { name: medName(m.name), dose: m.dose || '', due: rows.length, took: rows.filter((r) => r.n).length, planned, taken, missed: planned - taken, byDose, p: planned ? Math.round((taken / planned) * 100) : null };
+    // 빠진 것 중 '오늘은 건너뛰어요'로 일부러 안 먹은 날 (잊은 것과 구분해서 리포트에 밝힌다)
+    const skipped = days.filter((d) => isMedDay(m, d) && dayKey(d) !== tk && !cnt(d) && recordsOn(s, dayKey(d)).some((r) => r.type === 'skip' && r.name === m.name)).length;
+    return { name: medName(m.name), dose: m.dose || '', due: rows.length, took: rows.filter((r) => r.n).length, planned, taken, missed: planned - taken, skipped, byDose, p: planned ? Math.round((taken / planned) * 100) : null };
   }).filter((m) => m.due);
   const due = perMed[0]?.due || 0;
   const effects = {};
@@ -536,7 +538,10 @@ export function visitSummary(s, range = 30, today = new Date()) {
   if (a.avgCrashH != null && a.avgCrashH < crashAsk && a.crash.length >= 3) questions.push({ ko: a.crashMed ? '{med} 먹고 {d}쯤 뒤에 처져요 ({n}일 기록). 괜찮을까요?' : '약 먹고 {d}쯤 뒤에 처져요 ({n}일 기록). 괜찮을까요?', d: a.avgCrashH, range: a.crashRange, med: a.crashMed, n: a.crash.length });
   topEffects.filter((e) => e.n >= 2).forEach((e) => questions.push({ ko: "'{e}' 반응이 {n}번 있었어요. 괜찮을까요?", e: e.ko, n: e.n }));
   // 빠진 횟수와 먹은 비율을 함께 ('잊어요 (78%)'가 빠진 비율로 읽히지 않게)
-  perMed.filter((m) => m.p < 80).slice(0, 1).forEach((m) => questions.push({ ko: '{med} 예정 {due}번 중 {miss}번 빠졌어요 (먹은 비율 {p}%). 복용 시간을 바꿔도 될까요?', med: m.name, due: m.planned, miss: m.missed, p: m.p }));
+  // 건너뛰기로 남긴 날이 있으면 함께 밝힌다 (일부러 안 먹은 날이 '잊음'처럼 읽히지 않게)
+  perMed.filter((m) => m.p < 80).slice(0, 1).forEach((m) => questions.push(m.skipped
+    ? { ko: '{med} 예정 {due}번 중 {miss}번 빠졌어요 (먹은 비율 {p}%). 그중 {skip}번은 건너뛰기로 남겼어요. 복용 시간을 바꿔도 될까요?', med: m.name, due: m.planned, miss: m.missed, p: m.p, skip: m.skipped }
+    : { ko: '{med} 예정 {due}번 중 {miss}번 빠졌어요 (먹은 비율 {p}%). 복용 시간을 바꿔도 될까요?', med: m.name, due: m.planned, miss: m.missed, p: m.p }));
   if (a.sleep.lack >= 3) questions.push({ ko: '잠이 부족한 날이 {n}일 있었어요. 약이 잠에 영향을 줄 수 있나요?', n: a.sleep.lack });
   // 기분이 계속 가라앉으면 맨 앞에: 기분을 남긴 날 7일 이상 중 절반 넘게 힘듦 · 무기력
   // '지침'은 빼고 센다: 이 앱에선 약효가 꺼지는 처짐을 남길 때 주로 고르는 기분이라, 우울감 질문이 처짐 질문 자리를 차지했다
