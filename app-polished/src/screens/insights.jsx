@@ -12,6 +12,8 @@ import { LEVELS, geneHighSymptoms } from '../gene.js';
 import './insights.css';
 
 const rangeMemo = { v: 7 };
+// 붙인 대화 둘째 줄: 제목(첫 대답)을 또 쓰지 않고 '오늘 알아차린 것'의 나머지(때 · 마음 · 몸)를 잇는다
+const talkBody = (r) => (r.notes || []).filter((x) => x !== r.summary).join(sep()) || r.text;
 const RANGES = [{ v: 7, ko: '최근 7일', per: '지난 7일' }, { v: 30, ko: '최근 30일', per: '지난 30일' }, { v: null, ko: '전체 기간', per: '전체 기간' }];
 // 기본 5개 다음은 app.css 에 있는 보조 색 (불안·졸림·설렘·무기력 순서로 쓰임)
 const MOOD_COLORS = ['#D9EFEA', '#A9DCD1', '#5DB8A6', '#0B7F70', '#0A4F46', '#F2C34B', '#E98C8C', '#7C5CFC', '#2E66C0'];
@@ -219,7 +221,7 @@ function VisitReport() {
   const talks = s.records.filter((r) => r.report && r.source === 'chat' && new Date(r.at) >= since);
   const title = t('진료 준비 리포트');
   const share = async () => {
-    const text = [title, ...rows.map((r) => `${r.k}: ${flat(r)}${r.n ? paren(r.n) : ''}`), '', t('의사에게 물어볼 것'), ...qs.map((q) => `- ${q}`), ...(talks.length ? ['', t('붙인 대화'), ...talks.map((r) => `- ${fmtMD(new Date(r.at))} ${chatTitle(r)}: ${r.summary || r.text}`)] : [])].join('\n');
+    const text = [title, ...rows.map((r) => `${r.k}: ${flat(r)}${r.n ? paren(r.n) : ''}`), '', t('의사에게 물어볼 것'), ...qs.map((q) => `- ${q}`), ...(talks.length ? ['', t('붙인 대화'), ...talks.map((r) => `- ${fmtMD(new Date(r.at))} ${chatTitle(r)}: ${talkBody(r)}`)] : [])].join('\n');
     shareText(title, text);
   };
   return (
@@ -254,7 +256,7 @@ function VisitReport() {
                   {talks.map((r) => (
                     <button key={r.id} type="button" className="col g4" style={{ textAlign: 'left' }} onClick={() => go('aiSummary', { id: r.id })}>
                       <span className="small">{fmtMD(new Date(r.at))}{sep()}{chatTitle(r)}</span>
-                      <span>{r.summary || r.text}</span>
+                      <span>{talkBody(r)}</span>
                     </button>
                   ))}
                 </div>

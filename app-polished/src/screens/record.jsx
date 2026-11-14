@@ -720,6 +720,8 @@ function Records({ params }) {
                 {card.type === 'mood' && <button className="opt" onClick={() => { setCard(null); go('moodFlow', { recordId: card.id }); }}><Icon name="pencil" color="var(--teal)" /><span className="grow">{t('고치기')}</span></button>}
                 {card.type === 'mood' && <button className="opt" onClick={() => { setCard(null); go('diary', { recordId: card.id }); }}><Icon name="pencil" color="var(--teal)" /><span className="grow">{t(card.text ? '글 고치기' : '글 더 쓰기')}</span></button>}
                 {card.type === 'med' && <button className="opt" onClick={() => { setCard(null); go('medFlow', { day }); }}><Icon name="chart" color="var(--teal)" /><span className="grow">{t('약효 흐름 보기')}</span></button>}
+                {/* 기록 대화: 요약으로 가면 '한 달 리포트에 붙이기'를 켤 수 있다 (AI 탭 최근 5개 밖의 오래된 대화도) */}
+                {card.source === 'chat' && <button className="opt" onClick={() => { setCard(null); go('aiSummary', { id: card.id }); }}><Icon name="chat" color="var(--teal)" /><span className="grow">{t('대화 요약 보기 · 리포트에 붙이기')}</span></button>}
                 {(card.type === 'med' || card.type === 'mood') && <button className="opt" onClick={() => { setCard(null); setFix({ r: card, v: new Date(card.at).toTimeString().slice(0, 5) }); }}><Icon name="clock" color="var(--teal)" /><span className="grow">{t('시각 고치기')}</span></button>}
                 <button className="opt" onClick={() => remove(card)}><Icon name="x" color="var(--red)" /><span className="grow red">{t('지우기')}</span></button>
               </div>
