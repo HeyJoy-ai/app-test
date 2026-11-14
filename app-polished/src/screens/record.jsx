@@ -355,7 +355,7 @@ function Talk() {
     if (mood && mood !== moodOn(getState(), dayKey())) addRecord({ type: 'mood', mood, states, events, memo: '', ...time });
     // 상태 · 있었던 일은 대화 기록에도 남긴다: 기분이 그대로라 기분 기록을 안 만들어도 분석에 들어가게
     // 위기 대화엔 키워드를 붙이지 않는다 ('일상 기록' · '자책' 딱지 없이)
-    const rec = addRecord({ type: 'diary', text: said || lines.join(sep()), keywords: crisis ? [] : kws, states, events, mood, source: 'chat', summary: lines[0] || '', notes: lines, msgs: msgs.filter((m) => m.text), ...time });
+    const rec = addRecord({ type: 'diary', text: said || lines.join(sep()), keywords: crisis ? [] : kws, ...(chosen('when') ? { when: t(chosen('when')) } : {}), states, events, mood, source: 'chat', summary: lines[0] || '', notes: lines, msgs: msgs.filter((m) => m.text), ...time });
     replace('aiSummary', { id: rec.id }); // 목업 AI-03: 저장하면 대화 요약으로 (요약 화면이 '기록으로 저장됨'을 보여 주니 토스트는 띄우지 않는다: 제목을 가림)
   };
   const now = new Date();

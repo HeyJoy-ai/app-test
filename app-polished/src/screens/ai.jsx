@@ -16,7 +16,8 @@ const chats = (s) => s.records.filter((r) => r.type === 'diary' && r.source === 
 // 제목은 내가 한 말(첫 대답) 그대로: 앱이 '미루기' 같은 명사로 판정하지 않게. 키워드는 아래 줄에 따로 보인다
 export const chatTitle = (r) => {
   const own = (r.summary || '').trim();
-  if (own) return own.length > 28 ? `${own.slice(0, 28)}…` : own;
+  // 칩으로만 답하면 첫 대답이 매일 같아서, 고른 때('하루 종일')를 붙여 날마다 구분되게
+  if (own) return `${own.length > 28 ? `${own.slice(0, 28)}…` : own}${r.when ? `${sep()}${r.when}` : ''}`;
   const k = (r.keywords || []).filter((x) => x !== '일상 기록');
   return k.length ? k.slice(0, 3).map(tr).join(sep()) : (r.text || '').slice(0, 24);
 };
@@ -210,7 +211,8 @@ function AiSummary({ params }) {
   const [full, setFull] = useState(false);
   if (!r) return <Screen header={<TopBar title={t('대화 요약')} />}><span className="sub pt16">{t('지운 대화예요.')}</span></Screen>;
   const mood = r.mood && moodById(r.mood);
-  const lines = r.notes?.length ? [...r.notes, mood && t('기분은 {m}(으)로 남겼어요', { m: t(mood.short) })].filter(Boolean) : [
+  // 제목이 첫 대답이라 목록 첫 줄에 같은 말을 또 쓰지 않는다
+  const lines = r.notes?.length ? [...r.notes.filter((x, i) => !(i === 0 && x === r.summary)), mood && t('기분은 {m}(으)로 남겼어요', { m: t(mood.short) })].filter(Boolean) : [
     r.summary || r.text.split(/[.!?。\n]/)[0],
     r.keywords?.length > 0 && t('{k} 이야기가 나왔어요', { k: fmtList(r.keywords.map(tr)) }),
     mood && t('기분은 {m}(으)로 남겼어요', { m: t(mood.short) }),
