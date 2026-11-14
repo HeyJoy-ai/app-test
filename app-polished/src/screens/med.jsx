@@ -1,6 +1,6 @@
 // 복약: 약 등록 · 수정 (medEdit), 약효 흐름과 반응 기록 (medFlow), 잠금 화면 알림 (lock)
 import { useEffect, useMemo, useState } from 'react';
-import { Area, CartesianGrid, ComposedChart, Line, ReferenceDot, ReferenceLine, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts';
+import { Area, CartesianGrid, ComposedChart, Line, ReferenceArea, ReferenceDot, ReferenceLine, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts';
 import { addRecord, back, getState, go, replace, set, setMeds, toast, useStore } from '../store.js';
 import { clockHM, fmtDuration, fmtMDWLong, fmtTime, fmtWeekday, nb, sep, sinceDose, t } from '../i18n.js';
 import { atTime, withUnit, BASE_MOODS, DOSES, awayDays, MAX_MEDS, SIDE_EFFECTS, addDays, dayKey, medsOf, DRUGS, doseCurve, drugKind, effectLabel, fromKey, hoursBetween, isMedDay, lastOf, moodById, nextDose, phaseNow, recordsOn } from '../logic.js';
@@ -196,7 +196,9 @@ function MedFlow({ params }) {
             <span className="rowx g4"><img src={img('mood-meh')} alt="" width="14" height="14" />{t('기분')}</span>
           </div>
           <DrugNotes doses={doses} planned={planned} skipped={skipped} />
-          <span className="tiny">{t('선은 약마다 알려진 흡수 · 반감기로 그린 모식도예요(약마다 최고점 = 1). 실제 농도가 아니고 용량 · 식사 · 개인차로 달라져요. 점은 내가 기록한 반응과 기분이에요.')}</span>
+          {/* 처음 약을 먹는 사람 · 지친 저녁에도 읽히게 쉬운 한 줄을 먼저, 전문 설명은 접어 둔다 */}
+          <span className="tiny">{t('실제 수치가 아니라, 보통 이렇게 올라갔다 내려간다는 참고 그림이에요. 점은 내가 남긴 반응과 기분이에요.')}</span>
+          <details className="tiny"><summary style={{ cursor: 'pointer', color: 'var(--muted)' }}>{t('어떻게 그린 그림인가요?')}</summary>{t('선은 약마다 알려진 흡수 · 반감기로 그린 모식도예요(약마다 최고점 = 1). 실제 농도가 아니고 용량 · 식사 · 개인차로 달라져요. 점은 내가 기록한 반응과 기분이에요.')}</details>
           <span className="label mt8">{t('내 기록')}</span>
           <div className="card col" style={{ padding: 0 }}>
             <button className="lrow" onClick={() => setSheet(true)}>
@@ -293,6 +295,9 @@ function Curve({ doses, live, reactions, moods, planned = [] }) {
   };
 
   const top = (hh) => Math.max(...series.map((sr) => sr.v(hh)));
+  // 첫 약(주 약)의 효과가 끝나는 시각. 누적형 · 목록에 없는 약은 끝이 없으니 띠를 그리지 않는다
+  const k0 = DRUGS[series[0].kind];
+  const endH = k0.end && !k0.unknown && !k0.cumulative ? series[0].off.at(-1) + k0.end : null;
   const hOf = (r) => hoursBetween(start, r.at);
   const clock0 = (hh) => fmtTime(new Date(start.getTime() + hh * 3600000));
   // 고른 시각 읽기: 자정을 넘으면 '(다음 날)'을 붙인다 (재생이 '오전 7:00'에 끝나도 다음 날 아침인 걸 알게)
@@ -328,6 +333,8 @@ function Curve({ doses, live, reactions, moods, planned = [] }) {
             <XAxis dataKey="h" type="number" domain={[0, span]} ticks={ticks} interval={0} tick={({ x, y, payload }) => <text x={x} y={y + 12} fontSize={12} fill="#6B7684" textAnchor={payload.value === 0 ? 'start' : payload.value + step > span ? 'end' : 'middle'}>{axis(payload.value)}</text>} axisLine={{ stroke: '#D1D6DB' }} tickLine={false} />
             <YAxis hide domain={[0, 1.08]} />
             <Tooltip content={() => null} cursor={{ stroke: '#8B95A1', strokeDasharray: '3 3' }} />
+            {/* 효과가 끝난 뒤 구간은 회색 띠로: 꼬리 곡선이 '아직 꽤 남았다'로 보이지 않게 (배지 '효과 끝남'과 같은 기준 DRUGS.end) */}
+            {endH != null && endH < span && <ReferenceArea x1={endH} x2={span} fill="#8B95A1" fillOpacity={0.1} stroke="none" label={{ value: t('효과 끝남'), position: 'insideTopRight', fontSize: 11, fill: '#6B7684' }} />}
             <Area dataKey="fill" type="monotone" stroke="none" fill="url(#curveFill)" isAnimationActive={anim} animationDuration={700} />
             {series.map((sr) => <Line key={sr.key} dataKey={sr.key} type="monotone" stroke={sr.color} strokeWidth={2.5} dot={false} activeDot={false} connectNulls={false} isAnimationActive={anim} animationDuration={900} />)}
             {series.map((sr) => <Line key={`${sr.key}f`} dataKey={`${sr.key}f`} type="monotone" stroke={sr.color} strokeWidth={2} strokeDasharray="4 4" strokeOpacity={0.7} dot={false} activeDot={false} isAnimationActive={anim} animationDuration={900} />)}
