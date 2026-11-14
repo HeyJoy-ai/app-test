@@ -722,7 +722,14 @@ function Records({ params }) {
               <Sheet onClose={() => setFix(null)} label={title}>
                 <span className="h3">{title}</span>
                 <div className="mt16"><TimeWheel value={fix.v} onChange={(v) => setFix({ ...fix, v })} /></div>
-                <div className="mt16"><Btn disabled={future} onClick={() => { updateRecord(fix.r.id, { at: at.toISOString() }); setFix(null); toast(t(isMed ? '먹은 시각을 고쳤어요 · {time}' : '시각을 고쳤어요 · {time}', { time: fmtTime(at) })); }}>{future ? t('아직 오지 않은 시각이에요') : t('이 시각으로 고치기')}</Btn></div>
+                <div className="mt16"><Btn disabled={future} onClick={() => {
+                  // 시각이 그대로면 말없이 닫고, 홈에서 '시각 고치기'로 들어왔으면 고친 뒤 홈으로 돌아간다
+                  const same = Math.abs(at - new Date(fix.r.at)) < 60000;
+                  if (!same) updateRecord(fix.r.id, { at: at.toISOString() });
+                  setFix(null);
+                  if (!same) toast(t(isMed ? '먹은 시각을 고쳤어요 · {time}' : '시각을 고쳤어요 · {time}', { time: fmtTime(at) }));
+                  if (params.fixId) back();
+                }}>{future ? t('아직 오지 않은 시각이에요') : t('이 시각으로 고치기')}</Btn></div>
               </Sheet>
             );
           })()}
