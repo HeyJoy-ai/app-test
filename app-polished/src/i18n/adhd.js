@@ -6,4 +6,6 @@ export default {
   '시각 바꾸기': { en: 'Change time', ja: '時刻を変える' },
   '이 시각으로 남기기': { en: 'Use this time', ja: 'この時刻で記録' },
   '시각을 고쳤어요 · {time}': { en: 'Time changed · {time}', ja: '時刻を直しました · {time}' },
+  // C. 지우기 되돌리기
+  '기록 {n}개를 지웠어요': { en: 'Deleted {n} entries', ja: '記録を{n}件削除しました' },
 };

@@ -596,7 +596,9 @@ function Records({ params }) {
   const remove = (r) => {
     removeRecord(r.id);
     setCard(null);
-    toast(t('기록을 지웠어요'), { label: t('되돌리기'), run: () => set((st) => ({ records: [...st.records, r] })) }, 5000);
+    // 연달아 지우면 앞의 되돌리기를 잃지 않게 한 토스트로 묶는다
+    const deleted = [...(getState().toast?.action?.deleted || []), r];
+    toast(deleted.length > 1 ? t('기록 {n}개를 지웠어요', { n: deleted.length }) : t('기록을 지웠어요'), { label: t('되돌리기'), keep: true, deleted, run: () => set((st) => ({ records: [...st.records, ...deleted] })) }, 5000);
   };
 
   let body;

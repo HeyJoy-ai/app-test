@@ -91,7 +91,8 @@ let lastNav = 0;
 const navOk = () => { const n = Date.now(); if (n - lastNav < 300) return false; lastNav = n; return true; };
 const sameRoute = (a, b) => a && a.name === b.name && JSON.stringify(a.params || null) === JSON.stringify(b.params || null);
 // 화면이 바뀌면 그 화면에 붙은 '되돌리기·더 남기기' 같은 토스트 버튼은 거둔다 (글만 있는 성공 토스트는 남김)
-const keepToast = (s) => (s.toast?.action ? null : s.toast);
+// 되돌리기 토스트는 화면이 바뀌면 지운다. 단 지우기 되돌리기(keep)는 남은 시간 동안 따라간다: 지우고 바로 탭을 옮겨도 되살릴 수 있게
+const keepToast = (s) => (s.toast?.action && !s.toast.action.keep ? null : s.toast);
 export const go = (name, params) => {
   if (sameRoute(current(), { name, params }) || !navOk()) return;
   set((s) => ({ nav: [...s.nav, { name, params }], dir: 'push', toast: keepToast(s) }));
