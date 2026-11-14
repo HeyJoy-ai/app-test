@@ -437,7 +437,9 @@ export function analyze(s, range = 7, today = new Date()) {
   let crashWindow = null;
   if (winHours.length >= 2) {
     let best = 1;
+    // 구간은 기록이 있는 시각에서 시작한다: 16:00 · 16:30 기록이 '오후 3~5시'가 되지 않게 (같은 수면 앞 칸을 고르던 문제)
     for (let h = 6; h < 23; h++) {
+      if (!winHours.includes(h)) continue;
       const n = winHours.filter((x) => x >= h && x < h + 2).length;
       if (n > best) { best = n; crashWindow = { from: h, to: h + 2 }; }
     }

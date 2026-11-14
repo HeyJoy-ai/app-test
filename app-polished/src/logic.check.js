@@ -28,7 +28,7 @@ assert.equal(streak(s), 4, '오늘 남기면 오늘까지 포함');
 const a = analyze(s, 7);
 assert.equal(a.crash.length, 3, '약 먹은 날 모두 지침 기록이 있다');
 assert.ok(Math.abs(a.avgCrashH - 5.5) < 0.01, '8:20 → 13:50 = 5시간 반');
-assert.deepEqual(a.crashWindow, { from: 12, to: 14 });
+assert.deepEqual(a.crashWindow, { from: 13, to: 15 }, '13:50 처짐 셋 → 오후 1~3시 (기록이 있는 시각에서 시작)');
 assert.equal(a.sleep.lack, 2);
 assert.equal(a.sleep.lackProc, 2, '잠 부족한 두 날 모두 미루기');
 assert.equal(a.moodDist.find((m) => m.id === 'tired').pct, 60);
@@ -462,4 +462,13 @@ import('./logic.js').then(({ analyze, dayKey: dk }) => {
   assert.deepEqual(a.crash.map((c) => c.h), [7], '6.99시간 → 7, 13.5시간은 뺀다');
   assert.deepEqual(a.lateDips.map((x) => x.id), ['l2'], '뺀 기록은 lateDips로');
   console.log('logic check (r2 late dips): passed');
+});
+// 2라운드: 16:00 · 16:30 처짐이면 구간은 오후 4~6시
+import('./logic.js').then(({ analyze }) => {
+  const CON = '콘서타 (메틸페니데이트)';
+  const at = (d, h, m = 0) => { const x = new Date(); x.setDate(x.getDate() - d); x.setHours(h, m, 0, 0); return x.toISOString(); };
+  const rs = [{ id: 'a', type: 'med', name: CON, at: at(2, 9) }, { id: 'b', type: 'mood', mood: 'tired', at: at(2, 16) }, { id: 'c', type: 'med', name: CON, at: at(3, 9) }, { id: 'd', type: 'mood', mood: 'tired', at: at(3, 16, 30) }];
+  const a = analyze({ records: rs, meds: [{ name: CON, days: [0, 1, 2, 3, 4, 5, 6] }] }, 7);
+  assert.deepEqual(a.crashWindow, { from: 16, to: 18 });
+  console.log('logic check (r2 crash window): passed');
 });
