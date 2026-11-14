@@ -441,3 +441,12 @@ for (const [s, want] of [['그만두고 싶진 않아. 그냥 좀 지쳤어', ['
   assert.deepEqual(extractKeywords(s, 'ko'), want, s);
 }
 console.log('logic check (r2 negation): passed');
+// 2라운드: 직접 쓴 때 → 대표 시각
+import('./logic.js').then(({ timeFromText }) => {
+  assert.equal(timeFromText('잠을 설쳐서 오후에 멍하고 일을 미뤘어요'), 15);
+  assert.equal(timeFromText('점심 먹고 졸렸어'), 13);
+  assert.equal(timeFromText('오후 늦게 힘들었다'), 16);
+  assert.equal(timeFromText('하루 종일 멍했어'), 'all');
+  assert.equal(timeFromText('그냥 힘들었어'), null);
+  console.log('logic check (r2 time words): passed');
+});

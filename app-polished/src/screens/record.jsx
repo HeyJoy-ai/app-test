@@ -4,7 +4,7 @@ import { useEffect, useRef, useState } from 'react';
 import { addRecord, back, getState, go, merge, pendingDeleted, removeRecord, reset, replace, set, toast, updateRecord, useStore } from '../store.js';
 import { fmtDuration, fmtMDW, fmtMDWLong, fmtTime, fmtYM, sep, t } from '../i18n.js';
 import {
-  BASE_MOODS, EVENTS, FREQ, GOOD_STATES, KEYWORDS, SIDE_EFFECTS, STATES, addDays, FEEL_KWS, hasBody, hasFeeling, hasFog, hasTime, isCrisis, atTime, dayKey, extractKeywords, fromKey, hoursBetween, isMedDay, medsOf,
+  BASE_MOODS, EVENTS, FREQ, GOOD_STATES, KEYWORDS, SIDE_EFFECTS, STATES, addDays, FEEL_KWS, hasBody, hasFeeling, hasFog, hasTime, timeFromText, isCrisis, atTime, dayKey, extractKeywords, fromKey, hoursBetween, isMedDay, medsOf,
   keywordCountThisWeek, kwSet, lastOf, medOn, moodById, moodOn, recordsOn, sorted, surveyCheck, todayRecords, weekDays,
 } from '../logic.js';
 import { QuickMenu } from './home.jsx';
@@ -346,9 +346,11 @@ function Talk() {
     const states = [...new Set([...(BODY_STATE[chosen('body')] ? [BODY_STATE[chosen('body')]] : []), ...(hasFog(said) ? ['머리가 멍해요'] : [])])];
     const events = TOPIC_EVENT[chosen('topic')] ? [TOPIC_EVENT[chosen('topic')]] : [];
     // '언제' 답을 기록 시각으로: 밤에 '점심 뒤'라고 답하면 13시 기록이 되게. 아직 안 온 때면 지금. '하루 종일'은 처진 시각 계산에서 뺀다
-    const h = WHEN_AT[chosen('when')];
+    // 칩을 안 고르고 직접 '오후에 멍했어요'라고 쓴 경우(질문을 건너뜀)도 그 말의 때를 쓴다
+    const typedWhen = chosen('when') ? null : timeFromText(TALK.map((x) => ans[x.id]).filter((a) => a && !a.ko).map((a) => a.text).join(' '));
+    const h = WHEN_AT[chosen('when')] ?? (typeof typedWhen === 'number' ? typedWhen : null);
     const whenAt = h != null && new Date().setHours(h, 0, 0, 0) < Date.now() ? new Date(new Date().setHours(h, 0, 0, 0)).toISOString() : null;
-    const time = { ...(whenAt ? { at: whenAt } : {}), ...(chosen('when') === '하루 종일' ? { allDay: true } : {}) };
+    const time = { ...(whenAt ? { at: whenAt } : {}), ...(chosen('when') === '하루 종일' || typedWhen === 'all' ? { allDay: true } : {}) };
     // 오늘 마지막 기분과 같으면 기분 기록을 또 만들지 않는다 (분석에서 두 번 세지 않게)
     if (mood && mood !== moodOn(getState(), dayKey())) addRecord({ type: 'mood', mood, states, events, memo: '', ...time });
     // 상태 · 있었던 일은 대화 기록에도 남긴다: 기분이 그대로라 기분 기록을 안 만들어도 분석에 들어가게

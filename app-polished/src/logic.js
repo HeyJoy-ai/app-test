@@ -341,6 +341,13 @@ export const isCrisis = (text) => { const x = (text || '').toLowerCase(); return
 
 // 기록 대화: 첫 대답에 이미 때 · 마음이 들어 있으면 그 질문은 건너뛴다
 const TIME_WORDS = ['아침', '오전', '점심', '밥 먹고', '밥먹고', '오후', '저녁', '밤', '새벽', '종일', 'morning', 'afternoon', 'evening', 'night', 'lunch', 'all day', '朝', '午前', '昼', '午後', '夕方', '夜', '一日中'];
+// 직접 쓴 말에서 때를 대표 시각으로 ('언제' 칩과 같은 값). 대화가 '언제' 질문을 건너뛰었을 때 기록 시각으로 쓴다
+// 앞에서부터 먼저 걸리는 것: '오후 늦게'가 '오후'보다, '종일'이 다른 때보다 앞선다. 새벽은 약 전후가 애매해서 쓰지 않는다
+const TIME_AT = [
+  [['종일', 'all day', '一日中'], 'all'], [['오후 늦게', '늦은 오후', 'late afternoon', '夕方'], 16], [['점심', '밥 먹고', '밥먹고', 'lunch', '昼'], 13],
+  [['오후', 'afternoon', '午後'], 15], [['오전', '午前'], 10], [['아침', 'morning', '朝'], 8], [['저녁', 'evening'], 19], [['밤', 'night', '夜'], 21],
+];
+export const timeFromText = (text) => { const t = (text || '').toLowerCase(); const hit = TIME_AT.find(([ws]) => ws.some((w) => t.includes(w))); return hit ? hit[1] : null; };
 export const hasTime = (text) => { const t = (text || '').toLowerCase(); return TIME_WORDS.some((w) => t.includes(w)); };
 export const FEEL_KWS = ['불안', '짜증', '속상함', '자책', '외로움', '감정 기복'];
 const FEEL_WORDS = ['답답', '무기력', '덤덤', '홀가분', '기뻤', '기분이', '마음이', '뿌듯', '개운', '신났', '신나', '행복', 'felt', 'feel', 'relieved', 'happy', 'proud', 'refreshed', 'excited', '嬉し', 'ほっと', '気持ち', '誇らし', 'すっきり', 'ワクワク'];
