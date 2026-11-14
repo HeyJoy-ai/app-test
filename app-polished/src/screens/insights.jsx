@@ -492,6 +492,8 @@ function MedCard({ a }) {
       <Ratio label={t('{med} 먹은 날', { med })} n={onLow} of={on} />
       <Ratio label={t('안 먹은 날')} n={offLow} of={off} />
       {miss && <span className="small b" style={{ color: 'var(--ink2)' }}>{miss}</span>}
+      {/* 건너뛴 평일(그날 컨디션 때문에 안 먹은 날)이 섞이면 '약 때문에 처진다'로 읽히기 쉬워서 몇 일인지 밝힌다 */}
+      {a.med.offSkip > 0 && <span className="small">{t('안 먹은 {n}일 중 {k}일은 건너뛰기로 남긴 날이에요', { n: off, k: a.med.offSkip })}</span>}
       <span className="tiny">{t('안 먹은 날에는 복용 예정이 없던 날도 들어가요')}</span>
     </div>
   );

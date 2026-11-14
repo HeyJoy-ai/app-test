@@ -481,7 +481,7 @@ export function analyze(s, range = 7, today = new Date()) {
     moodDist, topMood, topMoods, moodTie: topMoods.length > 1, topPhrases, crash, lateDips, avgCrashH, crashRange, crashMed, crashWindow, lowDays, weekdayLow, lowHours,
     sleep: { lack: sleepLack.length, lackProc: sleepLack.filter(hasProcrast).length, well: sleptWell.length, wellProc: sleptWell.filter(hasProcrast).length, days: sleepLack, procDays: sleepLack.filter(hasProcrast),
       verdict: compareRate(sleepLack.filter(hasProcrast).length, sleepLack.length, sleptWell.filter(hasProcrast).length, sleptWell.length) },
-    med: { name: medName(primary?.name || ''), missed, missWeekday: missed.length >= 2 && missWd.length === 1 ? missWd[0] : null, on: medDays.length, onLow: medDays.filter(isLow).length, off: noMedDays.length, offLow: noMedDays.filter(isLow).length, onLowDays: medDays.filter(isLow), offLowDays: noMedDays.filter(isLow),
+    med: { name: medName(primary?.name || ''), missed, missWeekday: missed.length >= 2 && missWd.length === 1 ? missWd[0] : null, on: medDays.length, onLow: medDays.filter(isLow).length, off: noMedDays.length, offLow: noMedDays.filter(isLow).length, onLowDays: medDays.filter(isLow), offLowDays: noMedDays.filter(isLow), offSkip: noMedDays.filter((k) => days[k].some((r) => r.type === 'skip')).length,
       verdict: compareRate(medDays.filter(isLow).length, medDays.length, noMedDays.filter(isLow).length, noMedDays.length) },
     enough: dayKeys.length >= 3,
   };
