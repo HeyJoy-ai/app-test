@@ -1,6 +1,6 @@
 // 시작 · 설문 · 설문 결과. 설문 15단계는 STEPS 데이터 하나로 그린다.
 // 약을 안 먹는다고 답하면 복약 시간 단계가 빠지고 전체 단계 수도 같이 줄어든다.
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useMemo, useState } from 'react';
 import { PreviewState, getState, go, initialState, merge, reset, set, toast, useStore } from '../store.js';
 import { demoState } from '../demo.js';
 import homeScreens from './home.jsx';
@@ -86,11 +86,7 @@ function Survey({ params }) {
   const qn = questions.indexOf(st) + 1;
   const ok = answered(st, sv);
   const set = (v) => merge('survey', { [st.key]: v });
-  // 하나만 고르는 질문은 누르면 고른 표시를 잠깐 보여 주고 다음으로 (여러 개 · 시간 · 직업은 '계속' 버튼)
-  const auto = useRef(null);
-  useEffect(() => () => clearTimeout(auto.current), []);
-  const pickAndGo = (fn) => { fn(); clearTimeout(auto.current); auto.current = setTimeout(next, 260); };
-
+  // 고르기만 하고 넘어가지 않는다. 모든 질문은 '계속' 버튼으로 다음으로
   const next = () => {
     // 답을 바꿔 단계 목록이 달라졌을 수 있으니 지금 상태로 다시 계산
     const now = visibleSteps(getState().survey);
@@ -125,10 +121,10 @@ function Survey({ params }) {
       <h1 className={`h1 qtitle${st.kind === 'asrs' ? ' long' : ''}`}><Rich text={t(st.q)} /></h1>
       <p className="sub center" style={{ padding: '12px 8px 0' }}>{t(st.sub)}</p>
       <div className="col g12" style={{ paddingTop: 28, paddingBottom: 24 }}>
-        {st.kind === 'single' && st.options.map((o) => <Opt key={String(o.v)} on={sv[st.key] === o.v} icon={o.icon} onClick={() => pickAndGo(() => set(o.v))}>{t(o.ko)}</Opt>)}
+        {st.kind === 'single' && st.options.map((o) => <Opt key={String(o.v)} on={sv[st.key] === o.v} icon={o.icon} onClick={() => set(o.v)}>{t(o.ko)}</Opt>)}
         {st.kind === 'multi' && st.options.map((o) => <Opt key={o.v} multi on={sv[st.key].includes(o.v)} onClick={() => set(toggle(sv[st.key], o.v))}>{t(o.ko)}</Opt>)}
         {st.kind === 'asrs' && FREQ.map((o) => (
-          <Opt key={o.v} icon={o.img} on={sv.asrs[st.i] === o.v} onClick={() => pickAndGo(() => merge('survey', (x) => ({ asrs: x.asrs.map((a, j) => (j === st.i ? o.v : a)) })))}>{t(o.ko)}</Opt>
+          <Opt key={o.v} icon={o.img} on={sv.asrs[st.i] === o.v} onClick={() => merge('survey', (x) => ({ asrs: x.asrs.map((a, j) => (j === st.i ? o.v : a)) }))}>{t(o.ko)}</Opt>
         ))}
         {st.kind === 'time' && <TimeWheel value={sv.medTime} onChange={set} />}
         {st.kind === 'job' && <JobPick value={sv.job} onChange={set} onEnter={() => ok && next()} />}
