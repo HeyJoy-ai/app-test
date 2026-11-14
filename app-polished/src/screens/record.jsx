@@ -31,11 +31,17 @@ function MoodFlow({ params }) {
   const [f, setF] = useState(editing ? { mood: editing.mood, states: editing.states || [], events: editing.events || [], memo: editing.memo || '' } : { mood: null, states: [], events: [], memo: '' });
   const [writing, setWriting] = useState(false);
   const [custom, setCustom] = useState('');
+  // 낮 일을 밤에 몰아 남기는 사람을 위해: 남길 시각을 바꿀 수 있게 (같은 날, 미래는 안 됨)
+  const [when, setWhen] = useState(null); // 'HH:MM' | null(지금 / 원래 시각)
+  const [pickTime, setPickTime] = useState(null); // 휠 값
+  const baseAt = editing ? new Date(editing.at) : new Date();
+  const at = when ? atTime(when, baseAt) : baseAt;
   const up = (p) => setF({ ...f, ...p });
   const med = lastOf(todayRecords(s), 'med');
   const customStates = f.states.filter((x) => !STATES.includes(x) && !GOOD_STATES.includes(x));
 
   const save = (data = f, then) => {
+    if (when) data = { ...data, at: at.toISOString() };
     const id = editing ? (updateRecord(editing.id, data), editing.id) : addRecord({ type: 'mood', ...data }).id;
     toast(params.recordId ? t('기록을 고쳤어요') : t('마음 기록을 남겼어요'));
     then ? then(id) : exit();
@@ -48,6 +54,16 @@ function MoodFlow({ params }) {
   return (
     <Screen
       header={<TopBar onBack={goBack} progress={step / 3} step={`${step} / 3`} />}
+      overlay={pickTime && (() => {
+        const future = atTime(pickTime, baseAt) > new Date();
+        return (
+          <Sheet onClose={() => setPickTime(null)} label={t('언제의 마음이었어요?')}>
+            <span className="h3">{t('언제의 마음이었어요?')}</span>
+            <div className="mt16"><TimeWheel value={pickTime} onChange={setPickTime} /></div>
+            <div className="mt16"><Btn disabled={future} onClick={() => { setWhen(pickTime); setPickTime(null); }}>{future ? t('아직 오지 않은 시각이에요') : t('이 시각으로 남기기')}</Btn></div>
+          </Sheet>
+        );
+      })()}
       footer={
         step === 1 ? (
           <>
@@ -118,7 +134,10 @@ function MoodFlow({ params }) {
         <div className="col g16 pt16 pb24">
           <div className="col g8">
             <h1 className="h1">{t('이렇게 남길게요')}</h1>
-            <p className="sub">{editing ? fmtTime(editing.at) : t('지금 시각으로 남겨요')}</p>
+            <p className="sub rowx g8">
+              <span>{when || editing ? t('{time}에 남겨요', { time: fmtTime(at) }) : t('지금 시각으로 남겨요')}</span>
+              <button className="link" onClick={() => setPickTime(at.toTimeString().slice(0, 5))}>{t('시각 바꾸기')}</button>
+            </p>
           </div>
           <div className="card tl">
             {mood && <span className="main"><img src={img(mood.img)} alt="" width="32" height="32" />{t(mood.short)}</span>}
@@ -657,7 +676,7 @@ function Records({ params }) {
                 {card.type === 'mood' && <button className="opt" onClick={() => { setCard(null); go('moodFlow', { recordId: card.id }); }}><Icon name="pencil" color="var(--teal)" /><span className="grow">{t('고치기')}</span></button>}
                 {card.type === 'mood' && <button className="opt" onClick={() => { setCard(null); go('diary', { recordId: card.id }); }}><Icon name="pencil" color="var(--teal)" /><span className="grow">{t(card.text ? '글 고치기' : '글 더 쓰기')}</span></button>}
                 {card.type === 'med' && <button className="opt" onClick={() => { setCard(null); go('medFlow', { day }); }}><Icon name="chart" color="var(--teal)" /><span className="grow">{t('약효 흐름 보기')}</span></button>}
-                {card.type === 'med' && <button className="opt" onClick={() => { setCard(null); setFix({ r: card, v: new Date(card.at).toTimeString().slice(0, 5) }); }}><Icon name="clock" color="var(--teal)" /><span className="grow">{t('시각 고치기')}</span></button>}
+                {(card.type === 'med' || card.type === 'mood') && <button className="opt" onClick={() => { setCard(null); setFix({ r: card, v: new Date(card.at).toTimeString().slice(0, 5) }); }}><Icon name="clock" color="var(--teal)" /><span className="grow">{t('시각 고치기')}</span></button>}
                 <button className="opt" onClick={() => remove(card)}><Icon name="x" color="var(--red)" /><span className="grow red">{t('지우기')}</span></button>
               </div>
             </Sheet>
@@ -665,11 +684,13 @@ function Records({ params }) {
           {fix && (() => {
             const at = atTime(fix.v, new Date(fix.r.at)); // 같은 날, 시각만
             const future = at > new Date();
+            const isMed = fix.r.type === 'med';
+            const title = t(isMed ? '몇 시에 먹었어요?' : '언제의 마음이었어요?');
             return (
-              <Sheet onClose={() => setFix(null)} label={t('몇 시에 먹었어요?')}>
-                <span className="h3">{t('몇 시에 먹었어요?')}</span>
+              <Sheet onClose={() => setFix(null)} label={title}>
+                <span className="h3">{title}</span>
                 <div className="mt16"><TimeWheel value={fix.v} onChange={(v) => setFix({ ...fix, v })} /></div>
-                <div className="mt16"><Btn disabled={future} onClick={() => { updateRecord(fix.r.id, { at: at.toISOString() }); setFix(null); toast(t('먹은 시각을 고쳤어요 · {time}', { time: fmtTime(at) })); }}>{future ? t('아직 오지 않은 시각이에요') : t('이 시각으로 고치기')}</Btn></div>
+                <div className="mt16"><Btn disabled={future} onClick={() => { updateRecord(fix.r.id, { at: at.toISOString() }); setFix(null); toast(t(isMed ? '먹은 시각을 고쳤어요 · {time}' : '시각을 고쳤어요 · {time}', { time: fmtTime(at) })); }}>{future ? t('아직 오지 않은 시각이에요') : t('이 시각으로 고치기')}</Btn></div>
               </Sheet>
             );
           })()}
