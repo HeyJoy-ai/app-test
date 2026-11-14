@@ -13,7 +13,13 @@ import './ai.css';
 
 // 기록 대화로 저장된 일기 = 대화 하나
 const chats = (s) => s.records.filter((r) => r.type === 'diary' && r.source === 'chat').sort((a, b) => new Date(b.at) - new Date(a.at));
-export const chatTitle = (r) => (r.keywords?.length ? r.keywords.slice(0, 3).map(tr).join(sep()) : (r.summary || r.text || '').slice(0, 24));
+// 제목은 내가 한 말(첫 대답) 그대로: 앱이 '미루기' 같은 명사로 판정하지 않게. 키워드는 아래 줄에 따로 보인다
+export const chatTitle = (r) => {
+  const own = (r.summary || '').trim();
+  if (own) return own.length > 28 ? `${own.slice(0, 28)}…` : own;
+  const k = (r.keywords || []).filter((x) => x !== '일상 기록');
+  return k.length ? k.slice(0, 3).map(tr).join(sep()) : (r.text || '').slice(0, 24);
+};
 const whenLabel = (at) => {
   const d = Math.round((fromKey(dayKey()) - fromKey(dayKey(new Date(at)))) / 864e5);
   return d === 0 ? t('오늘') : d === 1 ? t('어제') : fmtMD(new Date(at));
