@@ -43,6 +43,8 @@ export default {
   '{med} 기록했어요 · {time}': { en: '{med} logged · {time}', ja: '{med}を記録しました · {time}' },
   // R2-15. 홈 기분 시각
   '{time}에 남긴 기분 · 시각 고치기': { en: 'Mood logged at {time} · Change time', ja: '{time}の気分 · 時刻を直す' },
+  // R2-16. 약효 끝난 뒤 처짐 기록
+  '약효가 끝난 뒤 시각의 처진 기록 {n}개는 빼고 셌어요. 낮 일이었다면 시각을 고쳐 주세요': { en: "{n} slump logs after your meds wore off weren't counted. If they happened earlier, fix the time", ja: '薬の効果が切れた後の時刻の記録{n}件は除いて数えました。昼間のことなら時刻を直してください' },
   // I. 이른 복약 확인
   '{time} 약을 지금 먹었어요?': { en: 'Did you take your {time} dose now?', ja: '{time}の薬を今飲みましたか？' },
   '예정보다 일찍 눌렀어요. 맞으면 지금 시각으로 남겨요.': { en: "That's earlier than planned. If it's right, we'll log it now.", ja: '予定より早いです。合っていれば今の時刻で記録します。' },

@@ -409,14 +409,17 @@ export function analyze(s, range = 7, today = new Date()) {
   const primary = medsOf(s).find((m) => stim(m.name));
   const isDose = (r) => r.type === 'med' && (primary ? !r.name || r.name === primary.name : stim(r.name));
   const crash = [];
+  const lateDips = []; // 약효가 끝나고 한참 뒤의 처짐 기록: 밤에 낮 일을 몰아 남겨 시각이 틀렸을 수 있어 빼고, 화면에서 시각을 확인하게 한다
   dayKeys.forEach((k) => {
     const doses = days[k].filter(isDose);
     if (!doses.length) return;
     for (const low of days[k].filter(isDipMoment)) {
-      // 약효가 끝나고(DRUGS.end) 2시간 넘게 지난 기록은 약과 잇지 않는다. 끝난 직후 처지는 건 알아차릴 핵심이라 2시간은 둔다
-      // (속효형 8시 → 밤 9시 지침이 '13시간 뒤 처짐'이 되지 않게)
-      const dose = doses.filter((d, i) => { const k = DRUGS[drugKind(primary?.name || d.name)]; const h = hoursBetween(d.at, low.at); return h >= (i ? Math.max(k.on, LATER_MIN) : k.on) && h <= k.end + 2; }).at(-1);
-      if (dose) { crash.push({ day: k, h: hoursBetween(dose.at, low.at), weekday: fromKey(k).getDay() }); return; }
+      // 약효가 끝나고(DRUGS.end) 한참 지난 기록은 약과 잇지 않는다. 끝난 직후 처지는 건 알아차릴 핵심이라 긴 약은 1시간, 짧은 약은 2시간 둔다
+      // (2시간이던 걸 줄임: 2주 시뮬레이션에서 밤 9시 반에 남긴 '지침' 하나가 '13시간 반'으로 평균을 끌어올렸다)
+      const dose = doses.filter((d, i) => { const k = DRUGS[drugKind(primary?.name || d.name)]; const h = hoursBetween(d.at, low.at); return h >= (i ? Math.max(k.on, LATER_MIN) : k.on) && h <= k.end + (k.end >= 8 ? 1 : 2); }).at(-1); // 짧은 약(페니드 4시간)은 끝나고 1~2시간 뒤 반동이 흔해서 2시간 둔다
+      // 5분 단위로 반올림: 09:00:05에 먹고 16:00에 남기면 6.99시간이 '6시간대'로 내려가지 않게
+      if (dose) { crash.push({ day: k, h: Math.round(hoursBetween(dose.at, low.at) * 12) / 12, weekday: fromKey(k).getDay() }); return; }
+      if (doses.some((d) => new Date(low.at) > new Date(d.at))) lateDips.push({ day: k, id: low.id });
     }
   });
   const avgCrashH = crash.length ? crash.reduce((a, c) => a + c.h, 0) / crash.length : null;
@@ -472,7 +475,7 @@ export function analyze(s, range = 7, today = new Date()) {
 
   return {
     records: rs, dayKeys, recordCount: rs.length, moodCount: moods.length,
-    moodDist, topMood, topMoods, moodTie: topMoods.length > 1, topPhrases, crash, avgCrashH, crashRange, crashMed, crashWindow, lowDays, weekdayLow, lowHours,
+    moodDist, topMood, topMoods, moodTie: topMoods.length > 1, topPhrases, crash, lateDips, avgCrashH, crashRange, crashMed, crashWindow, lowDays, weekdayLow, lowHours,
     sleep: { lack: sleepLack.length, lackProc: sleepLack.filter(hasProcrast).length, well: sleptWell.length, wellProc: sleptWell.filter(hasProcrast).length, days: sleepLack, procDays: sleepLack.filter(hasProcrast),
       verdict: compareRate(sleepLack.filter(hasProcrast).length, sleepLack.length, sleptWell.filter(hasProcrast).length, sleptWell.length) },
     med: { name: medName(primary?.name || ''), missed, missWeekday: missed.length >= 2 && missWd.length === 1 ? missWd[0] : null, on: medDays.length, onLow: medDays.filter(isLow).length, off: noMedDays.length, offLow: noMedDays.filter(isLow).length, onLowDays: medDays.filter(isLow), offLowDays: noMedDays.filter(isLow),

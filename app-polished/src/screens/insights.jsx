@@ -321,6 +321,12 @@ function CrashCard({ a }) {
       {vals.length >= 2 && Math.max(...vals.map((b) => b.h)) - fastest.h >= 1 / 6 && <span className="small">{byWeekday
         ? t('가장 빨랐던 요일은 {w}이에요 · 평균 {d}', { w: fastest.long, d: fmtDuration(fastest.h) })
         : t('가장 빨랐던 날은 {w}이에요 · {d}', { w: fastest.long, d: fmtDuration(fastest.h) })}</span>}
+      {/* 약효가 끝나고 한참 뒤 처진 기록은 빼고 셌다고 말하고, 시각을 바로 고칠 수 있게 (밤에 몰아 남긴 기록일 수 있다) */}
+      {a.lateDips?.length > 0 && (
+        <button type="button" className="link small" style={{ alignSelf: 'flex-start', textAlign: 'left' }} onClick={() => go('records', { day: a.lateDips.at(-1).day, fixId: a.lateDips.at(-1).id })}>
+          {t('약효가 끝난 뒤 시각의 처진 기록 {n}개는 빼고 셌어요. 낮 일이었다면 시각을 고쳐 주세요', { n: a.lateDips.length })}
+        </button>
+      )}
     </div>
   );
 }

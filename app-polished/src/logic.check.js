@@ -450,3 +450,16 @@ import('./logic.js').then(({ timeFromText }) => {
   assert.equal(timeFromText('그냥 힘들었어'), null);
   console.log('logic check (r2 time words): passed');
 });
+// 2라운드: 긴 약(콘서타)은 효과 끝 +1시간 넘은 처짐을 평균에서 빼고 lateDips로, 6.99시간은 7시간으로
+import('./logic.js').then(({ analyze, dayKey: dk }) => {
+  const CON = '콘서타 (메틸페니데이트)';
+  const at = (d, h, m = 0, s = 0) => { const x = new Date(); x.setDate(x.getDate() - d); x.setHours(h, m, s, 0); return x.toISOString(); };
+  const rs = [
+    { id: 'm1', type: 'med', name: CON, at: at(2, 9, 0, 5) }, { id: 'l1', type: 'mood', mood: 'tired', at: at(2, 16) },
+    { id: 'm2', type: 'med', name: CON, at: at(3, 8) }, { id: 'l2', type: 'mood', mood: 'tired', at: at(3, 21, 30) },
+  ];
+  const a = analyze({ records: rs, meds: [{ name: CON, days: [0, 1, 2, 3, 4, 5, 6] }] }, 7);
+  assert.deepEqual(a.crash.map((c) => c.h), [7], '6.99시간 → 7, 13.5시간은 뺀다');
+  assert.deepEqual(a.lateDips.map((x) => x.id), ['l2'], '뺀 기록은 lateDips로');
+  console.log('logic check (r2 late dips): passed');
+});
