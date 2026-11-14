@@ -5,7 +5,7 @@ import { fmtWeekday, joinTime, splitTime, t } from './i18n.js';
 import { profile } from './profiles.js';
 import { BASE_MOODS, MOODS, dayKey, isToday, medOn, moodById, moodOn, weekDays } from './logic.js';
 
-export const img = (name) => `/assets/${name}.png`;
+export const img = (name) => `/assets/${name}.svg`;
 
 // 리포트 '공유 · 저장': 공유 창이 있으면 공유, 없으면(데스크톱 · 일부 웹뷰) 내용을 복사하고 토스트에서 PDF 저장(인쇄)을 고를 수 있게
 export async function shareText(title, text) {

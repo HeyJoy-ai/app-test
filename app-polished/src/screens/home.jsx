@@ -162,7 +162,7 @@ function Home() {
             <button className="iconbtn" aria-label={t('다음 주')} onClick={() => setWeek(Math.min(0, week + 1))} disabled={week === 0} style={{ width: 44, margin: '0 -8px', opacity: week === 0 ? 0.3 : 1 }}><Icon name="caret" size={16} /></button>
           </div>
           <div className="rowx g16 pad16 tiny" style={{ paddingBottom: 10 }}>
-            <span className="rowx g4"><img src="/assets/mood-meh.png" alt="" width="16" height="16" />{t('기분')}</span>
+            <span className="rowx g4"><img src="/assets/mood-meh.svg" alt="" width="16" height="16" />{t('기분')}</span>
             <span className="rowx g4"><Icon name="pillFill" size={14} color="var(--teal)" />{t('복약')}</span>
           </div>
           {hasAny && away < 2 && (
@@ -186,7 +186,7 @@ function Home() {
           {hasAny && gap >= 2 && (
             // 기록이 뜸할 때: 꾸중 대신 서운한 얼굴. 오늘 하나라도 남기면 반가운 얼굴로 바뀐다
             <div className="card teal rowx g12" style={{ alignItems: 'center' }}>
-              <img src={recs.length ? '/assets/mood-okay.png' : '/assets/mood-hard.png'} alt="" width="44" height="44" style={{ flex: 'none' }} />
+              <img src={recs.length ? '/assets/mood-okay.svg' : '/assets/mood-hard.svg'} alt="" width="44" height="44" style={{ flex: 'none' }} />
               <span className="col g4">
                 <span className="h3" style={{ color: 'var(--teal-ink)' }}>{recs.length ? t('다시 와 줘서 반가워요') : t('{n}일 동안 소식이 없어서 기다렸어요', { n: gap })}</span>
                 <span className="small" style={{ color: 'var(--teal-ink)' }}>{recs.length ? t('오늘 남긴 기록부터 다시 이어서 볼게요.') : medFirst ? t('오늘 약부터 하나만 눌러 줄래요? 지난 기록은 그대로 있어요.') : t('오늘 기분 하나만 눌러 줄래요? 지난 기록은 그대로 있어요.')}</span>
