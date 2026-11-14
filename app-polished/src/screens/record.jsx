@@ -658,11 +658,16 @@ function Records({ params }) {
       tab="records"
       header={
         <div style={{ background: '#fff' }}>
-          <AppHeader />
-          <div className="tabs" role="tablist">
-            <button role="tab" aria-selected="true">{t('기록')}</button>
-            <button role="tab" aria-selected="false" onClick={() => reset('insights', undefined, 'fade')}>{t('나의 변화')}</button>
-          </div>
+          {/* 다른 화면(나의 변화 달력 · AI 답)에서 날짜를 눌러 들어오면 뒤로 버튼으로 돌아갈 수 있게 */}
+          {s.nav.length > 1 ? <TopBar title={t('기록')} onBack={back} /> : (
+            <>
+              <AppHeader />
+              <div className="tabs" role="tablist">
+                <button role="tab" aria-selected="true">{t('기록')}</button>
+                <button role="tab" aria-selected="false" onClick={() => reset('insights', undefined, 'fade')}>{t('나의 변화')}</button>
+              </div>
+            </>
+          )}
           <div className="rowx between pad16" style={{ paddingTop: 12 }}>
             <span className="b">{fmtYM(fromKey(day))}</span>
             <span className="rowx">

@@ -137,10 +137,13 @@ function mmtiAnswer(id, s) {
   return { text: fmtList(GROUPS.map((x) => `${t(x.ko)}${x.id === m.group ? paren(t('나')) : ''}`)), more: { ko: '6개 작동 유형 둘러보기', go: () => go('mmtiGroups') } };
 }
 
+const askedMemo = {};
 function AiAsk({ params }) {
   const s = useStore();
   const kind = params?.kind === 'mmti' ? 'mmti' : 'records';
-  const [asked, setAsked] = useState([]);
+  // 답 안의 날짜를 눌러 기록을 보고 돌아와도 받은 답이 남게 (ponytail: 모듈 변수. 새로고침하면 어차피 처음부터)
+  const [asked, setAskedRaw] = useState(() => askedMemo[kind] || []);
+  const setAsked = (v) => { askedMemo[kind] = v; setAskedRaw(v); };
   const a = kind === 'records' ? analyze(s, 30) : null;
   const ready = kind === 'records' || s.survey.done;
   const hasGene = geneStatus(s)?.done && s.geneSeen && s.consents.sensitive !== false && !isChildKit(s);
@@ -168,7 +171,7 @@ function AiAsk({ params }) {
               {(ans.groups || [{ days: ans.days || [] }]).filter((g) => g.days.length).map((g, gi) => (
                 <div key={gi} className="rowx wrap g6" style={{ alignItems: 'center' }}>
                   <span className="tiny">{g.label || (g.days.length > 5 ? t('근거가 된 날 {n}일 중 최근 5일', { n: g.days.length }) : t('근거가 된 날 {n}일', { n: g.days.length }))}</span>
-                  {g.days.slice(-5).map((k) => <Chip key={k} onClick={() => reset('records', { day: k })}>{fmtMD(fromKey(k))}</Chip>)}
+                  {g.days.slice(-5).map((k) => <Chip key={k} onClick={() => go('records', { day: k })}>{fmtMD(fromKey(k))}</Chip>)}
                 </div>
               ))}
               {ans.more && <button type="button" className="link" style={{ alignSelf: 'flex-start' }} onClick={ans.more.go}>{t(ans.more.ko)}</button>}
@@ -219,7 +222,7 @@ function AiSummary({ params }) {
         </div>
         <span className="label mt8">{t('이 대화로 한 일')}</span>
         <div className="col" style={{ margin: '-8px -24px 0' }}>
-          <button type="button" className="lrow" style={{ minHeight: 68 }} onClick={() => reset('records', { day })}>
+          <button type="button" className="lrow" style={{ minHeight: 68 }} onClick={() => go('records', { day })}>
             <span className="grow col g4">
               <span>{t('{d} 기록에 저장됨', { d: whenLabel(r.at).replace(/^(Today|Yesterday)$/, (w) => w.toLowerCase()) /* en: "Saved to today's log" */ })}</span>
               <span className="small">{[mood && `${t('기분')}${{ ja: '：', en: ': ' }[getState().locale] || ' '}${t(mood.short)}`, r.keywords?.length > 0 && fmtList(r.keywords.slice(0, 3).map(tr))].filter(Boolean).join(sep())}</span>

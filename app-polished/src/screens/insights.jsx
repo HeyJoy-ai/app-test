@@ -11,6 +11,7 @@ import { HistoryLock, fullHistory, geneStatus, isChildKit, isOldDay } from './me
 import { LEVELS, geneHighSymptoms } from '../gene.js';
 import './insights.css';
 
+const rangeMemo = { v: 7 };
 const RANGES = [{ v: 7, ko: '최근 7일', per: '지난 7일' }, { v: 30, ko: '최근 30일', per: '지난 30일' }, { v: null, ko: '전체 기간', per: '전체 기간' }];
 // 기본 5개 다음은 app.css 에 있는 보조 색 (불안·졸림·설렘·무기력 순서로 쓰임)
 const MOOD_COLORS = ['#D9EFEA', '#A9DCD1', '#5DB8A6', '#0B7F70', '#0A4F46', '#F2C34B', '#E98C8C', '#7C5CFC', '#2E66C0'];
@@ -53,7 +54,9 @@ const wdLong = (wd) => fmtWeekday(addDays(fromKey('2026-11-01'), wd), 'long'); /
 
 function Insights() {
   const s = useStore();
-  const [range, setRange] = useState(7);
+  // 달력 날짜 → 기록 → 뒤로 와도 고른 기간이 남게 (ponytail: 모듈 변수)
+  const [range, setRangeRaw] = useState(rangeMemo.v);
+  const setRange = (v) => { rangeMemo.v = v; setRangeRaw(v); };
   const a = analyze(s, range);
   const r = RANGES.find((x) => x.v === range);
   // 전체 기간은 플랜이 있을 때만. 단, 30일이 지난 기록이 아직 없으면 전체 = 최근 기록이라 잠그지 않는다
