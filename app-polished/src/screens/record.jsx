@@ -360,7 +360,8 @@ function Talk() {
       pad={16}
       overlay={<>{askLeave && (
         <Dialog title={t('지금까지 답한 걸 저장할까요?')} desc={t('저장하지 않으면 이 대화는 남지 않아요.')} onClose={() => setAskLeave(false)}
-          actions={[{ label: t('저장 안 함'), kind: 'ghost', run: exit }, { label: t('계속 답하기'), kind: 'secondary', run: () => setAskLeave(false) }, { label: t('저장'), run: () => { setAskLeave(false); saveAll(); } }]} />
+          // 위기 카드 뒤(step 6)엔 '질문은 여기서 멈출게요'라고 했으니 '계속 답하기'를 내밀지 않는다
+          actions={[{ label: t('저장 안 함'), kind: 'ghost', run: exit }, ...(step === 6 ? [] : [{ label: t('계속 답하기'), kind: 'secondary', run: () => setAskLeave(false) }]), { label: t('저장'), run: () => { setAskLeave(false); saveAll(); } }]} />
       )}{step <= 3 && (
         <div className="chatbar">
           <button className={`round${listening ? ' rec' : ''}`} aria-label={listening ? t('그만 듣기') : t('말하기')} onClick={mic}><Icon name="mic" size={20} /></button>
