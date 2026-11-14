@@ -273,6 +273,7 @@ function Talk() {
   const [adding, setAdding] = useState(false);
   const [newKw, setNewKw] = useState('');
   const [askLeave, setAskLeave] = useState(false);
+  const [crisis, setCrisis] = useState(null); // 위기 문장 (답 · 키워드와 따로)
   const [moodEdit, setMoodEdit] = useState(false); // 정리에서 기분을 눌러 바꾸기 (아침 기분이 그대로 들어와 있을 수 있어서)
   const endRef = useRef(null);
   useEffect(() => { endRef.current?.scrollIntoView({ block: 'end', behavior: 'smooth' }); }, [msgs, step]);
@@ -301,14 +302,16 @@ function Talk() {
     const q = TALK[step];
     const a = chip ? { ko: said, text: t(said) } : { ko: null, text: said };
     const nextAns = { ...ans, [q.id]: a };
-    setAns(nextAns);
     setInput('');
     // 위기 글: 다음 질문 · 키워드 받아 주기보다 먼저. 질문을 멈추고 위기 카드를 띄운다 (step 6)
+    // 위기 문장은 질문의 답(때 · 마음 · 몸)이나 키워드로 넣지 않고 따로 둔다 ('때 · 그냥 죽고 싶다', '자책' 키워드로 분석에 들어가지 않게)
     if (!chip && isCrisis(said)) {
+      setCrisis(said);
       setMsgs([...msgs, { from: 'me', text: a.text, secs }, { from: 'app', text: t('말해 줘서 고마워요. 지금은 기록보다 당신이 더 중요해요. 질문은 여기서 멈출게요.') }]);
       setStep(6);
       return;
     }
+    setAns(nextAns);
     // 다음 질문: 직접 한 말에 이미 답이 있는 질문은 건너뛴다
     const typed = Object.values(nextAns).filter((x) => !x.ko).map((x) => x.text);
     let n = step + 1;
@@ -335,10 +338,10 @@ function Talk() {
   const pickMood = (m) => { setMood(m); setMsgs([...msgs, { from: 'me', moodPick: true, text: t(moodById(m).short) }, { from: 'app', text: t('오늘 알아차린 걸 정리해 볼게요.') }]); setStep(5); };
   // 정리에서 기분을 바꾸면 앞의 말풍선('오늘 기분은 지침으로…' · 내가 고른 기분)도 같이 바꾼다
   const changeMood = (m) => { setMood(m); setMoodEdit(false); setMsgs(msgs.map((x) => (x.moodNote ? { ...x, text: moodNote(x.lead, m) } : x.moodPick ? { ...x, text: t(moodById(m).short) } : x))); };
-  const restart = () => { setMsgs([{ from: 'app', text: t(TALK[0].ask) }]); setAns({}); setStep(0); setRemoved([]); setExtra([]); setMood(todayMood); };
+  const restart = () => { setMsgs([{ from: 'app', text: t(TALK[0].ask) }]); setAns({}); setStep(0); setRemoved([]); setExtra([]); setMood(todayMood); setCrisis(null); };
   const saveAll = () => {
     const chosen = (id) => ans[id]?.ko;
-    const said = TALK.map((q) => ans[q.id]).filter((a) => a && !a.ko).map((a) => a.text).join(' ');
+    const said = [...TALK.map((q) => ans[q.id]).filter((a) => a && !a.ko).map((a) => a.text), ...(crisis ? [crisis] : [])].join(' ');
     // 직접 '머리가 멍했어' 라고 말해도 고른 칩과 같은 상태로 남긴다 (처짐 신호)
     const states = [...new Set([...(BODY_STATE[chosen('body')] ? [BODY_STATE[chosen('body')]] : []), ...(hasFog(said) ? ['머리가 멍해요'] : [])])];
     const events = TOPIC_EVENT[chosen('topic')] ? [TOPIC_EVENT[chosen('topic')]] : [];
@@ -349,7 +352,8 @@ function Talk() {
     // 오늘 마지막 기분과 같으면 기분 기록을 또 만들지 않는다 (분석에서 두 번 세지 않게)
     if (mood && mood !== moodOn(getState(), dayKey())) addRecord({ type: 'mood', mood, states, events, memo: '', ...time });
     // 상태 · 있었던 일은 대화 기록에도 남긴다: 기분이 그대로라 기분 기록을 안 만들어도 분석에 들어가게
-    const rec = addRecord({ type: 'diary', text: said || lines.join(sep()), keywords: kws, states, events, mood, source: 'chat', summary: lines[0] || '', notes: lines, msgs: msgs.filter((m) => m.text), ...time });
+    // 위기 대화엔 키워드를 붙이지 않는다 ('일상 기록' · '자책' 딱지 없이)
+    const rec = addRecord({ type: 'diary', text: said || lines.join(sep()), keywords: crisis ? [] : kws, states, events, mood, source: 'chat', summary: lines[0] || '', notes: lines, msgs: msgs.filter((m) => m.text), ...time });
     replace('aiSummary', { id: rec.id }); // 목업 AI-03: 저장하면 대화 요약으로 (요약 화면이 '기록으로 저장됨'을 보여 주니 토스트는 띄우지 않는다: 제목을 가림)
   };
   const now = new Date();
@@ -359,7 +363,7 @@ function Talk() {
   const pos = step + 1;
   const progress = <span className="tiny">{pos}/{total}{sep()}{pos >= total ? t('마지막 질문이에요') : t('눌러서 답하기')}</span>;
   // 답한 게 있으면 나가기 전에 저장할지 묻는다 (글로 쓰기의 임시 저장처럼 잃지 않게)
-  const leave = () => (Object.keys(ans).length ? setAskLeave(true) : exit());
+  const leave = () => (Object.keys(ans).length || crisis ? setAskLeave(true) : exit());
 
   return (
     <Screen
