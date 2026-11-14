@@ -533,7 +533,7 @@ function Lock({ params }) {
   }
 
   return (
-    <div className="scr" style={{ background: 'linear-gradient(160deg,#0F3D37,#1F2933 60%,#2B2140)', color: '#fff' }}>
+    <div className="scr" style={{ background: '#1F2933', color: '#fff' }}>
       <div className="col center" style={{ paddingTop: 24, alignItems: 'center' }}>
         <span style={{ fontSize: 18, fontWeight: 500, opacity: 0.9, lineHeight: '26px', letterSpacing: '-0.02em' }}>{fmtMDWLong(now)}</span>
         <span style={{ fontSize: 84, fontWeight: 300, letterSpacing: '-0.04em', lineHeight: 1 }}>{clockHM(now)}</span>
