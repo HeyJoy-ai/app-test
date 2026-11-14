@@ -530,14 +530,18 @@ export function visitSummary(s, range = 30, today = new Date()) {
   const questions = [];
   // 평균은 3일 이상일 때만 질문으로 올린다 (1~2일은 우연일 수 있다)
   // 분 단위 평균 대신 시간 범위로 묻는다 (range). d 는 질문이 붙었는지 세는 데 그대로 둔다
-  if (a.avgCrashH != null && a.avgCrashH < 6 && a.crash.length >= 3) questions.push({ ko: a.crashMed ? '{med} 먹고 {d}쯤 뒤에 처져요 ({n}일 기록). 괜찮을까요?' : '약 먹고 {d}쯤 뒤에 처져요 ({n}일 기록). 괜찮을까요?', d: a.avgCrashH, range: a.crashRange, med: a.crashMed, n: a.crash.length });
+  // 기준은 약효 길이에 맞춘다: 콘서타처럼 긴 약(지속 8시간)은 7시간에 처져도 물어볼 만하다 (6시간 고정이면 긴 약은 질문이 안 떴다). 짧은 약은 그대로 6시간
+  const kc = DRUGS[drugKind(a.crashMed || '')];
+  const crashAsk = Math.max(6, kc && !kc.unknown && !kc.cumulative ? kc.hold || 0 : 0);
+  if (a.avgCrashH != null && a.avgCrashH < crashAsk && a.crash.length >= 3) questions.push({ ko: a.crashMed ? '{med} 먹고 {d}쯤 뒤에 처져요 ({n}일 기록). 괜찮을까요?' : '약 먹고 {d}쯤 뒤에 처져요 ({n}일 기록). 괜찮을까요?', d: a.avgCrashH, range: a.crashRange, med: a.crashMed, n: a.crash.length });
   topEffects.filter((e) => e.n >= 2).forEach((e) => questions.push({ ko: "'{e}' 반응이 {n}번 있었어요. 괜찮을까요?", e: e.ko, n: e.n }));
   // 빠진 횟수와 먹은 비율을 함께 ('잊어요 (78%)'가 빠진 비율로 읽히지 않게)
   perMed.filter((m) => m.p < 80).slice(0, 1).forEach((m) => questions.push({ ko: '{med} 예정 {due}번 중 {miss}번 빠졌어요 (먹은 비율 {p}%). 복용 시간을 바꿔도 될까요?', med: m.name, due: m.planned, miss: m.missed, p: m.p }));
   if (a.sleep.lack >= 3) questions.push({ ko: '잠이 부족한 날이 {n}일 있었어요. 약이 잠에 영향을 줄 수 있나요?', n: a.sleep.lack });
-  // 기분이 계속 가라앉으면 맨 앞에: 기분을 남긴 날 7일 이상 중 절반 넘게 지침 · 힘듦 · 무기력
+  // 기분이 계속 가라앉으면 맨 앞에: 기분을 남긴 날 7일 이상 중 절반 넘게 힘듦 · 무기력
+  // '지침'은 빼고 센다: 이 앱에선 약효가 꺼지는 처짐을 남길 때 주로 고르는 기분이라, 우울감 질문이 처짐 질문 자리를 차지했다
   const moodDays = a.dayKeys.filter((k) => moodOn(s, k));
-  const lowMoodDays = moodDays.filter((k) => LOW_MOODS.includes(moodOn(s, k)));
+  const lowMoodDays = moodDays.filter((k) => ['hard', 'lethargic'].includes(moodOn(s, k)));
   if (moodDays.length >= 7 && lowMoodDays.length * 2 > moodDays.length) questions.unshift({ ko: '기분을 남긴 {of}일 중 {n}일은 가라앉은 기분이었어요. 우울감도 함께 봐 주실 수 있을까요?', n: lowMoodDays.length, of: moodDays.length });
   return { a, due, took, adherence, perMed, topEffects, unlogged, questions: questions.slice(0, 4) };
 }

@@ -477,3 +477,14 @@ import('./logic.js').then(({ isDipMoment, isDip }) => {
   assert.equal(isDip({ type: 'mood', mood: 'hard', source: 'diary' }), true, '처진 날로는 센다');
   console.log('logic check (r2 diary mood): passed');
 });
+// 2라운드: 콘서타 7시간 처짐 3일이면 처짐 질문, '지침'만 쌓인 날은 우울감 질문 안 함
+import('./logic.js').then(({ visitSummary }) => {
+  const CON = '콘서타 (메틸페니데이트)';
+  const at = (d, h) => { const x = new Date(); x.setDate(x.getDate() - d); x.setHours(h, 0, 0, 0); return x.toISOString(); };
+  const rs = [];
+  for (let d = 1; d <= 8; d++) rs.push({ id: `m${d}`, type: 'med', name: CON, at: at(d, 9) }, { id: `l${d}`, type: 'mood', mood: 'tired', at: at(d, 16) });
+  const v = visitSummary({ records: rs, meds: [{ name: CON, days: [0, 1, 2, 3, 4, 5, 6] }] }, 30);
+  assert.ok(v.questions.some((q) => q.d != null), '긴 약 7시간 처짐도 질문');
+  assert.ok(!v.questions.some((q) => /우울감/.test(q.ko)), '지침만으로는 우울감 질문 안 함');
+  console.log('logic check (r2 visit questions): passed');
+});
