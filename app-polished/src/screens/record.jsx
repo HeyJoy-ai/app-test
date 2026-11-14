@@ -579,7 +579,8 @@ function Records({ params }) {
   const [filter, setFilter] = useState('all');
   const [menu, setMenu] = useState(false);
   const [card, setCard] = useState(null);
-  const [fix, setFix] = useState(null); // 복약 시각 고치기 { r, v: 'HH:MM' }
+  // 시각 고치기 { r, v: 'HH:MM' }. 홈 복약 카드의 '시각 고치기'는 fixId로 바로 연다
+  const [fix, setFix] = useState(() => { const r = params.fixId && s.records.find((x) => x.id === params.fixId); return r ? { r, v: new Date(r.at).toTimeString().slice(0, 5) } : null; });
   const [backfill, setBackfill] = useState(false);
   const [retrying, setRetrying] = useState(false);
   // 느린 네트워크: 홈처럼 잠깐 불러오는 중을 보여 준다

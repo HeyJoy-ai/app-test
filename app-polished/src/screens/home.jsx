@@ -315,6 +315,8 @@ function MedCard({ med, m: own, multi, take: takeIt }) {
             <Icon name="check" size={18} color="var(--teal-ink)" />
             <span className="b" style={{ color: 'var(--teal-ink)' }}>{taken.length > 1 ? taken.map((x, i) => `${t('{n}회차', { n: i + 1 })} ${fmtTime(x.at)}`.replace(/ /g, ' ')).join(sep()) : t('{time}에 먹었어요', { time: fmtTime(med.at) })}</span>
           </button>
+          {/* 먹은 시각을 잘못 남겼을 때 고치는 곳 (기록 탭의 '시각 고치기' 창을 그대로 연다) */}
+          <button className="small" style={{ padding: '12px 0 12px 12px', color: 'var(--teal-ink)' }} onClick={() => go('records', { fixId: med.id })}>{t('시각 고치기')}</button>
           <button className="small" style={{ padding: '12px 0 12px 12px' }} onClick={() => { removeRecord(med.id); toast(t('복약 기록을 지웠어요'), { label: t('되돌리기'), run: () => set((st) => ({ records: [...st.records, med] })) }, 5000); }}>{taken.length > 1 ? t('{n}회차 되돌리기', { n: taken.length }) : t('되돌리기')}</button>
         </div>
         {h < 2 ? (
