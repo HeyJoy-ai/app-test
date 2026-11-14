@@ -103,7 +103,8 @@ function MedEdit({ params }) {
           </select>
           {custom && <input className={`input rise${nameErr ? ' err' : ''}`} autoFocus value={f.name} maxLength={40} aria-label={t('약 이름 직접 입력')} placeholder={t('처방전에 적힌 약 이름')} onChange={(e) => up({ name: e.target.value })} />}
         </Field>
-        <Field label={t('용량')} required error={doseErr}>
+        {/* 처방 첫 주엔 mg를 못 외우는 경우가 많아서 어디서 찾는지 알려 준다 */}
+        <Field label={t('용량')} required error={doseErr} hint={t('약 상자나 처방전에 적힌 숫자예요')}>
           {custom
             ? <input className={`input${doseErr ? ' err' : ''}`} value={f.dose} maxLength={20} aria-label={t('용량')} placeholder={t('예: 10mg')} onChange={(e) => up({ dose: e.target.value })} onBlur={() => f.dose && up({ dose: withUnit(f.dose) })} />
             : <div className="rowx wrap g8">{doses.map((d) => <Chip key={d} on={f.dose === d} onClick={() => up({ dose: d })}>{d}</Chip>)}</div>}

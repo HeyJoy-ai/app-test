@@ -16,6 +16,8 @@ export default {
   '가입 정보를 알려 주세요': { en: 'Tell us your sign-up details', ja: '登録情報を入力してください' },
   '쉬운 말로 보기': { en: 'In plain words', ja: 'やさしく見る' },
   '6문항 중 {n}개에서 어려움이 있다고 답했어요': { en: 'You noted difficulty in {n} of 6 questions', ja: '6問中{n}問で困りごとがあると答えました' },
+  // N. 약 등록
+  '약 상자나 처방전에 적힌 숫자예요': { en: "It's the number on your pill box or prescription", ja: '薬の箱や処方せんに書かれた数字です' },
   // I. 이른 복약 확인
   '{time} 약을 지금 먹었어요?': { en: 'Did you take your {time} dose now?', ja: '{time}の薬を今飲みましたか？' },
   '예정보다 일찍 눌렀어요. 맞으면 지금 시각으로 남겨요.': { en: "That's earlier than planned. If it's right, we'll log it now.", ja: '予定より早いです。合っていれば今の時刻で記録します。' },
