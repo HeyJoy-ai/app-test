@@ -124,6 +124,9 @@ function Home() {
     return [...medsOf(s)].sort((a, b) => done(a) - done(b) || a.time.localeCompare(b.time)).map((m) => m.name);
   });
   const rank = (m) => (medOrder.includes(m.name) ? medOrder.indexOf(m.name) : 99);
+  // 화면을 열 때 한 번만 정한다 (누른 뒤 카드가 자리를 바꾸지 않게)
+  const [medFirst] = useState(() => hasAny && gap >= 2 && !recs.length && medsOf(s).some((m) => isMedDay(m)));
+  const moodCard = <MoodCard mood={mood} recs={recs} hasAny={hasAny} />;
 
   return (
     <Screen
@@ -137,7 +140,8 @@ function Home() {
             <button className="iconbtn" aria-label={t('알림 설정')} onClick={() => go('alarms')}><Icon name="bell" /></button>
           </div>
           {s.sim.offline && <div className="pad16"><Banner tone="gray">{t('오프라인이에요. 남긴 기록은 연결되면 보내요.')}</Banner></div>}
-          {!s.sim.offline && trialLastDay(s) && (
+          {/* 며칠 만에 돌아온 날은 체험 배너를 오늘 첫 기록 뒤로 미룬다: 배너가 쌓여 복약 카드가 첫 화면 밖으로 밀리지 않게 */}
+          {!s.sim.offline && trialLastDay(s) && !(hasAny && gap >= 2 && !recs.length) && (
             <div className="pad16"><Banner icon="clock" action={t('플랜 보기')} onAction={() => go('plans')}>{t('오늘 무료 체험이 끝나요')}<br />{t(TRIAL_AFTER)}</Banner></div>
           )}
           {!s.sim.offline && showNotif && s.med && (
@@ -189,11 +193,13 @@ function Home() {
           )}
           <GeneArrived />
           <span className="label" style={{ padding: '8px 0 0' }}>{t('기록')}</span>
-          <MoodCard mood={mood} recs={recs} hasAny={hasAny} />
+          {/* 며칠 만에 돌아온 날, 오늘 약을 아직 안 남겼으면 복약 카드를 위로: 약을 가장 놓치기 쉬운 날이라 첫 화면에서 보이게 */}
+          {!medFirst && moodCard}
           {/* 여러 약은 하루 중 먼저 먹는 약부터. ponytail: 첫 복용 시각 순으로 고정해 누른 뒤에도 카드가 자리를 바꾸지 않게 */}
           {medsOf(s).length > 1
             ? [...medsOf(s)].sort((a, b) => rank(a) - rank(b)).map((m) => <MedCard key={m.name} m={m} med={recs.filter((x) => x.type === 'med' && x.name === m.name).at(-1) || null} multi take={take} />)
             : <MedCard med={med} take={take} />}
+          {medFirst && moodCard}
           {/* 제안은 기록 카드 아래: 기분을 누른 뒤 나타나도 누르려던 카드를 밀어내지 않게 */}
           <Suggestion />
         </div>
