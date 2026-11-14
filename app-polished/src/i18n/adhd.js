@@ -21,6 +21,10 @@ export default {
   // O. 약효 흐름 설명
   '실제 수치가 아니라, 보통 이렇게 올라갔다 내려간다는 참고 그림이에요. 점은 내가 남긴 반응과 기분이에요.': { en: "Not real levels, just a guide to how it usually rises and falls. Dots are the reactions and moods you logged.", ja: '実際の数値ではなく、ふつうこう上がって下がるという参考の図です。点は記録した反応と気分です。' },
   '어떻게 그린 그림인가요?': { en: 'How is this drawn?', ja: 'どうやって描いた図？' },
+  // P. 입력 중 뒤로
+  '지금까지 고른 걸 저장할까요?': { en: 'Save what you picked so far?', ja: 'ここまで選んだ内容を保存しますか？' },
+  '저장하지 않으면 남지 않아요.': { en: "If you don't save, it won't be kept.", ja: '保存しないと残りません。' },
+  '쓰던 글을 저장해 뒀어요': { en: 'Draft saved', ja: '書きかけを保存しました' },
   // I. 이른 복약 확인
   '{time} 약을 지금 먹었어요?': { en: 'Did you take your {time} dose now?', ja: '{time}の薬を今飲みましたか？' },
   '예정보다 일찍 눌렀어요. 맞으면 지금 시각으로 남겨요.': { en: "That's earlier than planned. If it's right, we'll log it now.", ja: '予定より早いです。合っていれば今の時刻で記録します。' },

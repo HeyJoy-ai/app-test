@@ -46,7 +46,11 @@ function MoodFlow({ params }) {
     toast(params.recordId ? t('기록을 고쳤어요') : t('마음 기록을 남겼어요'));
     then ? then(id) : exit();
   };
-  const goBack = () => (step === (params.step || 1) ? exit() : setStep(step - 1));
+  // 첫 단계에서 나갈 때 고른 게 있으면 대화처럼 저장할지 묻는다 (말없이 버리지 않게)
+  const [askLeave, setAskLeave] = useState(false);
+  const [initial] = useState(() => JSON.stringify(f));
+  const dirty = JSON.stringify(f) !== initial || !!when;
+  const goBack = () => (step === (params.step || 1) ? (dirty && f.mood ? setAskLeave(true) : exit()) : setStep(step - 1));
   const addCustom = () => { const v = custom.trim(); if (v) up({ states: [...new Set([...f.states, v])] }); setCustom(''); setWriting(false); };
   const mood = moodById(f.mood);
   const stateChips = mood?.score >= 4 ? [...GOOD_STATES, ...STATES] : [...STATES, ...GOOD_STATES]; // 좋은 날엔 좋은 상태를 앞에
@@ -54,7 +58,10 @@ function MoodFlow({ params }) {
   return (
     <Screen
       header={<TopBar onBack={goBack} progress={step / 3} step={`${step} / 3`} />}
-      overlay={pickTime && (() => {
+      overlay={askLeave ? (
+        <Dialog title={t('지금까지 고른 걸 저장할까요?')} desc={t('저장하지 않으면 남지 않아요.')} onClose={() => setAskLeave(false)}
+          actions={[{ label: t('저장 안 함'), kind: 'ghost', run: exit }, { label: t('저장'), run: () => { setAskLeave(false); save(); } }]} />
+      ) : pickTime && (() => {
         const future = atTime(pickTime, baseAt) > new Date();
         return (
           <Sheet onClose={() => setPickTime(null)} label={t('언제의 마음이었어요?')}>
@@ -484,7 +491,8 @@ function Diary({ params }) {
 
   return (
     <Screen
-      header={<TopBar title={t('글로 쓰기')} />}
+      // 뒤로 나가도 임시 저장되는 걸 말해 준다 (말없이 저장되면 잃은 줄 안다)
+      header={<TopBar title={t('글로 쓰기')} onBack={() => { if (text.trim() && text !== (target?.text || '')) toast(t('쓰던 글을 저장해 뒀어요')); exit(); }} />}
       footer={
         <div className="rowx g8">
           <Btn kind="secondary" onClick={() => (text.trim() ? setAskSkip(true) : skipNow())}>{t(s.locale === 'ko' ? '건너뛰기' : '취소')}</Btn>
