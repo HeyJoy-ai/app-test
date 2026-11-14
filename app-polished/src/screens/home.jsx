@@ -19,6 +19,13 @@ export function quickMood(mood) {
   const last = recentMood(s);
   // 같은 기분을 또 누르면 그대로. 기분이 바뀌면 새 기록으로 남긴다 (13:00 좋음 → 13:50 지침, 약효가 꺼지는 순간이 덮어써지지 않게)
   if (last && last.mood === mood) return last.id;
+  // 잘못 누르고 바로(5분 안에) 다른 얼굴을 누르면 고친 걸로 본다: 기록이 두 개 남지 않게
+  if (last && hoursBetween(last.at, new Date()) < 5 / 60 && !last.states?.length && !last.events?.length && !last.memo && !last.text) {
+    const prev = last.mood;
+    updateRecord(last.id, { mood });
+    toast(t('기분을 바꿨어요'), { label: t('되돌리기'), run: () => updateRecord(last.id, { mood: prev }) });
+    return last.id;
+  }
   const r = addRecord({ type: 'mood', mood, states: [], events: [], memo: '' });
   toast(t('기분을 남겼어요'), { label: t('더 남기기'), run: () => go('moodFlow', { step: 2, recordId: r.id }) });
   return r.id;
@@ -227,7 +234,7 @@ function MoodCard({ mood, recs, hasAny }) {
       {notes.length ? (
         <button className="done" onClick={() => go('records')}>
           <Icon name="checkBox" size={20} color="var(--teal)" />
-          <span className="grow">{notes.length > 1 ? t('오늘 기분 · 글 {n}개를 남겼어요', { n: notes.length }) : t('기록을 남겼어요')}</span>
+          <span className="grow">{notes.length > 1 ? t('오늘 {n}번 남겼어요', { n: notes.length }) : t('기록을 남겼어요')}</span>
           <span className="more">{t('상세 보기')}</span>
         </button>
       ) : hasAny ? (
