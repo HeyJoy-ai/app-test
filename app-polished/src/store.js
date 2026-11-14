@@ -118,10 +118,22 @@ export const removeRecord = (id) => set((s) => ({ records: s.records.filter((r) 
 
 // ---------- 알림 토스트 ----------
 let toastTimer = null;
+// 지우기 되돌리기(keep) 위에 다른 토스트가 덮이면 잃지 않게 기억해 두었다가, 덮은 토스트가 끝나면 다시 4초 보여 준다
+let keptUndo = null;
+export const pendingDeleted = () => getState().toast?.action?.deleted || keptUndo?.action?.deleted || [];
 export function toast(msg, action, ms = 2800) {
   clearTimeout(toastTimer);
+  const cur = getState().toast;
+  if (action?.keep) keptUndo = null;
+  else if (cur?.action?.keep) keptUndo = cur;
   set({ toast: { msg, action, id: newId() } });
-  toastTimer = setTimeout(() => set({ toast: null }), ms);
+  toastTimer = setTimeout(() => {
+    if (!keptUndo) return set({ toast: null });
+    const k = keptUndo;
+    keptUndo = null;
+    set({ toast: { ...k, id: newId() } });
+    toastTimer = setTimeout(() => set({ toast: null }), 4000);
+  }, ms);
 }
 
 // ---------- 계정 ----------

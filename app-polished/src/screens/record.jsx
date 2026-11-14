@@ -1,7 +1,7 @@
 // 기록 남기기(마음 기록 3단계 · 말로/글로 답하는 기록 대화 · 글로 쓰기)와 기록 탭.
 // 기록 탭의 첫날 · 빈 날 · 오늘 비어 있음 · 불러오기 실패 · 복약 탭은 모두 이 한 화면이 상태로 그린다.
 import { useEffect, useRef, useState } from 'react';
-import { addRecord, back, getState, go, merge, removeRecord, reset, replace, set, toast, updateRecord, useStore } from '../store.js';
+import { addRecord, back, getState, go, merge, pendingDeleted, removeRecord, reset, replace, set, toast, updateRecord, useStore } from '../store.js';
 import { fmtDuration, fmtMDW, fmtMDWLong, fmtTime, fmtYM, sep, t } from '../i18n.js';
 import {
   BASE_MOODS, EVENTS, FREQ, GOOD_STATES, KEYWORDS, SIDE_EFFECTS, STATES, addDays, FEEL_KWS, hasBody, hasFeeling, hasFog, hasTime, isCrisis, atTime, dayKey, extractKeywords, fromKey, hoursBetween, isMedDay, medsOf,
@@ -612,7 +612,7 @@ function Records({ params }) {
     removeRecord(r.id);
     setCard(null);
     // 연달아 지우면 앞의 되돌리기를 잃지 않게 한 토스트로 묶는다
-    const deleted = [...(getState().toast?.action?.deleted || []), r];
+    const deleted = [...pendingDeleted(), r];
     toast(deleted.length > 1 ? t('기록 {n}개를 지웠어요', { n: deleted.length }) : t('기록을 지웠어요'), { label: t('되돌리기'), keep: true, deleted, run: () => set((st) => ({ records: [...st.records, ...deleted] })) }, 5000);
   };
 
