@@ -368,7 +368,8 @@ export const DIP_KWS = ['집중 저하', '오후 집중 저하', '피로'];
 export const isDip = (r) => ((r.type === 'mood' || r.type === 'diary') && LOW_MOODS.includes(r.mood)) || !!r.states?.includes('머리가 멍해요') || !!r.keywords?.some((k) => DIP_KWS.includes(k));
 // 그 시각에 처졌다고 볼 수 있는 기록: 기분 기록과 대화에서 말한 몸 상태('머리가 멍해요').
 // 글 · 대화의 하루 기분은 하루를 돌아보며 남기니 시각으로 쓰지 않는다 (날 수에는 isDip 으로 들어간다)
-export const isDipMoment = (r) => (r.type === 'mood' && LOW_MOODS.includes(r.mood)) || ((r.type === 'mood' || r.source === 'chat') && !!r.states?.includes('머리가 멍해요'));
+// '하루 종일'이라고 답한 대화 기록(allDay)은 언제인지 모르니 시각 계산에서 뺀다
+export const isDipMoment = (r) => !r.allDay && ((r.type === 'mood' && LOW_MOODS.includes(r.mood)) || ((r.type === 'mood' || r.source === 'chat') && !!r.states?.includes('머리가 멍해요')));
 const byDay = (rs) => rs.reduce((m, r) => { const k = dayKey(new Date(r.at)); (m[k] ||= []).push(r); return m; }, {});
 
 export function analyze(s, range = 7, today = new Date()) {

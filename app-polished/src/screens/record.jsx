@@ -212,6 +212,7 @@ const skipQ = (id, said, locale) => (id === 'when' && said.some((x) => hasTime(x
 // 고른 키워드를 기분 기록의 요인 · 상태로 (나의 변화 분석이 쓰는 값)
 const TOPIC_EVENT = { '잠이 부족했어요': '잠이 부족했어요' };
 const BODY_STATE = { '머리가 멍했어요': '머리가 멍해요', '몸이 무거웠어요': '몸이 무거워요' };
+const WHEN_AT = { '아침': 8, '오전 중': 10, '점심 뒤': 13, '오후 늦게': 16, '저녁': 19 }; // 칩마다 대표 시각
 
 // 말로 입력 (브라우저 음성 인식). 들리는 대로 onText, 문장이 끝나면 onDone(들은 말, 걸린 초)
 const SR = typeof window !== 'undefined' ? window.SpeechRecognition || window.webkitSpeechRecognition : null;
@@ -334,10 +335,14 @@ function Talk() {
     // 직접 '머리가 멍했어' 라고 말해도 고른 칩과 같은 상태로 남긴다 (처짐 신호)
     const states = [...new Set([...(BODY_STATE[chosen('body')] ? [BODY_STATE[chosen('body')]] : []), ...(hasFog(said) ? ['머리가 멍해요'] : [])])];
     const events = TOPIC_EVENT[chosen('topic')] ? [TOPIC_EVENT[chosen('topic')]] : [];
+    // '언제' 답을 기록 시각으로: 밤에 '점심 뒤'라고 답하면 13시 기록이 되게. 아직 안 온 때면 지금. '하루 종일'은 처진 시각 계산에서 뺀다
+    const h = WHEN_AT[chosen('when')];
+    const whenAt = h != null && new Date().setHours(h, 0, 0, 0) < Date.now() ? new Date(new Date().setHours(h, 0, 0, 0)).toISOString() : null;
+    const time = { ...(whenAt ? { at: whenAt } : {}), ...(chosen('when') === '하루 종일' ? { allDay: true } : {}) };
     // 오늘 마지막 기분과 같으면 기분 기록을 또 만들지 않는다 (분석에서 두 번 세지 않게)
-    if (mood && mood !== moodOn(getState(), dayKey())) addRecord({ type: 'mood', mood, states, events, memo: '' });
+    if (mood && mood !== moodOn(getState(), dayKey())) addRecord({ type: 'mood', mood, states, events, memo: '', ...time });
     // 상태 · 있었던 일은 대화 기록에도 남긴다: 기분이 그대로라 기분 기록을 안 만들어도 분석에 들어가게
-    const rec = addRecord({ type: 'diary', text: said || lines.join(sep()), keywords: kws, states, events, mood, source: 'chat', summary: lines[0] || '', notes: lines, msgs: msgs.filter((m) => m.text) });
+    const rec = addRecord({ type: 'diary', text: said || lines.join(sep()), keywords: kws, states, events, mood, source: 'chat', summary: lines[0] || '', notes: lines, msgs: msgs.filter((m) => m.text), ...time });
     replace('aiSummary', { id: rec.id }); // 목업 AI-03: 저장하면 대화 요약으로 (요약 화면이 '기록으로 저장됨'을 보여 주니 토스트는 띄우지 않는다: 제목을 가림)
   };
   const now = new Date();

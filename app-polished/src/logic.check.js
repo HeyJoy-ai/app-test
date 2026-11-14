@@ -1,6 +1,6 @@
 // npm run check — 기록에서 값을 계산하는 핵심 로직이 맞는지 확인한다.
 import assert from 'node:assert/strict';
-import { isCrisis, NICK_RE, withUnit, hasBody, hasFog, isDip, kwSet, nextDose, phaseNow, surveyCheck, DRUGS, hasFeeling, hasTime, josa, suggestionOn, MISS_DAYS, compareRate, effectLabel, addDays, analyze, awayDays, missNudge, drugKind, effectAt, answerTips, asrsPositive, visitSummary, dayKey, daysKnown, extractKeywords, fromKey, medOn, mmti, moodOn, streak, suggestionFor, weekDays, monthGrid } from './logic.js';
+import { isCrisis, NICK_RE, withUnit, hasBody, hasFog, isDip, isDipMoment, kwSet, nextDose, phaseNow, surveyCheck, DRUGS, hasFeeling, hasTime, josa, suggestionOn, MISS_DAYS, compareRate, effectLabel, addDays, analyze, awayDays, missNudge, drugKind, effectAt, answerTips, asrsPositive, visitSummary, dayKey, daysKnown, extractKeywords, fromKey, medOn, mmti, moodOn, streak, suggestionFor, weekDays, monthGrid } from './logic.js';
 
 const today = new Date();
 const at = (daysAgo, h, m = 0) => { const d = addDays(today, -daysAgo); d.setHours(h, m, 0, 0); return d.toISOString(); };
@@ -425,5 +425,10 @@ for (const bad of ['蓮', 'a', 'har in', '하린!', 'abcdefghijk']) assert.ok(!N
   assert.equal(a.med.on, 3, '약만 누르고 기분을 안 남긴 날(4일 전)은 비교에서 뺀다');
   assert.equal(nextDose({ records: [{ id: 'z', type: 'skip', name: med.name, at: new Date().toISOString() }], meds: [med], med }), null, '건너뛴 날은 더 묻지 않는다');
 }
+
+// '하루 종일' 대화 기록은 처진 날로는 세되, 처진 시각으로는 쓰지 않는다
+assert.equal(isDipMoment({ type: 'mood', mood: 'tired', allDay: true }), false, '하루 종일은 시각 계산에서 뺀다');
+assert.equal(isDipMoment({ type: 'mood', mood: 'tired' }), true, '보통 낮은 기분은 처진 순간');
+assert.equal(isDip({ type: 'mood', mood: 'tired', allDay: true }), true, '하루 종일도 처진 날로는 센다');
 
 console.log('logic check: all passed');
