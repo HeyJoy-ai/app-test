@@ -59,6 +59,8 @@ export function useTakeMed() {
     if (!again && prev && ago >= 0 && ago < 0.5) return setAsk({ m, slot, step: 'again', prev });
     const sched = slot === 2 ? m.time2 : m.time;
     if (sched && hoursBetween(atTime(sched), now) > 1) return setAsk({ m, slot, step: 'time', sched });
+    // 예정보다 3시간 넘게 일찍 (아침에 저녁 약을 잘못 누른 경우 등): 한 번만 확인
+    if (!again && sched && hoursBetween(now, atTime(sched)) > 3) return setAsk({ m, slot, step: 'early', sched });
     setAsk(null);
     return takeMed(m, slot);
   };
@@ -68,6 +70,11 @@ export function useTakeMed() {
     overlay = (
       <Dialog title={t('방금 기록했어요. 한 번 더 남길까요?')} desc={t('{time}에 먹은 기록이 있어요', { time: fmtTime(ask.prev.at) })} onClose={() => setAsk(null)}
         actions={[{ label: t('취소'), kind: 'secondary', run: () => setAsk(null) }, { label: t('한 번 더 남기기'), run: () => take(ask.m, ask.slot, true) }]} />
+    );
+  } else if (ask?.step === 'early') {
+    overlay = (
+      <Dialog title={t('{time} 약을 지금 먹었어요?', { time: fmtTime(ask.sched) })} desc={t('예정보다 일찍 눌렀어요. 맞으면 지금 시각으로 남겨요.')} onClose={() => setAsk(null)}
+        actions={[{ label: t('취소'), kind: 'secondary', run: () => setAsk(null) }, { label: t('지금 먹었어요'), run: () => take(ask.m, ask.slot, true) }]} />
     );
   } else if (ask?.step === 'time') {
     const future = ask.wheel && atTime(ask.wheel) > new Date();

@@ -3,7 +3,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { Area, CartesianGrid, ComposedChart, Line, ReferenceDot, ReferenceLine, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts';
 import { addRecord, back, getState, go, replace, set, setMeds, toast, useStore } from '../store.js';
 import { clockHM, fmtDuration, fmtMDWLong, fmtTime, fmtWeekday, nb, sep, sinceDose, t } from '../i18n.js';
-import { withUnit, BASE_MOODS, DOSES, awayDays, MAX_MEDS, SIDE_EFFECTS, addDays, dayKey, medsOf, DRUGS, doseCurve, drugKind, effectLabel, fromKey, hoursBetween, isMedDay, lastOf, moodById, nextDose, phaseNow, recordsOn } from '../logic.js';
+import { atTime, withUnit, BASE_MOODS, DOSES, awayDays, MAX_MEDS, SIDE_EFFECTS, addDays, dayKey, medsOf, DRUGS, doseCurve, drugKind, effectLabel, fromKey, hoursBetween, isMedDay, lastOf, moodById, nextDose, phaseNow, recordsOn } from '../logic.js';
 import { profile } from '../profiles.js';
 import { Btn, Chip, Dialog, Field, Icon, MoodPicker, Screen, Sheet, TimeWheel, TopBar, img, toggle } from '../ui.jsx';
 import { takeMedOn, useTakeMed } from './home.jsx';
@@ -471,10 +471,22 @@ function Lock({ params }) {
     if (done?.snooze) body = <Note title={t('약 먹을 시간이에요')} time={fmtTime(x.time)} text={label(x)} sub={t('30분 뒤에 다시 알려 드릴게요')} />;
     else if (done || !x) body = <Note title={t('약 먹을 시간이에요')} time={fmtTime(done ? x.time : todayMed.scheduled || todayMed.at)} text={done ? label(x) : hide ? t('오늘 약') : medShort(todayMed)} sub={t('먹었어요 · {time}에 기록됐어요', { time: fmtTime((done?.r || todayMed).at) })} />;
     else {
+      const took = (at) => setDone({ x, r: addRecord({ type: 'med', name: x.m.name, dose: x.m.dose, scheduled: x.time, ...(at ? { at: at.toISOString() } : {}) }) });
+      // 알림을 늦게 본 경우(예정 1시간 넘게 지남): 앱 안처럼 예정 시각에 먹었는지 지금 먹었는지 고르게
+      const late = hoursBetween(atTime(x.time), now) > 1;
       body = (
         <Note title={t('약 먹을 시간이에요')} time={fmtTime(x.time)} text={label(x)}>
-          <LockBtn onClick={() => setDone({ x, r: addRecord({ type: 'med', name: x.m.name, dose: x.m.dose, scheduled: x.time }) })}>{t('먹었어요')}</LockBtn>
-          <LockBtn onClick={() => setDone({ x, snooze: true })}>{t('30분 뒤')}</LockBtn>
+          {late ? (
+            <>
+              <LockBtn onClick={() => took(atTime(x.time))}>{t('{time}에 먹었어요', { time: fmtTime(x.time) })}</LockBtn>
+              <LockBtn onClick={() => took()}>{t('지금 먹었어요')}</LockBtn>
+            </>
+          ) : (
+            <>
+              <LockBtn onClick={() => took()}>{t('먹었어요')}</LockBtn>
+              <LockBtn onClick={() => setDone({ x, snooze: true })}>{t('30분 뒤')}</LockBtn>
+            </>
+          )}
         </Note>
       );
     }
