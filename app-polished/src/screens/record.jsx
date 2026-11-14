@@ -4,7 +4,7 @@ import { useEffect, useRef, useState } from 'react';
 import { addRecord, back, getState, go, merge, removeRecord, reset, replace, set, toast, updateRecord, useStore } from '../store.js';
 import { fmtDuration, fmtMDW, fmtMDWLong, fmtTime, fmtYM, sep, t } from '../i18n.js';
 import {
-  BASE_MOODS, EVENTS, FREQ, GOOD_STATES, KEYWORDS, SIDE_EFFECTS, STATES, addDays, FEEL_KWS, hasBody, hasFeeling, hasFog, hasTime, isCrisis, atTime, dayKey, extractKeywords, fromKey, hoursBetween, isMedDay,
+  BASE_MOODS, EVENTS, FREQ, GOOD_STATES, KEYWORDS, SIDE_EFFECTS, STATES, addDays, FEEL_KWS, hasBody, hasFeeling, hasFog, hasTime, isCrisis, atTime, dayKey, extractKeywords, fromKey, hoursBetween, isMedDay, medsOf,
   keywordCountThisWeek, kwSet, lastOf, medOn, moodById, moodOn, recordsOn, sorted, surveyCheck, todayRecords, weekDays,
 } from '../logic.js';
 import { QuickMenu } from './home.jsx';
@@ -542,6 +542,7 @@ const FILTERS = [
   { id: 'mood', ko: '기분', types: ['mood'] },
   { id: 'med', ko: '복약', types: ['med', 'skip', 'reaction'] },
   { id: 'diary', ko: '글', types: ['diary'] },
+  { id: 'kw', ko: '키워드', types: null },
 ];
 const weekOffsetOf = (k) => Math.round((weekDays(0, fromKey(k))[0] - weekDays(0)[0]) / (7 * 86400000));
 
@@ -563,7 +564,7 @@ function Records({ params }) {
   const recs = recordsOn(s, day);
   const isToday = day === today;
   const types = FILTERS.find((f) => f.id === filter).types;
-  const shown = types ? recs.filter((r) => types.includes(r.type) || (filter === 'diary' && r.text)) : recs;
+  const shown = filter === 'kw' ? recs.filter((r) => kwSet([r]).size) : types ? recs.filter((r) => types.includes(r.type) || (filter === 'diary' && r.text)) : recs;
   const pickDay = (k) => { setDay(k); };
   const moveWeek = (n) => { const w = Math.min(0, week + n); setWeek(w); const d = weekDays(w)[0]; const k = w === 0 ? today : dayKey(addDays(d, 6)); setDay(k > today ? today : k); };
   const retry = () => { setRetrying(true); setTimeout(() => setRetrying(false), 1000); };
@@ -607,7 +608,7 @@ function Records({ params }) {
   } else {
     body = (
       <>
-        <DaySummary day={day} recs={recs} />
+        <DaySummary day={day} recs={recs} filter={filter} onFilter={(id) => setFilter(filter === id ? 'all' : id)} />
         {filter === 'med' && <MedWeek day={day} />}
         {shown.length ? (
           <div className="tline">
@@ -689,11 +690,6 @@ function Records({ params }) {
       }
     >
       <div className="col pt12 pb96">
-        {s.records.length > 0 && !s.sim.loadError && (
-          <div className="rseg" role="group" aria-label={t('보기')}>
-            {FILTERS.map((f) => <button key={f.id} aria-pressed={filter === f.id} onClick={() => setFilter(f.id)}>{t(f.ko)}</button>)}
-          </div>
-        )}
         {body}
       </div>
     </Screen>
@@ -701,7 +697,7 @@ function Records({ params }) {
 }
 Records.label = '기록 탭';
 
-function DaySummary({ day, recs }) {
+function DaySummary({ day, recs, filter, onFilter }) {
   const s = useStore();
   const m = moodById(moodOn(s, day));
   const med = lastOf(recs, 'med');
@@ -711,6 +707,8 @@ function DaySummary({ day, recs }) {
   const kwN = kwSet(recs).size;
   const isToday = day === dayKey();
   const none = t(isToday ? '아직' : '없음'); // 지난 날은 '아직'이 아니라 '없음'
+  // 건너뛴 날·복약일이 아닌 날을 '아직/없음'으로 보이지 않게 (홈 카드와 같은 뜻)
+  const medNone = recs.some((r) => r.type === 'skip') ? t('건너뜀') : medsOf(s).length && !medsOf(s).some((x) => isMedDay(x, fromKey(day))) ? t('쉬는 날') : none;
   return (
     <div className="col g8">
       <div className="rowx between" style={{ padding: '16px 2px 4px' }}>
@@ -718,10 +716,10 @@ function DaySummary({ day, recs }) {
         {recs.length > 0 && <span className="small">{t(isToday ? '오늘 {n}번 남겼어요' : '이 날 {n}번 남겼어요', { n: recs.length })}</span>}
       </div>
       <div className="rsum">
-        <span>{m ? <img src={img(m.img)} alt="" width="44" height="44" /> : <span className="ic off"><Icon name="heart" size={20} /></span>}<span className="tiny">{t('기분')}</span><span className="v">{m ? t(m.short) : none}</span></span>
-        <span><span className={`ic${med ? '' : ' off'}`}><Icon name="pill" size={20} /></span><span className="tiny">{t('복약')}</span><span className="v">{meds.length > 1 ? t('{n}번', { n: meds.length }) : med ? fmtTime(med.at) : none}</span></span>
-        <span><span className={`ic${diaries.length ? '' : ' off'}`}><Icon name="pencil" size={20} /></span><span className="tiny">{t('글 · 대화')}</span><span className="v">{diaries.length ? t('{n}번', { n: diaries.length }) : none}</span></span>
-        <span><span className={`ic${kwN ? '' : ' off'}`}><Icon name="tag" size={20} /></span><span className="tiny">{t('키워드')}</span><span className="v">{kwN ? t('{n}개', { n: kwN }) : none}</span></span>
+        <button type="button" aria-pressed={filter === 'mood'} disabled={!onFilter} onClick={() => onFilter('mood')}>{m ? <img src={img(m.img)} alt="" width="44" height="44" /> : <span className="ic off"><Icon name="heart" size={20} /></span>}<span className="tiny">{t('기분')}</span><span className="v">{m ? t(m.short) : none}</span></button>
+        <button type="button" aria-pressed={filter === 'med'} disabled={!onFilter} onClick={() => onFilter('med')}><span className={`ic${med ? '' : ' off'}`}><Icon name="pill" size={20} /></span><span className="tiny">{t('복약')}</span><span className="v">{meds.length > 1 ? t('{n}번', { n: meds.length }) : med ? fmtTime(med.at) : medNone}</span></button>
+        <button type="button" aria-pressed={filter === 'diary'} disabled={!onFilter} onClick={() => onFilter('diary')}><span className={`ic${diaries.length ? '' : ' off'}`}><Icon name="pencil" size={20} /></span><span className="tiny">{t('글 · 대화')}</span><span className="v">{diaries.length ? t('{n}번', { n: diaries.length }) : none}</span></button>
+        <button type="button" aria-pressed={filter === 'kw'} disabled={!onFilter} onClick={() => onFilter('kw')}><span className={`ic${kwN ? '' : ' off'}`}><Icon name="tag" size={20} /></span><span className="tiny">{t('키워드')}</span><span className="v">{kwN ? t('{n}개', { n: kwN }) : none}</span></button>
       </div>
     </div>
   );

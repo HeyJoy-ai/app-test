@@ -170,7 +170,7 @@ function MedFlow({ params }) {
       {!med ? (
         <div className="col g16 pt24 center" style={{ alignItems: 'center' }}>
           <Icon name="pill" size={40} color="var(--faint)" />
-          <span className="h3">{!s.med ? t('등록된 약이 없어요') : isToday ? t('오늘은 아직 약을 먹지 않았어요') : t('이 날은 복약 기록이 없어요')}</span>
+          <span className="h3">{!s.med ? t('등록된 약이 없어요') : isToday ? t('오늘은 아직 복약 기록이 없어요') : t('이 날은 복약 기록이 없어요')}</span>
           <span className="sub">{t('먹은 시각을 남기면 약효 흐름 위에 내 기분과 반응이 함께 보여요.')}</span>
           {isToday && medsOf(s).map((m) => <Btn key={m.name} kind={m === medsOf(s)[0] ? 'primary' : 'secondary'} onClick={() => take(m)}>{medsOf(s).length > 1 ? t('{med} 지금 먹었어요', { med: medShort(m) }) : t('지금 먹었어요')}</Btn>)}
           {!s.med && <Btn onClick={() => go('medEdit')}>{t('약 등록하기')}</Btn>}
