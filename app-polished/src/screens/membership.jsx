@@ -439,13 +439,14 @@ function MmtiResult() {
           <span className="tiny muted">{t('나의 작동 유형')}</span>
           <span className="rowx g8" style={{ alignItems: 'baseline' }}><span className="h1">{t(grp.ko)}</span>{s.locale !== 'en' && <span className="small muted">{grp.en}</span>}</span>
           <span style={{ fontSize: 15, fontWeight: 600, lineHeight: '23px', letterSpacing: '-0.02em' }}>{t(grp.desc)}</span>
-          <span className="rowx between mt8"><span className="tiny muted">{t('4축 코드')}</span><b>{m.code}</b></span>
+          <span className="rowx between mt8"><span className="tiny muted rowx g8">{t('4축 코드')}<button className="link tiny" style={{ color: '#fff', textDecoration: 'underline' }} onClick={() => go('aiAsk', { kind: 'mmti' })}>{t('쉬운 말로 보기')}</button></span><b>{m.code}</b></span>
         </div>
         <span className="small">{t('MMTI는 설문 답 {n}개 중 6개 문항으로 본 나의 작동 방식이에요. 코드는 4가지 축에서 가까운 쪽을 영문 머리글자 하나로 나타내요.', { n: surveyAnswerCount(s.survey) })}</span>
         <AnswerTips asrs={s.survey.asrs} />
         <div className="card col g8">
           <span className="rowx between"><span className="b">{t('설문 결과')}</span><span className="badge">{t('진단이 아니에요')}</span></span>
-          <span className="small">{t('6문항 중 {n}개 기준 이상', { n: m.positive })}</span>
+          {/* '기준 이상'은 점수 · 판정처럼 읽혀서, 처음 보는 결과 화면에선 셈 말투로 */}
+          <span className="small">{t('6문항 중 {n}개에서 어려움이 있다고 답했어요', { n: m.positive })}</span>
         </div>
         <div className="card col g8">
           <span className="b">{t('유전자 분석')}</span>

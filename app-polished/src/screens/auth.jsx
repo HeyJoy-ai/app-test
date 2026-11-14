@@ -365,7 +365,9 @@ function SignupInfo() {
     year: !f.year ? t('출생연도를 입력해 주세요') : +f.year > maxYear && +f.year <= maxYear + 14 ? t('만 14세 이상만 가입할 수 있어요') : !(+f.year >= 1900 && +f.year <= maxYear) ? t('출생연도를 확인해 주세요') : null,
     job: !f.job ? t('직업을 선택해 주세요') : null,
   };
-  const show = (k) => ((tried || touched[k]) ? errs[k] : null);
+  // 시작하기를 눌렀을 땐 빨간 줄을 한꺼번에 띄우지 않고 위에서부터 첫 오류 하나만 (고치면 다음 것). 직접 건드린 칸은 바로 보여 준다
+  const firstErr = !reqOk(c) ? 'terms' : ['uid', 'nick', 'pw', 'pw2', 'email', 'year', 'job'].find((k) => errs[k]);
+  const show = (k) => (touched[k] || (tried && firstErr === k) ? errs[k] : null);
   const bind = (k) => ({
     value: f[k],
     onChange: (e) => setF({ ...f, [k]: e.target.value }),
@@ -404,7 +406,7 @@ function SignupInfo() {
     >
       <div className="col pt16 pb24" style={{ gap: 28 }}>
         <div className="col g8">
-          <span className="h2">{t('간단한 정보를 알려 주세요')}</span>
+          <span className="h2">{t('가입 정보를 알려 주세요')}</span>
           <span className="sub">{t('로그인에 사용할 정보와 기본 정보를 입력해 주세요')}</span>
         </div>
         <Terms value={c} onChange={setC} error={tried && !reqOk(c)} onView={setTerm} />

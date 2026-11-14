@@ -12,6 +12,10 @@ export default {
   '이 날 먹었어요': { en: 'I took it this day', ja: 'この日に飲みました' },
   '{med} 이 날 먹었어요': { en: 'Took {med} this day', ja: '{med} この日に飲みました' },
   '이 날 약 먹었어요': { en: 'I took my meds', ja: 'この日は薬を飲んだ' },
+  // M. 가입 · MMTI 결과
+  '가입 정보를 알려 주세요': { en: 'Tell us your sign-up details', ja: '登録情報を入力してください' },
+  '쉬운 말로 보기': { en: 'In plain words', ja: 'やさしく見る' },
+  '6문항 중 {n}개에서 어려움이 있다고 답했어요': { en: 'You noted difficulty in {n} of 6 questions', ja: '6問中{n}問で困りごとがあると答えました' },
   // I. 이른 복약 확인
   '{time} 약을 지금 먹었어요?': { en: 'Did you take your {time} dose now?', ja: '{time}の薬を今飲みましたか？' },
   '예정보다 일찍 눌렀어요. 맞으면 지금 시각으로 남겨요.': { en: "That's earlier than planned. If it's right, we'll log it now.", ja: '予定より早いです。合っていれば今の時刻で記録します。' },
