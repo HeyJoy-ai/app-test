@@ -618,6 +618,14 @@ function Records({ params }) {
     toast(deleted.length > 1 ? t('기록 {n}개를 지웠어요', { n: deleted.length }) : t('기록을 지웠어요'), { label: t('되돌리기'), keep: true, deleted, run: () => set((st) => ({ records: [...st.records, ...deleted] })) }, 5000);
   };
 
+  // 지난 날 먹은 약 남기기 (G): 그날 예정이던 약마다 버튼. 약이 둘 이상이면 이름을 붙인다 (첫 약만 남고 끝나지 않게)
+  const dayMeds = isToday ? [] : medsOf(s).filter((m) => isMedDay(m, fromKey(day)) && !recs.some((r) => r.type === 'med' && r.name === m.name));
+  const backfillMeds = dayMeds.length > 0 && (
+    <div className="rowx wrap g8" style={{ justifyContent: 'center' }}>
+      {dayMeds.map((m) => <Btn key={m.name} kind="soft" size="sm" onClick={() => takeMedOn(day, m)}>{medsOf(s).length > 1 ? t('{med} 이 날 먹었어요', { med: medShort(m) }) : t('이 날 약 먹었어요')}</Btn>)}
+    </div>
+  );
+
   let body;
   if (loading) {
     body = (
@@ -645,10 +653,8 @@ function Records({ params }) {
       <div className="col g12 pt24 center" style={{ alignItems: 'center' }}>
         <span className="h3">{fmtMDW(fromKey(day))}</span>
         <span className="sub">{t('이 날은 기록이 없어요')}</span>
-        <div className="rowx g8">
-          <Btn kind="soft" size="sm" onClick={() => setBackfill(true)}>{t('이 날 기분 남기기')}</Btn>
-          {s.med && <Btn kind="soft" size="sm" onClick={() => takeMedOn(day, s.med)}>{t('이 날 약 먹었어요')}</Btn>}
-        </div>
+        <Btn kind="soft" size="sm" onClick={() => setBackfill(true)}>{t('이 날 기분 남기기')}</Btn>
+        {backfillMeds}
       </div>
     );
   } else {
@@ -665,7 +671,13 @@ function Records({ params }) {
               </div>
             ))}
           </div>
-        ) : <span className="small center pt16" style={{ paddingTop: 36 }}>{t('이 날 남긴 {x} 기록이 없어요', { x: t(FILTERS.find((f) => f.id === filter).ko) })}</span>}
+        ) : (
+          <div className="col g12 center" style={{ alignItems: 'center', paddingTop: 36 }}>
+            <span className="small">{t('이 날 남긴 {x} 기록이 없어요', { x: t(FILTERS.find((f) => f.id === filter).ko) })}</span>
+          </div>
+        )}
+        {/* 기분은 있고 약만(또는 약 하나만) 빠진 지난 날: 복약 칸을 누르면 여기서 바로 그 날로 남긴다 */}
+        {filter === 'med' && backfillMeds && <div className="pt16">{backfillMeds}</div>}
       </>
     );
   }

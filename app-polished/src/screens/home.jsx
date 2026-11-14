@@ -36,7 +36,8 @@ export function takeMed(m, slot = 1, at) {
   const s = getState();
   const med = m && m.name ? m : s.med; // 버튼 onClick 이벤트가 들어와도 주 약으로
   const r = addRecord({ type: 'med', name: med?.name, dose: med?.dose, scheduled: slot === 2 ? med?.time2 : med?.time, ...(at ? { at: new Date(at).toISOString() } : {}) });
-  toast(t('복약을 기록했어요 · {time}', { time: fmtTime(r.at) }), { label: t('되돌리기'), run: () => removeRecord(r.id) }, 5000);
+  // 약이 둘 이상이면 어느 약을 남겼는지 토스트에 이름을 붙인다
+  toast(medsOf(s).length > 1 ? t('{med} 기록했어요 · {time}', { med: medShort(med), time: fmtTime(r.at) }) : t('복약을 기록했어요 · {time}', { time: fmtTime(r.at) }), { label: t('되돌리기'), run: () => removeRecord(r.id) }, 5000);
   return r;
 }
 // 지난 날 먹은 약을 뒤늦게: 그날 예정 시각으로 남긴다 (틀리면 기록 ⋮ '시각 고치기')
