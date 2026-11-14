@@ -41,6 +41,8 @@ export default {
   '할 일을 나눠서 처리하는 편이에요': { en: 'You tend to break tasks into pieces', ja: 'やることを分けて片づけるほうです' },
   '할 일이 쌓이면 손이 멈추는 편이에요': { en: 'You tend to freeze when tasks pile up', ja: 'やることが溜まると手が止まるほうです' },
   '{med} 기록했어요 · {time}': { en: '{med} logged · {time}', ja: '{med}を記録しました · {time}' },
+  // R2-15. 홈 기분 시각
+  '{time}에 남긴 기분 · 시각 고치기': { en: 'Mood logged at {time} · Change time', ja: '{time}の気分 · 時刻を直す' },
   // I. 이른 복약 확인
   '{time} 약을 지금 먹었어요?': { en: 'Did you take your {time} dose now?', ja: '{time}の薬を今飲みましたか？' },
   '예정보다 일찍 눌렀어요. 맞으면 지금 시각으로 남겨요.': { en: "That's earlier than planned. If it's right, we'll log it now.", ja: '予定より早いです。合っていれば今の時刻で記録します。' },

@@ -249,11 +249,15 @@ function MoodCard({ mood, recs, hasAny }) {
       <div style={{ padding: '0 4px' }}><MoodPicker value={mood?.mood} onPick={quickMood} /></div>
       {/* 기분 · 글 · 대화만 센다 (복약은 아래 복약 카드에 따로). 글만 남긴 날도 '남겼어요'를 보여 준다 */}
       {notes.length ? (
-        <button className="done" onClick={() => go('records')}>
-          <Icon name="checkBox" size={20} color="var(--teal)" />
-          <span className="grow">{notes.length > 1 ? t('오늘 {n}번 남겼어요', { n: notes.length }) : t('기록을 남겼어요')}</span>
-          <span className="more">{t('상세 보기')}</span>
-        </button>
+        <>
+          <button className="done" onClick={() => go('records')}>
+            <Icon name="checkBox" size={20} color="var(--teal)" />
+            <span className="grow">{notes.length > 1 ? t('오늘 {n}번 남겼어요', { n: notes.length }) : t('기록을 남겼어요')}</span>
+            <span className="more">{t('상세 보기')}</span>
+          </button>
+          {/* 얼굴 한 번 탭은 지금 시각으로 남는다. 밤에 낮 일을 남기는 사람이 알아차리고 고칠 수 있게 시각을 보여 준다 (복약 '시각 고치기'와 같은 창) */}
+          {mood && <button className="link small" style={{ alignSelf: 'flex-start', minHeight: 32, marginTop: -8 }} onClick={() => go('records', { fixId: mood.id })}>{t('{time}에 남긴 기분 · 시각 고치기', { time: fmtTime(mood.at) })}</button>}
+        </>
       ) : hasAny ? (
         <>
           <span className="small">{t('기분만 골라도 오늘 기록은 끝나요. 더 남기고 싶다면')}</span>
