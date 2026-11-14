@@ -498,7 +498,7 @@ function Diary({ params }) {
   return (
     <Screen
       // 뒤로 나가도 임시 저장되는 걸 말해 준다 (말없이 저장되면 잃은 줄 안다)
-      header={<TopBar title={t('글로 쓰기')} onBack={() => { if (text.trim() && text !== (target?.text || '')) toast(t('쓰던 글을 저장해 뒀어요')); exit(); }} />}
+      header={<TopBar title={t('글로 쓰기')} onBack={() => { if (text.trim() && text !== (target?.text || '')) toast(t('쓰던 글은 글로 쓰기를 다시 누르면 이어서 쓸 수 있어요')); exit(); }} />}
       footer={
         <div className="rowx g8">
           <Btn kind="secondary" onClick={() => (text.trim() ? setAskSkip(true) : skipNow())}>{t(s.locale === 'ko' ? '건너뛰기' : '취소')}</Btn>
