@@ -486,7 +486,7 @@ function Diary({ params }) {
     const body = { text: text.trim(), keywords: keptOf(text) };
     if (target) updateRecord(target.id, { ...body, ...(mood ? { mood } : {}) });
     // 기분을 새로 골랐으면 기분과 글을 한 기록으로. 아까 남긴 기분 그대로면 글만 (분석에서 기분을 두 번 세지 않게)
-    else if (mood && mood !== moodOn(getState(), dayKey())) addRecord({ type: 'mood', mood, states: [], events: [], memo: '', ...body });
+    else if (mood && mood !== moodOn(getState(), dayKey())) addRecord({ type: 'mood', mood, states: [], events: [], memo: '', ...body, source: 'diary' }); // 글로 쓰기 기분: 처진 날로는 세되 처진 시각으로는 쓰지 않는다
     else addRecord({ type: 'diary', ...body, mood, source: 'text' });
     writeDraft(null);
     toast(target ? t('기록에 글을 더했어요') : t('글을 저장했어요'));

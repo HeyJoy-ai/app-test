@@ -472,3 +472,8 @@ import('./logic.js').then(({ analyze }) => {
   assert.deepEqual(a.crashWindow, { from: 16, to: 18 });
   console.log('logic check (r2 crash window): passed');
 });
+import('./logic.js').then(({ isDipMoment, isDip }) => {
+  assert.equal(isDipMoment({ type: 'mood', mood: 'hard', source: 'diary' }), false, '글로 쓰기 기분은 처진 시각에서 뺀다');
+  assert.equal(isDip({ type: 'mood', mood: 'hard', source: 'diary' }), true, '처진 날로는 센다');
+  console.log('logic check (r2 diary mood): passed');
+});
