@@ -367,7 +367,9 @@ function SignupInfo() {
   };
   // 시작하기를 눌렀을 땐 빨간 줄을 한꺼번에 띄우지 않고 위에서부터 첫 오류 하나만 (고치면 다음 것). 직접 건드린 칸은 바로 보여 준다
   const firstErr = !reqOk(c) ? 'terms' : ['uid', 'nick', 'pw', 'pw2', 'email', 'year', 'job'].find((k) => errs[k]);
-  const show = (k) => (touched[k] || (tried && firstErr === k) ? errs[k] : null);
+  // 시작하기를 누른 순간의 첫 오류(shownErr)만 보여 준다. 그 칸을 고쳐도 다음 칸이 저절로 빨개지지 않고, 다시 누르면 다음 것
+  const [shownErr, setShownErr] = useState(null);
+  const show = (k) => (touched[k] || shownErr === k ? errs[k] : null);
   const bind = (k) => ({
     value: f[k],
     onChange: (e) => setF({ ...f, [k]: e.target.value }),
@@ -379,10 +381,11 @@ function SignupInfo() {
   const submit = () => {
     setTried(true);
     setFailed(false);
+    setShownErr(firstErr);
     if (Object.values(errs).some(Boolean) || !reqOk(c)) {
-      // 오류 표시가 그려진 다음 첫 오류 칸으로 스크롤하고 커서를 둔다
+      // 오류 표시가 그려진 다음 첫 오류 칸으로 스크롤하고 커서를 둔다. 약관이면 '모두 동의' 줄이 보이게 약관 묶음 위로
       requestAnimationFrame(() => {
-        const el = document.querySelector('.viewport .input.err, .viewport .error');
+        const el = firstErr === 'terms' ? document.querySelector('.viewport .termall') : document.querySelector('.viewport .input.err, .viewport .error');
         el?.scrollIntoView({ block: 'center', behavior: 'smooth' });
         if (el?.classList.contains('input')) el.focus({ preventScroll: true });
       });
@@ -409,7 +412,7 @@ function SignupInfo() {
           <span className="h2">{t('가입 정보를 알려 주세요')}</span>
           <span className="sub">{t('로그인에 사용할 정보와 기본 정보를 입력해 주세요')}</span>
         </div>
-        <Terms value={c} onChange={setC} error={tried && !reqOk(c)} onView={setTerm} />
+        <Terms value={c} onChange={setC} error={shownErr === 'terms' && !reqOk(c)} onView={setTerm} />
         <Field label={t('아이디')} required hint={t('영문, 숫자 4~16자')} error={show('uid')}>
           <input {...bind('uid')} autoComplete="username" maxLength={16} placeholder={t('예: curatio01')} />
         </Field>
