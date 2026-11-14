@@ -112,14 +112,14 @@ export const groupById = (id) => GROUPS.find((g) => g.id === id);
 
 // 4축 점수(0~100)와 코드. 6문항 답(0~4)과 고민으로 계산한다.
 // ponytail: 문항-축 대응은 임시 규칙. 실제 MMTI 채점표가 정해지면 이 함수만 바꾸면 된다.
-export function mmti(asrs = [], concern) {
+export function mmti(asrs = [], concerns = []) {
   const a = asrs.map((v) => v ?? 0);
   const pct = (x, max) => Math.round((x / max) * 100);
   const total = a.reduce((s, v) => s + v, 0);
   const axes = [
     { key: 'focus', ko: '집중력', lo: '집중형 F', hi: '산만형 S', score: pct(a[0] + a[3], 8) },
     { key: 'drive', ko: '추진력', lo: '차분형 C', hi: '과열형 H', score: pct(a[4] + a[5], 8) },
-    { key: 'emotion', ko: '감정', lo: '안정형 E', hi: '반응형 R', score: concern === 'emotion' ? Math.max(70, pct(total, 24)) : pct(total, 24) },
+    { key: 'emotion', ko: '감정', lo: '안정형 E', hi: '반응형 R', score: concerns.includes('emotion') ? Math.max(70, pct(total, 24)) : pct(total, 24) },
     { key: 'exec', ko: '실행력', lo: '정돈형 O', hi: '과부하형 L', score: pct(a[1] + a[2], 8) },
   ];
   const letters = axes.map((x) => (x.score >= 60 ? x.hi : x.lo).slice(-1));

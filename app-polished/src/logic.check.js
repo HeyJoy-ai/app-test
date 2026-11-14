@@ -53,7 +53,9 @@ assert.ok(!extractKeywords('Focus was okay even in the afternoon', 'en').include
 assert.ok(extractKeywords('마감 때문에 잠을 못 잤다').includes('잠 부족'), '못 잤다는 잠 부족 그대로');
 assert.equal(asrsPositive([3, 2, 3, 4, 2, 3]), 5);
 assert.equal(asrsPositive([1, 1, 1, 2, 2, 2]), 0);
-const r = mmti([3, 2, 3, 4, 2, 3], 'procrastinate');
+const r = mmti([3, 2, 3, 4, 2, 3], ['procrastinate']);
+// 고민은 여러 개 고를 수 있다. '감정 기복'이 들어 있으면 감정 축이 70 이상
+assert.ok(mmti([0, 0, 0, 0, 0, 0], ['forget', 'emotion']).axes[2].score >= 70);
 assert.equal(r.code, 'S-H-R-L');
 assert.equal(r.group, 'explorer', '디자인 예시와 같은 결과');
 assert.equal(mmti([0, 0, 0, 0, 0, 0]).group, 'architect');

@@ -49,6 +49,8 @@ export default {
   '{med} 예정 {due}번 중 {miss}번 빠졌어요 (먹은 비율 {p}%). 그중 {skip}번은 건너뛰기로 남겼어요. 복용 시간을 바꿔도 될까요?': { en: 'Missed {miss} of {due} planned {med} doses ({p}% taken). {skip} of those were logged as skipped on purpose. Could I change when I take it?', ja: '{med}の予定{due}回中{miss}回飲めませんでした（服用率{p}%）。そのうち{skip}回は「飲まない日」として記録しました。飲む時間を変えてもいいですか？' },
   '안 먹은 {n}일 중 {k}일은 건너뛰기로 남긴 날이에요': { en: '{k} of the {n} days without it were logged as skipped', ja: '飲まなかった{n}日のうち{k}日は「飲まない日」として記録した日です' },
   '대화 요약 보기 · 리포트에 붙이기': { en: 'View summary · Attach to report', ja: '会話のまとめ · レポートに添付' },
+  // 설문 첫 질문 여러 개 고르기
+  '해당하는 것을 모두 골라 주세요. 홈 화면을 여기에 맞춰 드려요.': { en: "Select all that apply. We'll customize your Home screen around them.", ja: '当てはまるものをすべて選んでください。ホーム画面をこれに合わせて調整します。' },
   // I. 이른 복약 확인
   '{time} 약을 지금 먹었어요?': { en: 'Did you take your {time} dose now?', ja: '{time}の薬を今飲みましたか？' },
   '예정보다 일찍 눌렀어요. 맞으면 지금 시각으로 남겨요.': { en: "That's earlier than planned. If it's right, we'll log it now.", ja: '予定より早いです。合っていれば今の時刻で記録します。' },

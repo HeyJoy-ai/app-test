@@ -20,7 +20,7 @@ export const initialState = (locale = 'ko', os = 'ios') => ({
 
   // 온보딩 설문
   survey: {
-    concern: null, // CONCERNS id
+    concern: [], // CONCERNS id 여러 개
     goals: [],
     diagnosed: null, // 'yes' | 'no' | 'unsure'
     takingMed: null, // true | false
@@ -80,7 +80,7 @@ export function set(patch) {
   state = { ...state, ...p };
   subs.forEach((f) => f());
 }
-// 한 단계 안쪽 객체 일부만 바꾸기: merge('survey', { concern: 'focus' })
+// 한 단계 안쪽 객체 일부만 바꾸기: merge('survey', { concern: ['focus'] })
 export const merge = (key, patch) => set((s) => ({ [key]: { ...s[key], ...(typeof patch === 'function' ? patch(s[key]) : patch) } }));
 
 // ---------- 화면 이동 ----------
