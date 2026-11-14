@@ -334,7 +334,7 @@ function Curve({ doses, live, reactions, moods, planned = [] }) {
             <YAxis hide domain={[0, 1.08]} />
             <Tooltip content={() => null} cursor={{ stroke: '#8B95A1', strokeDasharray: '3 3' }} />
             {/* 효과가 끝난 뒤 구간은 회색 띠로: 꼬리 곡선이 '아직 꽤 남았다'로 보이지 않게 (배지 '효과 끝남'과 같은 기준 DRUGS.end) */}
-            {endH != null && endH < span && <ReferenceArea x1={endH} x2={span} fill="#8B95A1" fillOpacity={0.1} stroke="none" label={{ value: t('효과 끝남'), position: 'insideTopRight', fontSize: 11, fill: '#6B7684' }} />}
+            {endH != null && endH < span && <ReferenceArea x1={endH} x2={span} fill="#8B95A1" fillOpacity={0.1} stroke="none" label={nowH != null && nowH >= endH ? undefined : { value: t('효과 끝남'), position: 'insideTopLeft', fontSize: 11, fill: '#6B7684' }} />}
             <Area dataKey="fill" type="monotone" stroke="none" fill="url(#curveFill)" isAnimationActive={anim} animationDuration={700} />
             {series.map((sr) => <Line key={sr.key} dataKey={sr.key} type="monotone" stroke={sr.color} strokeWidth={2.5} dot={false} activeDot={false} connectNulls={false} isAnimationActive={anim} animationDuration={900} />)}
             {series.map((sr) => <Line key={`${sr.key}f`} dataKey={`${sr.key}f`} type="monotone" stroke={sr.color} strokeWidth={2} strokeDasharray="4 4" strokeOpacity={0.7} dot={false} activeDot={false} isAnimationActive={anim} animationDuration={900} />)}
