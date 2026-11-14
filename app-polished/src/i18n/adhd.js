@@ -8,4 +8,8 @@ export default {
   '시각을 고쳤어요 · {time}': { en: 'Time changed · {time}', ja: '時刻を直しました · {time}' },
   // C. 지우기 되돌리기
   '기록 {n}개를 지웠어요': { en: 'Deleted {n} entries', ja: '記録を{n}件削除しました' },
+  // G. 지난 날 복약
+  '이 날 먹었어요': { en: 'I took it this day', ja: 'この日に飲みました' },
+  '{med} 이 날 먹었어요': { en: 'Took {med} this day', ja: '{med} この日に飲みました' },
+  '이 날 약 먹었어요': { en: 'I took my meds', ja: 'この日は薬を飲んだ' },
 };

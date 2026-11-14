@@ -6,7 +6,7 @@ import { clockHM, fmtDuration, fmtMDWLong, fmtTime, fmtWeekday, nb, sep, sinceDo
 import { withUnit, BASE_MOODS, DOSES, awayDays, MAX_MEDS, SIDE_EFFECTS, addDays, dayKey, medsOf, DRUGS, doseCurve, drugKind, effectLabel, fromKey, hoursBetween, isMedDay, lastOf, moodById, nextDose, phaseNow, recordsOn } from '../logic.js';
 import { profile } from '../profiles.js';
 import { Btn, Chip, Dialog, Field, Icon, MoodPicker, Screen, Sheet, TimeWheel, TopBar, img, toggle } from '../ui.jsx';
-import { useTakeMed } from './home.jsx';
+import { takeMedOn, useTakeMed } from './home.jsx';
 
 const medShort = (m) => `${(m?.name || '').split('(')[0].trim()} ${m?.dose || ''}`.trim();
 
@@ -172,6 +172,7 @@ function MedFlow({ params }) {
           <Icon name="pill" size={40} color="var(--faint)" />
           <span className="h3">{!s.med ? t('등록된 약이 없어요') : isToday ? t('오늘은 아직 복약 기록이 없어요') : t('이 날은 복약 기록이 없어요')}</span>
           <span className="sub">{t('먹은 시각을 남기면 약효 흐름 위에 내 기분과 반응이 함께 보여요.')}</span>
+          {!isToday && medsOf(s).map((m) => <Btn key={m.name} kind={m === medsOf(s)[0] ? 'primary' : 'secondary'} onClick={() => takeMedOn(day, m)}>{medsOf(s).length > 1 ? t('{med} 이 날 먹었어요', { med: medShort(m) }) : t('이 날 먹었어요')}</Btn>)}
           {isToday && medsOf(s).map((m) => <Btn key={m.name} kind={m === medsOf(s)[0] ? 'primary' : 'secondary'} onClick={() => take(m)}>{medsOf(s).length > 1 ? t('{med} 지금 먹었어요', { med: medShort(m) }) : t('지금 먹었어요')}</Btn>)}
           {!s.med && <Btn onClick={() => go('medEdit')}>{t('약 등록하기')}</Btn>}
         </div>

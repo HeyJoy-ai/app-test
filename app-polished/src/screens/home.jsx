@@ -39,6 +39,8 @@ export function takeMed(m, slot = 1, at) {
   toast(t('복약을 기록했어요 · {time}', { time: fmtTime(r.at) }), { label: t('되돌리기'), run: () => removeRecord(r.id) }, 5000);
   return r;
 }
+// 지난 날 먹은 약을 뒤늦게: 그날 예정 시각으로 남긴다 (틀리면 기록 ⋮ '시각 고치기')
+export const takeMedOn = (day, m) => takeMed(m, 1, atTime(m.time || '08:00', fromKey(day)));
 
 // '오늘은 건너뛰어요': 안 먹은 날을 '기록 없음'과 구분해 남긴다 (리포트는 기록 없는 날을 안 먹은 날로 세지 않는다)
 export function skipMed(m) {

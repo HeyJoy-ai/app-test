@@ -9,7 +9,7 @@ import {
 } from '../logic.js';
 import { QuickMenu } from './home.jsx';
 import { AppHeader, Banner, Btn, Chip, CrisisCard, Dialog, Field, Icon, MoodGrid, MoodPicker, Screen, Sheet, Spinner, TimeWheel, TopBar, WeekStrip, img, toggle } from '../ui.jsx';
-import { takeMed } from './home.jsx';
+import { takeMed, takeMedOn } from './home.jsx';
 import { HistoryLock, fullHistory, isOldDay } from './membership.jsx';
 import './record.css';
 
@@ -629,7 +629,10 @@ function Records({ params }) {
       <div className="col g12 pt24 center" style={{ alignItems: 'center' }}>
         <span className="h3">{fmtMDW(fromKey(day))}</span>
         <span className="sub">{t('이 날은 기록이 없어요')}</span>
-        <Btn kind="soft" size="sm" onClick={() => setBackfill(true)}>{t('이 날 기분 남기기')}</Btn>
+        <div className="rowx g8">
+          <Btn kind="soft" size="sm" onClick={() => setBackfill(true)}>{t('이 날 기분 남기기')}</Btn>
+          {s.med && <Btn kind="soft" size="sm" onClick={() => takeMedOn(day, s.med)}>{t('이 날 약 먹었어요')}</Btn>}
+        </div>
       </div>
     );
   } else {
