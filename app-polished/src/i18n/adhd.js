@@ -25,6 +25,8 @@ export default {
   '지금까지 고른 걸 저장할까요?': { en: 'Save what you picked so far?', ja: 'ここまで選んだ内容を保存しますか？' },
   '저장하지 않으면 남지 않아요.': { en: "If you don't save, it won't be kept.", ja: '保存しないと残りません。' },
   '쓰던 글을 저장해 뒀어요': { en: 'Draft saved', ja: '書きかけを保存しました' },
+  // R2-6. 돌아온 날
+  '오늘 약부터 하나만 눌러 줄래요? 지난 기록은 그대로 있어요.': { en: "Could you start with today's dose? Your past logs are still here.", ja: '今日の薬からひとつ押してみませんか？過去の記録はそのまま残っています。' },
   // I. 이른 복약 확인
   '{time} 약을 지금 먹었어요?': { en: 'Did you take your {time} dose now?', ja: '{time}の薬を今飲みましたか？' },
   '예정보다 일찍 눌렀어요. 맞으면 지금 시각으로 남겨요.': { en: "That's earlier than planned. If it's right, we'll log it now.", ja: '予定より早いです。合っていれば今の時刻で記録します。' },

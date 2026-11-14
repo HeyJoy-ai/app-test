@@ -132,7 +132,8 @@ function Home() {
   });
   const rank = (m) => (medOrder.includes(m.name) ? medOrder.indexOf(m.name) : 99);
   // 화면을 열 때 한 번만 정한다 (누른 뒤 카드가 자리를 바꾸지 않게)
-  const [medFirst] = useState(() => hasAny && gap >= 2 && !recs.length && medsOf(s).some((m) => isMedDay(m)));
+  // 예정 시각이 지났거나 3시간 안인 약만 (토요일 아침에 9시간 뒤 저녁 약까지 위로 올리지 않게)
+  const [medFirst] = useState(() => hasAny && gap >= 2 && !recs.length && medsOf(s).some((m) => isMedDay(m) && hoursBetween(new Date(), atTime(m.time)) < 3));
   const moodCard = <MoodCard mood={mood} recs={recs} hasAny={hasAny} />;
 
   return (
@@ -187,7 +188,7 @@ function Home() {
               <img src={recs.length ? '/assets/mood-okay.png' : '/assets/mood-hard.png'} alt="" width="44" height="44" style={{ flex: 'none' }} />
               <span className="col g4">
                 <span className="h3" style={{ color: 'var(--teal-ink)' }}>{recs.length ? t('다시 와 줘서 반가워요') : t('{n}일 동안 소식이 없어서 기다렸어요', { n: gap })}</span>
-                <span className="small" style={{ color: 'var(--teal-ink)' }}>{recs.length ? t('오늘 남긴 기록부터 다시 이어서 볼게요.') : t('오늘 기분 하나만 눌러 줄래요? 지난 기록은 그대로 있어요.')}</span>
+                <span className="small" style={{ color: 'var(--teal-ink)' }}>{recs.length ? t('오늘 남긴 기록부터 다시 이어서 볼게요.') : medFirst ? t('오늘 약부터 하나만 눌러 줄래요? 지난 기록은 그대로 있어요.') : t('오늘 기분 하나만 눌러 줄래요? 지난 기록은 그대로 있어요.')}</span>
               </span>
             </div>
           )}
@@ -232,7 +233,7 @@ function MoodCard({ mood, recs, hasAny }) {
   // 최근 일주일 글에서 자주 나온 키워드. 없으면 기본 세 개.
   const recent = s.records.filter((r) => r.keywords && new Date(r.at) > addDays(new Date(), -7)).flatMap((r) => r.keywords || []);
   const freq = recent.reduce((m, k) => ({ ...m, [k]: (m[k] || 0) + 1 }), {});
-  const chips = Object.keys(freq).sort((a, b) => freq[b] - freq[a]).filter((k) => k !== '일상 기록').slice(0, 3);
+  const chips = Object.keys(freq).sort((a, b) => freq[b] - freq[a]).filter((k) => !['일상 기록', '자책', '속상함'].includes(k)).slice(0, 3); // 자책 · 속상함은 홈에서 먼저 내밀지 않는다 (돌아온 날 첫 화면에 자책 단어가 보이지 않게)
   // 오전엔 '오후 집중 저하' 대신 '집중 저하' (아직 오후가 아니라서)
   const am = new Date().getHours() < 12;
   const shown = [...new Set((chips.length ? chips : ['잠 부족', '오후 집중 저하', '미루기']).map((k) => (am && k === '오후 집중 저하' ? '집중 저하' : k)))];
