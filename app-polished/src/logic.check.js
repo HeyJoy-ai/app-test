@@ -436,3 +436,8 @@ console.log('logic check: all passed');
 assert.deepEqual(extractKeywords('또 실수해서 다 그만두고 싶다', 'ko'), ['속상함', '자책'], '또 실수 · 그만두고 싶다');
 assert.deepEqual(extractKeywords('실수 없이 잘 끝냈다', 'ko'), ['일상 기록'], '실수 없이는 자책 아님');
 console.log('logic check (adhd): passed');
+// 2라운드: 부정문 오탐 · '망쳤'
+for (const [s, want] of [['그만두고 싶진 않아. 그냥 좀 지쳤어', ['피로']], ['실수했지만 괜찮아', ['일상 기록']], ['망했을까 봐 걱정했는데 잘 됐다', ['불안']], ['발표 망쳤다', ['자책']], ['또 실수해서 다 그만두고 싶다', ['속상함', '자책']]]) {
+  assert.deepEqual(extractKeywords(s, 'ko'), want, s);
+}
+console.log('logic check (r2 negation): passed');
