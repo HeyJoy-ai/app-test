@@ -8,6 +8,7 @@ import {
   awayDays, fadeWindow, recentMood, recordDays, recordDaysRecent, suggestionFor, suggestionOn, todayRecords,
 } from '../logic.js';
 import { hourLabel, hourRange } from './insights.jsx';
+import { profile } from '../profiles.js';
 import { TRIAL_AFTER, childName, geneStatus, isChildKit, openGene, trialLastDay } from './membership.jsx';
 import { Banner, Btn, Chip, Dialog, Icon, MoodPicker, Screen, Sheet, TimeWheel, WeekStrip, img, useBackHandler } from '../ui.jsx';
 
@@ -296,7 +297,12 @@ function MedCard({ med, m: own, multi, take: takeIt }) {
         <span className="small">{s.survey.takingMed
           ? t('설문에서 알려 준 {time}에 알려 드릴게요. 약 이름만 등록하면 여기서 바로 체크할 수 있어요', { time: fmtTime(s.survey.medTime) })
           : t('약을 등록하면 복용 시간에 알려 드리고, 여기서 바로 체크할 수 있어요')}</span>
-        <Btn kind="soft" size="md" onClick={() => go('medEdit')}><Icon name="plus" size={18} />{t('약 등록하기')}</Btn>
+        {/* 첫날 숙제를 줄인다: 이 나라에서 흔한 약을 바로 고르면 등록 화면에서 용량만 고르면 된다. 약효 흐름이 첫날부터 보이게 */}
+        <span className="small b" style={{ color: 'var(--ink2)' }}>{t('어떤 약을 드세요?')}</span>
+        <div className="rowx wrap g8">
+          {profile(s.locale).meds.slice(0, 4).map((x) => <Chip key={x.name} onClick={() => go('medEdit', { name: x.name })}>{x.name.split('(')[0].trim()}</Chip>)}
+          <Chip onClick={() => go('medEdit')}>{t('다른 약')}</Chip>
+        </div>
       </div>
     );
   }

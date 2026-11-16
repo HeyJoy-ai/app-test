@@ -19,7 +19,8 @@ function MedEdit({ params }) {
   const editing = i < list.length;
   const adding = !editing && list.length > 0; // 함께 먹는 약 추가
   // 새 약은 매일 먹는 걸로 시작한다 (주말에 쉬는 처방이면 요일을 끄면 된다)
-  const [init] = useState(list[i] || { name: '', dose: '', time: adding ? '20:00' : s.survey.medTime || '08:00', days: [0, 1, 2, 3, 4, 5, 6] });
+  // params.name: 홈 '어떤 약을 드세요?'에서 고른 약 (용량만 고르면 끝나게)
+  const [init] = useState(list[i] || { name: params?.name || '', dose: '', time: adding ? '20:00' : s.survey.medTime || '08:00', days: [0, 1, 2, 3, 4, 5, 6] });
   const [f, setF] = useState(init);
   const [leave, setLeave] = useState(null); // 저장 안 한 채 다른 약으로 넘어가거나({ i }) 뒤로 가려 할 때({ back: true })
   const dirty = JSON.stringify(f) !== JSON.stringify(init);
