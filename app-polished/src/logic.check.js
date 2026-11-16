@@ -84,8 +84,22 @@ assert.equal(vs.questions[0].n, vs.a.crash.length, 'A31 질문에도 며칠 평�
 
 // 약 종류별 곡선: 최고 농도 시각(Tmax)이 문헌 값 근처인지 (IR 1.6h · OROS 7.9h · LDX 3.5h · 아토목세틴 1.8h)
 const tmax = (k) => { let b = 0, bh = 0; for (let h = 0.05; h < 24; h += 0.05) if (effectAt(h, k) > b) { b = effectAt(h, k); bh = h; } return bh; };
-for (const [k, want] of [['ir', 1.6], ['oros', 7.9], ['ldx', 3.5], ['atx', 1.8]]) assert.ok(Math.abs(tmax(k) - want) < 0.5, `${k} Tmax ${tmax(k)}`);
+for (const [k, want] of [['ir', 1.6], ['oros', 7.9], ['ldx', 3.5], ['atx', 1.8], ['cd', 4.5]]) assert.ok(Math.abs(tmax(k) - want) < 0.5, `${k} Tmax ${tmax(k)}`);
 assert.equal(drugKind('콘서타 (메틸페니데이트)'), 'oros');
+assert.equal(drugKind('메타데이트 CD (메틸페니데이트)'), 'cd');
+assert.equal(drugKind('켑베이 (클로니딘)'), 'alpha');
+assert.equal(drugKind('Ritalin LA'), 'rla', '리탈린 LA 는 속방 리탈린이 아니다');
+// 엑셀 기준 나라별 목록: 목록의 약은 모두 곡선이 있고(직접 입력만 unknown), 엑셀 Tmax 근처에 봉우리가 있다
+{
+  const { PROFILES } = await import('./profiles.js');
+  for (const loc of ['ko', 'en']) for (const m of PROFILES[loc].meds) assert.notEqual(drugKind(m.name), 'unknown', m.name);
+  assert.equal(drugKind('Adderall (Amphetamine)'), 'ampir');
+  assert.equal(drugKind('Adderall XR (Amphetamine)'), 'ampxr');
+  assert.equal(drugKind('Focalin XR (Dexmethylphenidate)'), 'dmphxr');
+  assert.equal(drugKind('Dexedrine Spansule (Dextroamphetamine)'), 'spansule');
+  for (const [k, want] of [['rla', 5.5], ['aptensio', 8], ['quillivant', 5], ['dmph', 1.25], ['dmphxr', 6.5], ['azstarys', 2], ['ampir', 3], ['mydayis', 8.5], ['dexir', 3], ['spansule', 8], ['desoxyn', 4], ['daytrana', 8], ['xelstrym', 6]])
+    assert.ok(Math.abs(tmax(k) - want) < 1, `${k} Tmax ${tmax(k).toFixed(2)} (엑셀 ${want})`);
+}
 assert.equal(drugKind('Strattera (Atomoxetine)'), 'atx');
 assert.equal(drugKind('직접 입력한 약'), 'unknown', '목록에 없는 약은 다른 약 곡선을 빌리지 않는다');
 assert.equal(effectLabel(3, 'unknown', 0.5), '이 약의 모양은 아직 없어요');

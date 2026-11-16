@@ -192,26 +192,63 @@ export const medName = (name = '') => name.split('(')[0].trim();
 
 // ---------- 약효 곡선 (참고용) ----------
 // 약 종류별 단회 복용 혈중 농도 모식도 (1구획 경구흡수 모델, 각 약 Cmax = 1).
-// 값은 문헌 · 허가사항의 Tmax · 반감기를 맞춘 근사: IR Tmax 1.6h · OROS 7.9h(IR 22% + 서방 78%, 서서히 늘다 줄어드는 방출) · LDX 3.5h ·
+// 값은 문헌 · 허가사항의 Tmax · 반감기를 맞춘 근사: IR Tmax 1.6h · OROS 7.9h(IR 22% + 서방 78%, 서서히 늘다 줄어드는 방출, t½ 3.5h) · LDX 3.5h ·
 // 아토목세틴 1.8h(t½ 5.2h) · 구안파신/클로니딘 ER 약 7h. 실측이 아니고 용량 · 나이 · 식사 · 개인차로 달라진다.
+// 기준표: E:\Curatio\ADHD_치료제_약동학_비교.xlsx (지속 시간 '하한–상한' → hold · end)
 // parts: 흡수 경로. ka(1차 흡수, lag 지연) 또는 zero:[시작, 끝](서서히 늘며 방출).
 // on/hold/end: 효과가 오르기 끝 · 줄기 시작 · 끝나는 시각(h). cumulative: 매일 먹어 몇 주에 걸쳐 쌓이는 약.
+// Tmax 에 맞는 흡수 속도: Tmax = ln(ka/ke)/(ka−ke) 가 ka 가 커질수록 줄어드니 이분법으로 찾는다 (Tmax < 1/ke 일 때)
+const kaFor = (tmax, ke) => { let lo = ke * 1.001, hi = 30; for (let i = 0; i < 50; i++) { const m = (lo + hi) / 2; if (Math.log(m / ke) / (m - ke) > tmax) lo = m; else hi = m; } return lo; };
+// 엑셀 한 줄 → 곡선. two: [속방 비율, 둘째 봉우리 Tmax] (비드 캡슐). patch: 패치. 값은 서서히 들어가는 구간 끝(h) — 9시간 붙여도 젤스트림은 앞쪽에 많이 들어가 Tmax 6h 라 6
+function pk(tmax, half, lo, hi, { two, patch, on = patch ? 2 : 1, onset = patch ? '약 2시간' : '30–60분' } = {}) {
+  const ke = Math.LN2 / half, ka = kaFor(tmax, ke);
+  const parts = patch ? [{ f: 1, zero: [0, patch] }] : two ? [{ f: two[0], ka }, { f: 1 - two[0], ka, lag: two[1] - tmax }] : [{ f: 1, ka }];
+  return { ke, parts, on, hold: lo, end: hi, onset, last: lo === hi ? `약 ${hi}시간` : `${lo}–${hi}시간` };
+}
 export const DRUGS = {
   ir: { ke: 0.277, parts: [{ f: 1, ka: 1.2 }], on: 0.5, hold: 3, end: 4, onset: '20–30분', last: '3–4시간' },
-  oros: { ke: 0.277, parts: [{ f: 0.22, ka: 1.2 }, { f: 0.78, zero: [1, 9.1] }], on: 1, hold: 8, end: 12, onset: '30–60분', last: '8–12시간' },
+  oros: { ke: 0.198, parts: [{ f: 0.22, ka: 1.2 }, { f: 0.78, zero: [1, 9.1] }], on: 1, hold: 10, end: 12, onset: '30–60분', last: '10–12시간' },
   mr: { ke: 0.277, parts: [{ f: 0.5, ka: 1.2 }, { f: 0.5, ka: 1.2, lag: 3 }], on: 1, hold: 6, end: 8, onset: '30–60분', last: '약 8시간' },
-  ldx: { ke: 0.063, parts: [{ f: 1, ka: 0.8 }], on: 2, hold: 12, end: 14, onset: '1–2시간', last: '12–14시간' },
+  // 메타데이트 CD: 속방 30 + 지연 70 비드, Tmax 1.5h / 4.5h, t½ 약 3h, 약 8시간
+  cd: { ke: 0.231, parts: [{ f: 0.3, ka: 1.2 }, { f: 0.7, ka: 1.2, lag: 3 }], on: 1, hold: 6, end: 8, onset: '30–60분', last: '약 8시간' },
+  ldx: { ke: 0.063, parts: [{ f: 1, ka: 0.8 }], on: 2, hold: 13, end: 14, onset: '1–2시간', last: '13–14시간' },
   ampxr: { ke: 0.063, parts: [{ f: 0.5, ka: 0.8 }, { f: 0.5, ka: 0.8, lag: 4 }], on: 1, hold: 10, end: 12, onset: '30–60분', last: '10–12시간' },
   atx: { ke: 0.133, parts: [{ f: 1, ka: 1.5 }], cumulative: '2–4주' },
   alpha: { ke: 0.041, parts: [{ f: 1, ka: 0.35 }], cumulative: '1–2주' },
+  // 미국에서만 파는 약: 엑셀 '그래프용 수치' 값 그대로 (Tmax · 반감기 · 지속 하한 · 상한)
+  rla: pk(1.5, 3, 7, 8, { two: [0.5, 5.5] }), // 리탈린 LA 50:50
+  aptensio: pk(2, 5, 10, 12, { two: [0.4, 8] }),
+  quillivant: pk(5, 5, 10, 12),
+  quillichew: pk(5, 5, 7, 8),
+  cotempla: pk(5, 4, 10, 12),
+  daytrana: pk(9, 3.5, 11, 12, { patch: 9 }),
+  dmph: pk(1.25, 2.2, 4, 6, { on: 0.5, onset: '20–30분' }), // 포칼린
+  dmphxr: pk(1.5, 2.5, 10, 12, { two: [0.5, 6.5] }),
+  azstarys: pk(2, 5.7, 12, 13),
+  ampir: pk(3, 10, 4, 6), // 애더럴 · 에베케오 속방
+  mydayis: pk(8.5, 10, 14, 16),
+  adzenys: pk(5, 11, 10, 12),
+  dyanavel: pk(4, 12, 12, 13),
+  dexir: pk(3, 11, 4, 6), // 덱세드린 · 젠제디 속방
+  spansule: pk(8, 11, 8, 10),
+  xelstrym: pk(6, 11, 11, 13, { patch: 6 }),
+  desoxyn: pk(4, 4.5, 5, 6),
+  qelbree: { ...pk(5, 7, 24, 24), cumulative: '1–2주' },
   // 목록에 없는 약: 모양을 모르니 곡선 · 처지기까지 계산을 하지 않는다 (parts · on · end 는 계산이 깨지지 않게 둔 자리값)
   unknown: { ke: 0.277, parts: [{ f: 1, ka: 1.2 }], unknown: true, on: 1, hold: 8, end: 12 },
 };
 // 약 이름 → 종류. 목록에 없는 약(직접 입력)은 'unknown' (다른 약 곡선을 빌려 그리지 않는다)
+// 앞에서부터 처음 맞는 것: 'ritalin la' · 'focalin xr' · 'adderall xr' · 'dexedrine spansule' 이 속방 이름보다 먼저 걸리게 둔다
+// ponytail: 조네이 PM(저녁에 먹고 다음 날 작용) · 오니다 XR(수치 없음) · 심트리요(DEA 지정 전)는 하루 단위 곡선에 안 맞거나 자료가 없어 뺐다
 const DRUG_NAMES = [
-  ['ir', ['페니드', 'ritalin', 'リタリン', 'focalin', 'methylin']], ['mr', ['메디키넷', 'medikinet']], ['oros', ['콘서타', 'concerta', 'コンサータ']],
-  ['ldx', ['vyvanse', '바이반스', 'ビバンセ']], ['ampxr', ['adderall']], ['atx', ['스트라테라', 'strattera', 'ストラテラ', 'atomoxetine', '아토목세틴']],
-  ['alpha', ['インチュニブ', 'intuniv', 'guanfacine', 'kapvay', 'clonidine', '클로니딘', '구안파신']],
+  ['mr', ['메디키넷', 'medikinet']], ['cd', ['메타데이트', 'metadate']], ['rla', ['ritalin la']], ['dmphxr', ['focalin xr']],
+  ['ampxr', ['adderall xr']], ['spansule', ['dexedrine spansule', 'spansule']],
+  ['ir', ['페니드', 'ritalin', 'リタリン', 'methylin']], ['dmph', ['focalin']], ['oros', ['콘서타', 'concerta', 'コンサータ']],
+  ['aptensio', ['aptensio']], ['quillivant', ['quillivant']], ['quillichew', ['quillichew']], ['cotempla', ['cotempla']], ['daytrana', ['daytrana']], ['azstarys', ['azstarys']],
+  ['ldx', ['vyvanse', '바이반스', 'ビバンセ']], ['ampir', ['adderall', 'evekeo']], ['mydayis', ['mydayis']], ['adzenys', ['adzenys']], ['dyanavel', ['dyanavel']],
+  ['dexir', ['dexedrine', 'zenzedi']], ['xelstrym', ['xelstrym']], ['desoxyn', ['desoxyn']],
+  ['atx', ['스트라테라', 'strattera', 'ストラテラ', 'atomoxetine', '아토목세틴']], ['qelbree', ['qelbree', 'viloxazine']],
+  ['alpha', ['インチュニブ', 'intuniv', 'guanfacine', 'kapvay', '켑베이', 'clonidine', '클로니딘', '구안파신']],
 ];
 export const drugKind = (name = '') => { const n = name.toLowerCase(); return (DRUG_NAMES.find(([, ws]) => ws.some((w) => n.includes(w.toLowerCase()))) || ['unknown'])[0]; };
 
