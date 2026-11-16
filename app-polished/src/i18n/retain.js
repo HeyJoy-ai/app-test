@@ -33,6 +33,12 @@ export default {
   // 8. 새 사용자 홈: 약 바로 고르기
   '어떤 약을 드세요?': { en: 'Which med do you take?', ja: 'どの薬を飲んでいますか？' },
   '다른 약': { en: 'Other', ja: 'その他の薬' },
+  // 10. 왜 AI 인가 (AI 홈)
+  '기억으로는 안 보이는 연결을 찾아요': { en: "Finds links your memory can't see", ja: '記憶では見えないつながりを見つけます' },
+  '약 먹은 시각, 기분, 잠처럼 따로 누른 기록을 AI가 이어 봐요. 지난 일을 떠올려 답하면 어긋나기 쉬워서, 그때그때 남긴 기록으로만 답해요.': { en: "AI connects the separate taps you log—dose times, moods, sleep. Looking back from memory easily goes off, so it answers only from what you logged in the moment.", ja: '服薬の時刻、気分、睡眠など別々に押した記録をAIがつなげて見ます。思い出して答えるとずれやすいので、その時に残した記録だけで答えます。' },
+  '기록 {n}일을 이어서 답을 찾아 뒀어요': { en: 'Answer ready from {n} days of logs', ja: '{n}日分の記録をつないで答えを用意しました' },
+  '기록이 3일 쌓이면 여기에 찾은 답이 생겨요': { en: 'After 3 days of logs, answers will show up here', ja: '記録が3日たまると、ここに見つけた答えが出ます' },
+  '분석은 이 휴대폰 안에서만 해요. 내 기록을 AI 학습에 쓰지 않아요.': { en: 'Analysis stays on this phone. Your logs are never used to train AI.', ja: '分析はこのスマホの中だけで行います。記録をAIの学習には使いません。' },
   // 2. 홈 주간 줄 = 최근 7일
   '최근 7일 중 {n}일 기록했어요': { en: 'Logged {n} of the last 7 days', ja: '直近7日のうち{n}日記録しました' },
   '최근 7일 목표 {goal}일 중 {n}일': { en: 'Last 7 days: {n} of {goal}-day goal', ja: '直近7日 目標{goal}日のうち{n}日' },

@@ -36,6 +36,13 @@ function AiHome() {
   const s = useStore();
   const name = s.account?.nickname;
   const recent = chats(s).slice(0, 5);
+  // AI가 이미 답을 찾아 둔 질문: 근거가 된 날이 있는 것만 (답이 '아직 없어요'인 질문은 올리지 않는다)
+  const a = analyze(s, 30);
+  const found = ['crash', 'med', 'sleep'].map((id) => {
+    const ans = recordAnswer(id, a, s);
+    const n = new Set([...(ans.days || []), ...(ans.groups || []).flatMap((g) => g.days)]).size;
+    return { id, q: ASKS.records.find((x) => x.id === id).q, n };
+  }).filter((x) => x.n > 0);
   return (
     <Screen tab="ai" header={<AppHeader />}>
       <div className="col g16 pt16 pb24">
@@ -43,6 +50,24 @@ function AiHome() {
           <span className="h2">{name ? t('{name}님, 무엇을 이야기할까요?', { name }) : t('무엇을 이야기할까요?')}</span>
           <span className="small">{t('질문에 답하다 보면 오늘의 나를 알아차리게 돼요.')}</span>
         </span>
+        {/* 왜 AI 인가: 떠올려 답하면 어긋나기 쉬운 것(ADHD 성인의 회상 자기평가 어긋남, Butzbach 2021)을
+            따로 누른 한 번 탭 기록을 이어서 찾는다. 분석은 기기 안 규칙으로만 (학습 · 전송 없음) */}
+        <div className="card col g12">
+          <span className="col g4">
+            <span className="b" style={{ fontSize: 16, lineHeight: '24px', letterSpacing: '-0.02em' }}>{t('기억으로는 안 보이는 연결을 찾아요')}</span>
+            <span className="small">{t('약 먹은 시각, 기분, 잠처럼 따로 누른 기록을 AI가 이어 봐요. 지난 일을 떠올려 답하면 어긋나기 쉬워서, 그때그때 남긴 기록으로만 답해요.')}</span>
+          </span>
+          {found.length ? found.map((x) => (
+            <button key={x.id} type="button" className="lrow" style={{ minHeight: 56, margin: '0 -20px', padding: '0 20px' }} onClick={() => go('aiAsk', { kind: 'records', ask: x.id })}>
+              <span className="grow col g4" style={{ textAlign: 'left' }}>
+                <span className="b">{t(x.q)}</span>
+                <span className="small">{t('기록 {n}일을 이어서 답을 찾아 뒀어요', { n: x.n })}</span>
+              </span>
+              <span className="caret"><Icon name="caret" size={16} /></span>
+            </button>
+          )) : <span className="small b" style={{ color: 'var(--ink2)' }}>{t('기록이 3일 쌓이면 여기에 찾은 답이 생겨요')}</span>}
+          <span className="tiny rowx g4"><Icon name="lock" size={14} color="var(--muted)" />{t('분석은 이 휴대폰 안에서만 해요. 내 기록을 AI 학습에 쓰지 않아요.')}</span>
+        </div>
         <div className="col g12">
           {KINDS.map((k) => (
             <button key={k.id} type="button" className="card aikind" onClick={k.open}>
@@ -156,7 +181,8 @@ function AiAsk({ params }) {
   const s = useStore();
   const kind = params?.kind === 'mmti' ? 'mmti' : 'records';
   // 답 안의 날짜를 눌러 기록을 보고 돌아와도 받은 답이 남게 (ponytail: 모듈 변수. 새로고침하면 어차피 처음부터)
-  const [asked, setAskedRaw] = useState(() => askedMemo[kind] || (params?.ask ? [params.ask] : [])); // MMTI 결과 '쉬운 말로 보기'는 답이 열린 채로
+  // params.ask: 그 질문의 답을 연 채로 (AI 홈 '찾아 둔 답' · MMTI 결과 '쉬운 말로 보기'). 전에 받은 답 뒤에 붙인다
+  const [asked, setAskedRaw] = useState(() => (params?.ask ? [...(askedMemo[kind] || []).filter((y) => y !== params.ask), params.ask] : askedMemo[kind] || []));
   const setAsked = (v) => { askedMemo[kind] = v; setAskedRaw(v); };
   const a = kind === 'records' ? analyze(s, 30) : null;
   const ready = kind === 'records' || s.survey.done;
