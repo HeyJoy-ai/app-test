@@ -48,14 +48,16 @@ const answered = (st, sv) => {
 // 로그인 버튼은 두지 않는다. 로그인은 설문을 마친 뒤 가입 안내에서 한다 (디자인 설명 그대로).
 function Start() {
   const s = useStore();
-  const demo = useMemo(() => ({ ...demoState(s.locale, s.os), suggestionsOff: true, sim: { ...initialState().sim } }), [s.locale, s.os]);
+  // 미리보기에는 체험 종료 배너를 띄우지 않는다 (첫 화면이 '결제' 배너를 광고하지 않게)
+  const demo = useMemo(() => ({ ...demoState(s.locale, s.os), plan: null, suggestionsOff: true, sim: { ...initialState().sim } }), [s.locale, s.os]);
   const Home = homeScreens.home;
   const Insights = insightsScreens.insights;
   return (
     <div className="scr start">
       <div className="start-head">
         <span className="start-logo">CURATIO</span>
-        <h1 className="start-title">{['나를 이해하고,', '기록하고,', '변화를 확인해요'].map((x) => <span key={x}>{t(x)}</span>)}</h1>
+        <h1 className="start-title">{/* 어느 일기 앱에나 붙는 말 대신 이 앱만의 약속: 약 먹고 처지는 때를 내 기록으로 */}
+          {['약 먹고 처지는 때,', '내 기록으로', '알아차려요'].map((x) => <span key={x}>{t(x)}</span>)}</h1>
       </div>
       <div className="start-hero" aria-hidden="true" inert="">
         <PreviewState.Provider value={demo}>

@@ -24,6 +24,10 @@ export default {
   '{med} 먹은 날과 안 먹은 날': { en: 'Days on {med} vs. days off', ja: '{med}を飲んだ日と飲まなかった日' },
   '{side}이 아직 {n}일이에요': { en: '{side}: only {n} so far', ja: '{side}はまだ{n}日です' },
   '{side} 기록이 아직 없어요': { en: '{side}: none yet', ja: '{side}の記録はまだありません' },
+  // 6. 첫 화면 헤드라인
+  '약 먹고 처지는 때,': { en: 'Meds wearing off?', ja: '薬が切れる時を、' },
+  '내 기록으로': { en: 'Spot when,', ja: '自分の記録で' },
+  '알아차려요': { en: 'in your own logs', ja: '気づけます' },
   // 2. 홈 주간 줄 = 최근 7일
   '최근 7일 중 {n}일 기록했어요': { en: 'Logged {n} of the last 7 days', ja: '直近7日のうち{n}日記録しました' },
   '최근 7일 목표 {goal}일 중 {n}일': { en: 'Last 7 days: {n} of {goal}-day goal', ja: '直近7日 目標{goal}日のうち{n}日' },
