@@ -155,8 +155,9 @@ Insights.label = '기록 · 나의 변화';
 // ---------- 먼저 맞혀 보기 (알아차림) ----------
 // 숫자를 바로 보여 주지 않고, 내 느낌을 한 번 누르게 한 뒤 내 기록과 나란히 보여 준다. 대화 없이 한 번 누르면 끝.
 // ponytail: 질문은 '약 먹고 처지기까지' 하나. 다른 패턴(놓친 요일 · 잠 → 미루기)도 같은 틀로 늘릴 수 있다
-// 선택지는 약 종류의 효과 시간(DRUGS.end)에 맞춘다: 속효형 1 · 2 · 3시간, 콘서타 4 · 6 · 9시간. '잘 모르겠어요'도 답으로 받는다
-const guessHours = (a) => { const end = DRUGS[drugKind(a.crashMed)]?.end || 12; return [...new Set([0.3, 0.5, 0.75].map((f) => Math.max(1, Math.round(end * f))))]; };
+// 선택지는 약 종류의 효과 시간(DRUGS.end)에 맞춘다: 속효형 1 · 2 · 3시간, 콘서타 4 · 7 · 10시간. '잘 모르겠어요'도 답으로 받는다
+// (0.75 까지면 콘서타가 9시간에서 끝나, 약효가 줄 때 묻기로 모이는 10시간 안팎이 선택지에 없었다)
+const guessHours = (a) => { const end = DRUGS[drugKind(a.crashMed)]?.end || 12; return [...new Set([0.35, 0.6, 0.85].map((f) => Math.max(1, Math.round(end * f))))]; };
 const canGuess = (a) => a.avgCrashH != null && a.crash.length >= 3;
 function GuessCard({ a, guess }) {
   const med = medLabel(a);
