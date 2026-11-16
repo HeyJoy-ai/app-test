@@ -5,7 +5,7 @@ import { addRecord, getState, go, merge, removeRecord, set, toast, updateRecord,
 import { fmtDate, fmtDuration, fmtTime, sep, sinceDose, t } from '../i18n.js';
 import {
   BASE_MOODS, WEEK_GOAL, addDays, atTime, dayKey, diffDays, fromKey, hoursBetween, isMedDay, lastOf, medsOf, moodById, phaseNow,
-  awayDays, fadeWindow, recentMood, recordDays, recordDaysInWeek, suggestionFor, suggestionOn, todayRecords,
+  awayDays, fadeWindow, recentMood, recordDays, recordDaysRecent, suggestionFor, suggestionOn, todayRecords,
 } from '../logic.js';
 import { hourLabel, hourRange } from './insights.jsx';
 import { TRIAL_AFTER, childName, geneStatus, isChildKit, openGene, trialLastDay } from './membership.jsx';
@@ -158,7 +158,7 @@ function Home() {
           )}
           <div className="rowx">
             <button className="iconbtn" aria-label={t('지난주')} onClick={() => setWeek(week - 1)} style={{ width: 44, margin: '0 -8px' }}><Icon name="back" size={16} /></button>
-            <div className="grow"><WeekStrip offset={week} onSelect={(k) => go('records', { day: k })} /></div>
+            <div className="grow"><WeekStrip recent offset={week} onSelect={(k) => go('records', { day: k })} /></div>
             <button className="iconbtn" aria-label={t('다음 주')} onClick={() => setWeek(Math.min(0, week + 1))} disabled={week === 0} style={{ width: 44, margin: '0 -8px', opacity: week === 0 ? 0.3 : 1 }}><Icon name="caret" size={16} /></button>
           </div>
           <div className="rowx g16 pad16 tiny" style={{ paddingBottom: 10 }}>
@@ -170,7 +170,8 @@ function Home() {
               <div className="banner rowx between">
                 <span className="b">{t('기록한 날 {n}일', { n: days.length })}</span>
                 <span className="small" style={{ color: 'inherit' }}>
-                  {recordDaysInWeek(s) >= WEEK_GOAL ? t('이번 주 {n}일 기록했어요', { n: recordDaysInWeek(s) }) : t('이번 주 목표 {goal}일 중 {n}일', { n: recordDaysInWeek(s), goal: WEEK_GOAL })}
+                  {/* 주간 줄과 같은 최근 7일로 센다: 월요일마다 0일로 돌아가 쌓은 기록이 없어진 것처럼 보이지 않게 */}
+                  {recordDaysRecent(s) >= WEEK_GOAL ? t('최근 7일 중 {n}일 기록했어요', { n: recordDaysRecent(s) }) : t('최근 7일 목표 {goal}일 중 {n}일', { n: recordDaysRecent(s), goal: WEEK_GOAL })}
                 </span>
               </div>
             </div>

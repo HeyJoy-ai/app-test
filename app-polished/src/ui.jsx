@@ -3,7 +3,7 @@ import { useEffect, useRef } from 'react';
 import { back, current, getState, go, reset, toast, useStore } from './store.js';
 import { fmtWeekday, joinTime, splitTime, t } from './i18n.js';
 import { profile } from './profiles.js';
-import { BASE_MOODS, MOODS, dayKey, isToday, medOn, moodById, moodOn, weekDays } from './logic.js';
+import { BASE_MOODS, MOODS, dayKey, isToday, medOn, moodById, moodOn, lastDays, weekDays } from './logic.js';
 
 export const img = (name) => `/assets/${name}.svg`;
 
@@ -344,12 +344,12 @@ export const Spinner = () => <span className="spinner" role="status" aria-label=
 
 // ---------- 주간 날짜 줄 ----------
 // 하루마다 그날 기분 얼굴과 복약 여부를 기록에서 계산해 보여준다
-export function WeekStrip({ offset = 0, selected, onSelect, showMeds = true }) {
+export function WeekStrip({ offset = 0, selected, onSelect, showMeds = true, recent = false }) {
   const s = useStore();
   const today = dayKey();
   return (
     <div className="week">
-      {weekDays(offset).map((d) => {
+      {(recent ? lastDays(offset) : weekDays(offset)).map((d) => {
         const k = dayKey(d);
         const mood = moodById(moodOn(s, k));
         const took = !!medOn(s, k);

@@ -180,6 +180,9 @@ export function missNudge(s, now = new Date()) {
   return MISS_DAYS.includes(n) ? n : null;
 }
 export const recordDaysInWeek = (s, offset = 0) => weekDays(offset).filter((d) => recordsOn(s, dayKey(d)).length).length;
+// 오늘로 끝나는 최근 7일 (offset 주 앞으로). 홈 주간 줄: 월요일에 지난 기록이 사라지고 빈 미래 6칸만 보이지 않게
+export const lastDays = (offset = 0, base = new Date()) => Array.from({ length: 7 }, (_, i) => addDays(fromKey(dayKey(base)), i - 6 + offset * 7));
+export const recordDaysRecent = (s) => lastDays().filter((d) => recordsOn(s, dayKey(d)).length).length;
 export const WEEK_GOAL = 3;
 
 // 등록한 약 전부 (예전 상태처럼 med 하나만 있어도)
