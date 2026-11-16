@@ -155,6 +155,7 @@ function DevPanel({ open }) {
           <button onClick={() => go('lock', { kind: 'reaction' })}>🩺 약 먹은 뒤 반응</button>
           <button onClick={() => go('lock', { kind: 'checkin' })}>🙂 기분 체크</button>
           <button onClick={() => go('lock', { kind: 'miss' })}>🥺 기록이 뜸할 때</button>
+          <button onClick={() => go('widget')}>🔲 홈 화면 위젯</button>
         </div>
       </div>
       <div>

@@ -569,4 +569,70 @@ function Note({ title, time, text, sub, children }) {
 }
 const LockBtn = ({ children, onClick }) => <button className="btn btn-md" style={{ background: 'rgba(0,0,0,.06)', color: 'var(--ink)', minHeight: 44, fontSize: 15, lineHeight: '23px', letterSpacing: '-0.02em' }} onClick={onClick}>{children}</button>;
 
-export default { medEdit: MedEdit, medFlow: MedFlow, lock: Lock };
+// ---------- 홈 화면 위젯 미리보기 ----------
+// 앱을 열지 않고 하루에 필요한 한 가지만: 먹기 전 '먹었어요' → 먹은 뒤 약효가 줄어드는 시각 → 그때 얼굴 다섯 개 → 남긴 뒤 한 줄.
+// 홈 복약 카드 · 잠금화면 알림과 같은 때 · 같은 말 (fadeWindow). 약 이름은 잠금화면처럼 기본으로 숨긴다
+function Widget() {
+  const s = useStore();
+  const now = new Date();
+  const hide = s.alarms.hideName !== false;
+  const recs = recordsOn(s, dayKey());
+  const nd = s.med ? nextDose(s) : null;
+  const taken = lastOf(recs, 'med');
+  const fw = fadeWindow(s);
+  const said = fw && recs.find((r) => r.type === 'mood' && new Date(r.at) >= fw.from);
+  const fading = fw && now >= fw.from && now <= new Date(fw.to.getTime() + 3600000);
+  const mood = (m) => addRecord({ type: 'mood', mood: m, states: [], events: [], memo: '' });
+  const label = (m) => (hide ? t('오늘 약') : medShort(m));
+  let title, line, body = null;
+  if (nd && (!taken || !fading)) {
+    // 아직 먹을 약이 있으면 그게 먼저 (하루 두 번 · 여러 약이면 다음 것)
+    title = `${label(nd.m)}${sep()}${fmtTime(nd.time)}`;
+    line = taken ? t('{time}에 먹었어요', { time: fmtTime(taken.at) }) : t('아직 안 먹었어요');
+    body = <Btn size="md" onClick={() => addRecord({ type: 'med', name: nd.m.name, dose: nd.m.dose, scheduled: nd.time })}>{t('먹었어요')}</Btn>;
+  } else if (fading && !said) {
+    title = t('약효가 줄어드는 시간이에요. 지금 어때요?');
+    line = t('{time}에 먹었어요', { time: fmtTime(taken.at) });
+    body = <MoodPicker value={null} onPick={mood} />;
+  } else if (said) {
+    title = t("{time}에 '{m}'을 남겼어요", { time: fmtTime(said.at), m: t(moodById(said.mood).short) });
+    line = t("나의 변화의 '처지는 시간'에 모여요");
+  } else if (taken) {
+    title = t('{time}에 먹었어요', { time: fmtTime(taken.at) });
+    line = fw ? t('약 설명서 기준 {time}쯤부터 약효가 줄어요', { time: fmtTime(fw.from) }) : t(phaseNow(recs.filter((r) => r.type === 'med' && r.name === taken.name)));
+  } else {
+    // 약을 등록하지 않았거나 오늘 먹을 약이 없는 날: 기분 한 번
+    title = t('지금 기분 한 번 남기기');
+    body = <MoodPicker value={lastOf(recs, 'mood')?.mood || null} onPick={mood} />;
+  }
+  const open = () => set({ nav: [{ name: getState().account ? 'home' : 'start' }], dir: 'fade' });
+  return (
+    <div className="scr" style={{ background: '#1F2933', color: '#fff' }}>
+      <div className="col g16" style={{ padding: '24px 16px 0' }}>
+        <div className="col g12" style={{ background: '#fff', color: 'var(--ink)', borderRadius: 22, padding: 16 }}>
+          <span className="rowx g8 tiny" style={{ color: 'var(--ink3)' }}>
+            <span style={{ width: 20, height: 20, borderRadius: 5, background: 'var(--teal)', display: 'grid', placeItems: 'center' }}><Icon name="pillFill" size={12} color="#fff" /></span>
+            <span className="grow b">CURATIO</span>
+          </span>
+          <span className="col g4">
+            <span className="b" style={{ fontSize: 16, lineHeight: '24px', letterSpacing: '-0.02em' }}>{title}</span>
+            {line && <span className="small">{line}</span>}
+          </span>
+          {body}
+        </div>
+        {/* 다른 앱 아이콘 자리 (모양만) */}
+        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(4, 1fr)', gap: 20, padding: '8px 12px' }} aria-hidden="true">
+          {Array.from({ length: 8 }, (_, i) => <span key={i} style={{ aspectRatio: '1', borderRadius: 14, background: 'rgba(255,255,255,.12)' }} />)}
+        </div>
+      </div>
+      <span className="tiny center" style={{ marginTop: 'auto', color: 'rgba(255,255,255,.6)', padding: 12 }}>{t('위젯에서 바로 누르면 앱을 열지 않아도 기록돼요')}</span>
+      <div className="col g8" style={{ padding: '0 24px 16px' }}>
+        <button className="btn btn-sm" style={{ background: 'rgba(255,255,255,.15)', color: '#fff', alignSelf: 'center' }} onClick={() => (getState().nav.length > 1 ? back() : open())}>{t('앱 열기')}</button>
+      </div>
+    </div>
+  );
+}
+Widget.label = '홈 화면 위젯';
+Widget.statusBar = { bg: '#1F2933', fg: '#fff' };
+
+export default { medEdit: MedEdit, medFlow: MedFlow, lock: Lock, widget: Widget };

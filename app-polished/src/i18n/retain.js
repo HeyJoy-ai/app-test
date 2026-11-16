@@ -41,6 +41,16 @@ export default {
   '분석은 이 휴대폰 안에서만 해요. 내 기록을 AI 학습에 쓰지 않아요.': { en: 'Analysis stays on this phone. Your logs are never used to train AI.', ja: '分析はこのスマホの中だけで行います。記録をAIの学習には使いません。' },
   // 11. 잠금화면 체크인 = 약효가 줄 때
   '약효가 줄어드는 시간이에요. 한 번만 눌러 주세요.': { en: "It's wearing-off time. Just one tap.", ja: '効き目が弱まる時間です。一度だけ押してください。' },
+  // 12. 홈 화면 위젯
+  '홈 화면 위젯': { en: 'Home screen widget', ja: 'ホーム画面ウィジェット' },
+  '앱을 열지 않고 먹었어요 · 기분을 바로 남겨요': { en: "Log 'Took it' and your mood without opening the app", ja: 'アプリを開かずに服薬・気分をすぐ記録' },
+  '아직 안 먹었어요': { en: 'Not taken yet', ja: 'まだ飲んでいません' },
+  "{time}에 '{m}'을 남겼어요": { en: "Logged '{m}' at {time}", ja: '{time}に「{m}」を記録しました' },
+  "나의 변화의 '처지는 시간'에 모여요": { en: "It adds up under 'Usual slump time' in Insights", ja: '「変化・分析」の「いちばん調子が落ちる時間」に集まります' },
+  '약 설명서 기준 {time}쯤부터 약효가 줄어요': { en: 'Per the drug label, it starts wearing off around {time}', ja: '添付文書の目安では{time}ごろから効き目が弱まります' },
+  '지금 기분 한 번 남기기': { en: 'Log your mood once', ja: '今の気分を一度記録' },
+  '위젯에서 바로 누르면 앱을 열지 않아도 기록돼요': { en: 'Tap right on the widget to log without opening the app', ja: 'ウィジェットで押すだけで、アプリを開かずに記録されます' },
+  '앱 열기': { en: 'Open app', ja: 'アプリを開く' },
   // 2. 홈 주간 줄 = 최근 7일
   '최근 7일 중 {n}일 기록했어요': { en: 'Logged {n} of the last 7 days', ja: '直近7日のうち{n}日記録しました' },
   '최근 7일 목표 {goal}일 중 {n}일': { en: 'Last 7 days: {n} of {goal}-day goal', ja: '直近7日 目標{goal}日のうち{n}日' },
