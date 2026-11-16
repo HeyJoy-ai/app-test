@@ -3,7 +3,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { Area, CartesianGrid, ComposedChart, Line, ReferenceArea, ReferenceDot, ReferenceLine, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts';
 import { addRecord, back, getState, go, replace, set, setMeds, toast, useStore } from '../store.js';
 import { clockHM, fmtDuration, fmtMDWLong, fmtTime, fmtWeekday, nb, sep, sinceDose, t } from '../i18n.js';
-import { atTime, withUnit, BASE_MOODS, DOSES, awayDays, MAX_MEDS, SIDE_EFFECTS, addDays, dayKey, medsOf, DRUGS, doseCurve, drugKind, effectLabel, fromKey, hoursBetween, isMedDay, lastOf, moodById, nextDose, phaseNow, recordsOn } from '../logic.js';
+import { atTime, withUnit, BASE_MOODS, DOSES, awayDays, MAX_MEDS, SIDE_EFFECTS, addDays, dayKey, medsOf, DRUGS, doseCurve, drugKind, fadeWindow, effectLabel, fromKey, hoursBetween, isMedDay, lastOf, moodById, nextDose, phaseNow, recordsOn } from '../logic.js';
 import { profile } from '../profiles.js';
 import { Btn, Chip, Dialog, Field, Icon, MoodPicker, Screen, Sheet, TimeWheel, TopBar, img, toggle } from '../ui.jsx';
 import { takeMedOn, useTakeMed } from './home.jsx';
@@ -467,6 +467,8 @@ function Lock({ params }) {
   const [done, setDone] = useState(null);
   const now = new Date();
   const since = todayMed ? fmtDuration(hoursBetween(todayMed.at, now)) : null;
+  const fw = fadeWindow(s);
+  const fading = !!fw && now >= fw.from && now <= new Date(fw.to.getTime() + 3600000);
   const openApp = (stack) => set({ nav: stack, dir: 'fade' });
 
   let body;
@@ -525,7 +527,8 @@ function Lock({ params }) {
         <LockBtn onClick={() => openApp([{ name: 'home' }, { name: 'moodFlow', params: { step: 2, recordId: done.id } }])}>{t('앱에서 더 남기기')}</LockBtn>
       </Note>
     ) : (
-      <Note title={t('잠깐, 지금 어때요?')} time={t('지금')} text={since ? t('약 먹은 지 {d} 지났어요. 한 번만 눌러 주세요.', { d: since }) : t('한 번만 눌러 주세요.')}>
+      // 약효가 줄어드는 때(약 설명서 기준)에 오는 알림이면 그렇게 말한다: 홈 복약 카드의 '약효가 줄어드는 시간이에요'와 같은 때 · 같은 말
+      <Note title={t('잠깐, 지금 어때요?')} time={t('지금')} text={fading ? t('약효가 줄어드는 시간이에요. 한 번만 눌러 주세요.') : since ? t('약 먹은 지 {d} 지났어요. 한 번만 눌러 주세요.', { d: since }) : t('한 번만 눌러 주세요.')}>
         <div className="lockmoods" style={{ width: '100%' }}>
           <MoodPicker dim={false} value={null} moods={BASE_MOODS} onPick={(mood) => setDone(addRecord({ type: 'mood', mood, states: [], events: [], memo: '' }))} />
         </div>

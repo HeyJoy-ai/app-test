@@ -39,6 +39,8 @@ export default {
   '기록 {n}일을 이어서 답을 찾아 뒀어요': { en: 'Answer ready from {n} days of logs', ja: '{n}日分の記録をつないで答えを用意しました' },
   '기록이 3일 쌓이면 여기에 찾은 답이 생겨요': { en: 'After 3 days of logs, answers will show up here', ja: '記録が3日たまると、ここに見つけた答えが出ます' },
   '분석은 이 휴대폰 안에서만 해요. 내 기록을 AI 학습에 쓰지 않아요.': { en: 'Analysis stays on this phone. Your logs are never used to train AI.', ja: '分析はこのスマホの中だけで行います。記録をAIの学習には使いません。' },
+  // 11. 잠금화면 체크인 = 약효가 줄 때
+  '약효가 줄어드는 시간이에요. 한 번만 눌러 주세요.': { en: "It's wearing-off time. Just one tap.", ja: '効き目が弱まる時間です。一度だけ押してください。' },
   // 2. 홈 주간 줄 = 최근 7일
   '최근 7일 중 {n}일 기록했어요': { en: 'Logged {n} of the last 7 days', ja: '直近7日のうち{n}日記録しました' },
   '최근 7일 목표 {goal}일 중 {n}일': { en: 'Last 7 days: {n} of {goal}-day goal', ja: '直近7日 目標{goal}日のうち{n}日' },
