@@ -17,6 +17,13 @@ export default {
   "홈의 '미루기'를 누르거나 글로 남기면 여기 모여요": { en: "Tap 'Procrastination' on Home or write about it, and it gathers here", ja: "ホームの「先延ばし」を押すか、文章で残すとここに集まります" },
   "약을 건너뛴 날 '깜빡했어요'를 고르면 여기 모여요": { en: "On a skipped day, pick 'I forgot' and it gathers here", ja: "飲まなかった日に「うっかり忘れた」を選ぶとここに集まります" },
   "기분 '불안'이나 글로 남기면 여기 모여요": { en: "Log the 'Anxious' mood or write about it, and it gathers here", ja: "気分「不安」や文章で残すとここに集まります" },
+  // 5. 나의 변화: 아직 이른 비교를 한 장으로
+  '더 모이면 비교해 드릴 것': { en: "We'll compare once there's more", ja: 'もう少し集まったら比べるもの' },
+  '양쪽이 {n}일씩 모이면 차이를 보여 드려요': { en: "Once each side has {n} days, we'll show the difference", ja: '両方が{n}日ずつ集まったら違いをお見せします' },
+  '잠과 미루기': { en: 'Sleep and procrastination', ja: '睡眠と先延ばし' },
+  '{med} 먹은 날과 안 먹은 날': { en: 'Days on {med} vs. days off', ja: '{med}を飲んだ日と飲まなかった日' },
+  '{side}이 아직 {n}일이에요': { en: '{side}: only {n} so far', ja: '{side}はまだ{n}日です' },
+  '{side} 기록이 아직 없어요': { en: '{side}: none yet', ja: '{side}の記録はまだありません' },
   // 2. 홈 주간 줄 = 최근 7일
   '최근 7일 중 {n}일 기록했어요': { en: 'Logged {n} of the last 7 days', ja: '直近7日のうち{n}日記録しました' },
   '최근 7일 목표 {goal}일 중 {n}일': { en: 'Last 7 days: {n} of {goal}-day goal', ja: '直近7日 目標{goal}日のうち{n}日' },

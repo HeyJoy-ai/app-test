@@ -2,7 +2,7 @@
 import { useState } from 'react';
 import { go, merge, reset, useStore } from '../store.js';
 import { fmtDuration, fmtList, fmtMD, fmtRange, fmtWeekday, fmtYM, nb, paren, sep, t } from '../i18n.js';
-import { BASE_MOODS, DRUGS, addDays, analyze, dayKey, drugKind, fromKey, isDip, isDipMoment, monthGrid, recordDays, suggestionFor, surveyCheck, visitSummary, weekDays } from '../logic.js';
+import { BASE_MOODS, DRUGS, addDays, analyze, CMP_MIN, dayKey, drugKind, fromKey, isDip, isDipMoment, monthGrid, recordDays, suggestionFor, surveyCheck, visitSummary, weekDays } from '../logic.js';
 import { AppHeader, Btn, Chip, Icon, Screen, TopBar, shareText } from '../ui.jsx';
 import { getState } from '../store.js';
 import { profile } from '../profiles.js';
@@ -133,6 +133,7 @@ function Insights() {
             <WindowCard a={a} s={s} />
             <SleepCard a={a} />
             <MedCard a={a} />
+            <WatchCard a={a} />
             {s.survey.done && <SurveyCard s={s} range={range || 3650} />}
           </>
         )}
@@ -462,10 +463,37 @@ const tooEarly = (sides) => {
   return n ? t('아직 판단하기 일러요 · {side}이 {n}일뿐이에요', { side, n }) : t('아직 판단하기 일러요 · {side} 기록이 없어요', { side });
 };
 
+// 아직 이른 비교(한쪽이 CMP_MIN 일 미만)를 막대 카드 여러 장 대신 한 장에 한 줄씩.
+// 7일째 화면이 '판단하기 일러요' 카드로 채워져 끝 인상이 '아직 모름'이 되지 않게. 몇 일 더 모이면 보이는지만 말한다
+function WatchCard({ a }) {
+  const med = medLabel(a);
+  const short = (sides) => { const [side, n] = [...sides].sort((x, y) => x[1] - y[1])[0]; return n ? t('{side}이 아직 {n}일이에요', { side, n }) : t('{side} 기록이 아직 없어요', { side }); };
+  const rows = [
+    a.sleep.lack && a.sleep.verdict === 'early' && [t('잠과 미루기'), short([[t('잠이 부족했던 날'), a.sleep.lack], [t('잘 잔 날'), a.sleep.well]])],
+    a.med.on && a.med.verdict === 'early' && [t('{med} 먹은 날과 안 먹은 날', { med }), short([[t('{med} 먹은 날', { med }), a.med.on], [t('안 먹은 날'), a.med.off]])],
+  ].filter(Boolean);
+  if (!rows.length) return null;
+  return (
+    <div className="icard">
+      <div className="col g4">
+        <span className="ttl">{t('더 모이면 비교해 드릴 것')}</span>
+        <span className="small">{t('양쪽이 {n}일씩 모이면 차이를 보여 드려요', { n: CMP_MIN })}</span>
+      </div>
+      {rows.map(([k, v]) => (
+        <span key={k} className="col g4">
+          <span className="b" style={{ fontSize: 15, lineHeight: '23px', letterSpacing: '-0.02em' }}>{k}</span>
+          <span className="small">{v}</span>
+        </span>
+      ))}
+    </div>
+  );
+}
+
 function SleepCard({ a }) {
   const { lack, lackProc, well, wellProc } = a.sleep;
   if (!lack) return null;
   const v = a.sleep.verdict;
+  if (v === 'early') return null; // 아직 이른 비교는 WatchCard 한 장에 한 줄로
   return (
     <div className="icard">
       <div className="col g4">
@@ -482,6 +510,7 @@ function MedCard({ a }) {
   const { on, onLow, off, offLow } = a.med;
   if (!on) return null;
   const v = a.med.verdict; // 한쪽이 CMP_MIN(4)일 미만이면 결론 내지 않는다
+  if (v === 'early') return null; // 아직 이른 비교는 WatchCard 한 장에 한 줄로
   // 여러 약이면 기준 약(바로 듣는 약) 먹은 날로 나눈다: '콘서타 먹은 날 vs 안 먹은 날'
   const med = medLabel(a);
   const miss = missLine(a);
