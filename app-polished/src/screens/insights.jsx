@@ -114,7 +114,8 @@ function Insights() {
             {canGuess(a) && <GuessCard a={a} guess={s.guess?.crash} />}
             {(!canGuess(a) || s.guess?.crash) && <>
             <div className="rowx g8" style={{ alignItems: 'stretch' }}>
-              {!(canGuess(a) && s.guess?.crash) && ( // 맞혀 보기에 답했으면 위 카드가 같은 숫자를 보여 준다
+              {/* 값이 없으면('—') 칸을 숨긴다: 바로 아래 '아직 몰라요' 카드가 왜 없는지 말해 준다 */}
+              {!(canGuess(a) && s.guess?.crash) && a.crash.length > 0 && ( // 맞혀 보기에 답했으면 위 카드가 같은 숫자를 보여 준다
               <div className="stat2">
                 <span className="small">{t('약 먹고 처지기까지')}</span>
                 <span className="big">{crashSpan(a)}</span>
@@ -280,7 +281,7 @@ function CrashCard({ a }) {
         {/* 글로만 처짐을 남겼으면, 왜 계산이 안 되는지부터 말한다 (글은 시각을 알 수 없다) */}
         <span className="small">{a.records.some((r) => isDip(r) && !isDipMoment(r))
           ? t('글로 쓴 기록은 처진 시각을 알 수 없어요. 처질 때 바로 기분을 눌러 주세요.')
-          : t("약 먹은 날 '지침' · '힘듦' · '머리가 멍해요'를 남기면 걸린 시간을 계산해 드려요. 기록 대화로 남겨도 돼요.")}</span>
+          : t("약효가 줄어드는 때 홈에서 지금 기분을 한 번 물어볼게요. 그때 '지침' · '힘듦'을 누르면 걸린 시간이 보여요.")}</span>
       </div>
     );
   }

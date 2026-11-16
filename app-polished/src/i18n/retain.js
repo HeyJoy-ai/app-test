@@ -28,6 +28,8 @@ export default {
   '약 먹고 처지는 때,': { en: 'Meds wearing off?', ja: '薬が切れる時を、' },
   '내 기록으로': { en: 'Spot when,', ja: '自分の記録で' },
   '알아차려요': { en: 'in your own logs', ja: '気づけます' },
+  // 7. 나의 변화 맨 위
+  "약효가 줄어드는 때 홈에서 지금 기분을 한 번 물어볼게요. 그때 '지침' · '힘듦'을 누르면 걸린 시간이 보여요.": { en: "When your meds start wearing off, Home will ask how you are. Tap 'Drained' or 'Rough' then, and you'll see how long it took.", ja: '効き目が弱まるころ、ホームで今の気分を一度聞きます。そのとき「疲れ」「つらい」を押すと、かかった時間が見えます。' },
   // 2. 홈 주간 줄 = 최근 7일
   '최근 7일 중 {n}일 기록했어요': { en: 'Logged {n} of the last 7 days', ja: '直近7日のうち{n}日記録しました' },
   '최근 7일 목표 {goal}일 중 {n}일': { en: 'Last 7 days: {n} of {goal}-day goal', ja: '直近7日 目標{goal}日のうち{n}日' },
