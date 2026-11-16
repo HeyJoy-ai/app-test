@@ -43,6 +43,7 @@ export function takeMed(m, slot = 1, at) {
 // 지난 날 먹은 약을 뒤늦게: 그날 예정 시각으로 남긴다 (틀리면 기록 ⋮ '시각 고치기')
 export const takeMedOn = (day, m) => takeMed(m, 1, atTime(m.time || '08:00', fromKey(day)));
 
+export const SKIP_REASONS = ['깜빡했어요', '약이 떨어졌어요', '일부러 쉬어요'];
 // '오늘은 건너뛰어요': 안 먹은 날을 '기록 없음'과 구분해 남긴다 (리포트는 기록 없는 날을 안 먹은 날로 세지 않는다)
 export function skipMed(m) {
   const r = addRecord({ type: 'skip', name: m.name, dose: m.dose });
@@ -308,6 +309,9 @@ function MedCard({ med, m: own, multi, take: takeIt }) {
           <span className="small b">{t('오늘은 건너뛰었어요')}</span>
           <button className="small" style={{ padding: '12px 0 12px 12px' }} onClick={() => removeRecord(skipped.id)}>{t('되돌리기')}</button>
         </div>
+        {/* 왜 안 먹었는지 한 번 탭 (고르지 않아도 된다). 약이 떨어진 날 · 일부러 쉰 날을 '깜빡'과 갈라 두면 약 없는 날의 나도 알아차릴 수 있다 */}
+        <span className="small">{t('이유를 남겨 두면 약 없는 날의 나를 볼 때 도움이 돼요')}</span>
+        <div className="rowx wrap g8">{SKIP_REASONS.map((k) => <Chip key={k} on={skipped.reason === k} onClick={() => updateRecord(skipped.id, { reason: skipped.reason === k ? undefined : k })}>{t(k)}</Chip>)}</div>
       </div>
     );
   }

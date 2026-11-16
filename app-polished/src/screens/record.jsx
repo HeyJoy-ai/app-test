@@ -854,7 +854,7 @@ function RecordCard({ r, all, onMore }) {
       <div className="card tl">
         {head('복약')}
         <span className="main">{t('오늘은 건너뛰었어요')}</span>
-        <div className="rowx wrap g8"><span className="tag"><Icon name="pill" size={16} color="var(--muted)" />{medShort(r)}</span></div>
+        <div className="rowx wrap g8"><span className="tag"><Icon name="pill" size={16} color="var(--muted)" />{medShort(r)}</span>{r.reason && <span className="tag">{t(r.reason)}</span>}</div>
       </div>
     );
   }

@@ -7,6 +7,11 @@ export default {
   "{time}에 남긴 기분은 나의 변화의 '처지는 시간'에 모여요": { en: "The mood you logged at {time} adds up under 'Usual slump time' in Insights.", ja: '{time}の気分は「変化・分析」の「いちばん調子が落ちる時間」に集まります' },
   '약효가 줄 때 기분 묻기': { en: 'Ask my mood as it wears off', ja: '効き目が弱まるときに気分を聞く' },
   '약 설명서 기준으로 약효가 줄어드는 때에 한 번만 물어요': { en: 'Asks once, when the drug label says it starts wearing off', ja: '添付文書の目安で効き目が弱まるときに一度だけ聞きます' },
+  // 3. 건너뛴 이유
+  '이유를 남겨 두면 약 없는 날의 나를 볼 때 도움이 돼요': { en: 'Adding a reason helps you see yourself on days without meds', ja: '理由を残すと、薬のない日の自分を見るときに役立ちます' },
+  '깜빡했어요': { en: 'I forgot', ja: 'うっかり忘れた' },
+  '약이 떨어졌어요': { en: 'Ran out', ja: '薬が切れた' },
+  '일부러 쉬어요': { en: 'Taking a break on purpose', ja: 'あえて休む' },
   // 2. 홈 주간 줄 = 최근 7일
   '최근 7일 중 {n}일 기록했어요': { en: 'Logged {n} of the last 7 days', ja: '直近7日のうち{n}日記録しました' },
   '최근 7일 목표 {goal}일 중 {n}일': { en: 'Last 7 days: {n} of {goal}-day goal', ja: '直近7日 目標{goal}日のうち{n}日' },
