@@ -272,10 +272,11 @@ assert.ok(Object.keys(DRUGS).every((k) => effectAt(0, k) === 0));
   // A3) 하루 두 번: 회차마다 · 질문은 빠진 횟수와 먹은 비율
   {
     const rs = [];
+    let wd = 0; // 2회차는 '처음 두 평일'에 (i <= 2 로 두면 월요일엔 토 · 일이라 2회차가 하나도 안 생겨 실패했다)
     for (let i = 1; i <= 9; i++) {
       if (addDays(noon, -i).getDay() % 6 === 0) continue;
       rs.push({ id: `a${i}`, type: 'med', name: PEN, at: t0(i, 8) });
-      if (i <= 2) rs.push({ id: `b${i}`, type: 'med', name: PEN, at: t0(i, 13) });
+      if (++wd <= 2) rs.push({ id: `b${i}`, type: 'med', name: PEN, at: t0(i, 13) });
       rs.push({ id: `m${i}`, type: 'mood', mood: 'okay', at: t0(i, 12) });
     }
     const st = { records: rs, meds: [{ name: PEN, time: '08:00', time2: '13:00', days: [1, 2, 3, 4, 5] }] };
