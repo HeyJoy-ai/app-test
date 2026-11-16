@@ -36,7 +36,7 @@ export const initialState = (locale = 'ko', os = 'ios') => ({
 
   consents: { terms: false, privacy: false, health: false, sensitive: false, age14: false, marketing: false, research: false },
   links: { testAndLogs: true, medAndMood: true },
-  alarms: { med: true, hideName: true, snooze: true, miss: true, dnaResult: true, clinicReport: true, weeklySummary: true, marketing: false },
+  alarms: { med: true, hideName: true, snooze: true, fade: true, miss: true, dnaResult: true, clinicReport: true, weeklySummary: true, marketing: false },
 
   med: null, // 주 약 = meds[0]. { name, dose, time: 'HH:MM', time2?: 'HH:MM'(하루 두 번일 때), days: [0..6] }  0=일
   meds: [], // 함께 먹는 약까지 (최대 3개). 바꿀 때는 setMeds 로 med 와 같이 맞춘다

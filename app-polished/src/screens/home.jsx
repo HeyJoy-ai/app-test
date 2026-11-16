@@ -5,7 +5,7 @@ import { addRecord, getState, go, merge, removeRecord, set, toast, updateRecord,
 import { fmtDate, fmtDuration, fmtTime, sep, sinceDose, t } from '../i18n.js';
 import {
   BASE_MOODS, WEEK_GOAL, addDays, atTime, dayKey, diffDays, fromKey, hoursBetween, isMedDay, lastOf, medsOf, moodById, phaseNow,
-  awayDays, recentMood, recordDays, recordDaysInWeek, suggestionFor, suggestionOn, todayRecords,
+  awayDays, fadeWindow, recentMood, recordDays, recordDaysInWeek, suggestionFor, suggestionOn, todayRecords,
 } from '../logic.js';
 import { hourLabel, hourRange } from './insights.jsx';
 import { TRIAL_AFTER, childName, geneStatus, isChildKit, openGene, trialLastDay } from './membership.jsx';
@@ -334,6 +334,7 @@ function MedCard({ med, m: own, multi, take: takeIt }) {
             <span className="link">{t('약효 흐름 보기')}</span>
           </button>
         )}
+        <FadeAsk name={med.name} notifOff={notifOff || s.alarms.fade === false} />
       </div>
     );
   }
@@ -359,6 +360,27 @@ function MedCard({ med, m: own, multi, take: takeIt }) {
         {!far && <Btn kind="secondary" size="md" onClick={() => toast(s.alarms.snooze && !notifOff ? t('30분 뒤에 다시 알려 드릴게요') : t('생각나면 여기서 눌러 주세요'))}>{t('아직이요')}</Btn>}
       </div>
       {!second && <button type="button" className="link small" style={{ alignSelf: 'flex-start' }} onClick={() => skipMed(m)}>{t('오늘은 건너뛰어요')}</button>}
+    </div>
+  );
+}
+
+// 약효가 줄어드는 때(약 설명서 기준)에 지금 기분을 한 번 묻는다. 처지는 순간이 시각과 함께 남아야 '약 먹고 언제 처지는지'가 며칠 안에 보인다.
+// 그 전: 언제 물어볼지 미리 알린다. 그 동안: 얼굴 다섯 개를 바로 누르게. 남긴 뒤: 어디에 모이는지 한 줄.
+// 약이 여럿이면 가장 늦게 줄어드는 약 카드에만 (fadeWindow 가 고른 약)
+function FadeAsk({ name, notifOff }) {
+  const s = useStore();
+  const w = fadeWindow(s);
+  if (!w || w.name !== name) return null;
+  const now = new Date();
+  if (now > new Date(w.to.getTime() + 3600000)) return null; // 약효가 끝나고 1시간 넘게 지나면 묻지 않는다
+  const from = fmtTime(w.from);
+  if (now < w.from) return <span className="small">{notifOff ? t('약 설명서 기준으로 {time}쯤부터 약효가 줄어요. 그때 기분을 한 번 눌러 주세요', { time: from }) : t('약 설명서 기준으로 {time}쯤부터 약효가 줄어요. 그때 지금 어떤지 한 번 물어볼게요', { time: from })}</span>;
+  const said = todayRecords(s).find((r) => r.type === 'mood' && new Date(r.at) >= w.from);
+  if (said) return <span className="small">{t('{time}에 남긴 기분은 나의 변화의 \'처지는 시간\'에 모여요', { time: fmtTime(said.at) })}</span>;
+  return (
+    <div className="col g8">
+      <span className="small b" style={{ color: 'var(--ink2)' }}>{t('약효가 줄어드는 시간이에요. 지금 어때요?')}</span>
+      <MoodPicker value={null} onPick={quickMood} />
     </div>
   );
 }

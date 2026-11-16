@@ -315,6 +315,14 @@ export function phaseNow(doses, now = new Date()) {
   const v = doseCurve(doses.map((d) => hoursBetween(t0, d.at)), kind);
   return effectLabel(hoursBetween(doses.at(-1).at, now), kind, v(hoursBetween(t0, now)));
 }
+// 그날 약효가 줄기 시작하는 때 { from, to, name } (약 설명서 기준 hold~end). 처지는 순간을 바로 남기게 묻는 시각.
+// 쌓이는 약 · 모르는 약은 없음(null). 여러 약이면 가장 늦게 줄어드는 약 하나 (하루 두 번이면 마지막 복용 기준)
+export function fadeWindow(s, day = dayKey()) {
+  const at = (r) => { const k = DRUGS[drugKind(r.name)]; return k.cumulative || k.unknown ? null : { from: new Date(new Date(r.at).getTime() + k.hold * 3600000), to: new Date(new Date(r.at).getTime() + k.end * 3600000), name: r.name }; };
+  const w = recordsOn(s, day).filter((r) => r.type === 'med').map(at).filter(Boolean).sort((a, b) => a.from - b.from).at(-1);
+  // 밤 10시 넘어(다음 날 새벽 포함) 줄어드는 약은 묻지 않는다: 자는 시간에 깨우지 않게
+  return w && dayKey(w.from) === day && w.from.getHours() < 22 ? w : null;
+}
 // 오늘 아직 안 먹은 다음 복용 { m, time, slot } (하루 두 번이면 2회차까지). 없으면 null
 export function nextDose(s, now = new Date()) {
   const recs = recordsOn(s, dayKey(now)).filter((r) => r.type === 'med');

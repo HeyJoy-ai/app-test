@@ -89,6 +89,18 @@ assert.equal(drugKind('콘서타 (메틸페니데이트)'), 'oros');
 assert.equal(drugKind('메타데이트 CD (메틸페니데이트)'), 'cd');
 assert.equal(drugKind('켑베이 (클로니딘)'), 'alpha');
 assert.equal(drugKind('Ritalin LA'), 'rla', '리탈린 LA 는 속방 리탈린이 아니다');
+// 약효가 줄어드는 때: 먹은 시각 + hold ~ + end. 쌓이는 약은 없음, 여러 약이면 가장 늦게 줄어드는 약
+{
+  const { fadeWindow } = await import('./logic.js');
+  const d = new Date(); d.setHours(8, 0, 0, 0);
+  const rec = (name, h = 8) => ({ id: name + h, type: 'med', name, at: new Date(new Date(d).setHours(h)).toISOString() });
+  const w = fadeWindow({ records: [rec('콘서타 (메틸페니데이트)')] });
+  assert.equal(w.from.getHours(), 18, '콘서타 8시 → 18시(10시간)부터');
+  assert.equal(w.to.getHours(), 20);
+  assert.equal(fadeWindow({ records: [rec('스트라테라 (아토목세틴)')] }), null, '쌓이는 약은 묻지 않는다');
+  assert.equal(fadeWindow({ records: [rec('콘서타 (메틸페니데이트)', 13)] }), null, '23시에 줄어드는 약은 밤이라 묻지 않는다');
+  assert.equal(fadeWindow({ records: [rec('콘서타 (메틸페니데이트)'), rec('페니드 (메틸페니데이트)', 14)] }).name, '콘서타 (메틸페니데이트)', '18시(콘서타) > 17시(페니드 14+3)');
+}
 // 엑셀 기준 나라별 목록: 목록의 약은 모두 곡선이 있고(직접 입력만 unknown), 엑셀 Tmax 근처에 봉우리가 있다
 {
   const { PROFILES } = await import('./profiles.js');

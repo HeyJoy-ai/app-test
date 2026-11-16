@@ -256,6 +256,8 @@ function Alarms() {
             {sw(t('다시 알림'), t('\'아직이요\'를 누르면 한 번 더 알려요'), s.alarms.snooze && s.alarms.med, al('snooze'), !s.alarms.med)}
             {/* 기본은 숨김: 잠금화면에 약 이름이 뜨면 복용 사실이 드러날까 봐 알림을 통째로 끄게 된다 */}
             {sw(t('알림에 약 이름 보이기'), t('끄면 잠금화면에 \'오늘 약\'으로만 보여요'), s.alarms.hideName === false, (v) => merge('alarms', { hideName: !v }), !s.alarms.med)}
+            {/* 처지는 순간을 시각과 함께 남기게: 약 설명서의 효과 유지 시간이 지날 때 기분을 한 번 묻는다 (홈 복약 카드 FadeAsk 와 같은 시각) */}
+            {sw(t('약효가 줄 때 기분 묻기'), t('약 설명서 기준으로 약효가 줄어드는 때에 한 번만 물어요'), s.alarms.fade !== false, al('fade'))}
           </>
         ) : (
           <Row label={t('약을 먼저 등록해 주세요')} onClick={() => go('medEdit')} />
