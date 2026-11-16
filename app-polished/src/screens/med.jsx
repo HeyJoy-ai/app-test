@@ -29,6 +29,7 @@ function MedEdit({ params }) {
   const known = meds.find((m) => m.name === f.name);
   // 목록에 없는 약(직접 입력)으로 저장돼 있으면 처음부터 직접 입력 칸을 연다
   const [custom, setCustom] = useState(!!f.name && !known);
+  const [q, setQ] = useState(''); // 약이 많은 나라에서 이름 검색
   const [timeSheet, setTimeSheet] = useState(null); // 'time' | 'time2'
   const [confirmDel, setConfirmDel] = useState(false);
   const [tried, setTried] = useState(false);
@@ -97,11 +98,33 @@ function MedEdit({ params }) {
         )}
         {/* 영어 약 이름(예: Concerta ER (Methylphenidate))이 20자를 넘어서 40자까지 */}
         <Field label={t('약 이름')} required count={custom ? `${f.name.length}/40` : undefined} error={nameErr}>
+          {meds.length > 8 ? (
+            // 약이 많은 나라(미국 26개): 드롭다운 대신 자주 먹는 약 4개 + 이름 검색
+            <div className="col g8">
+              <div className="rowx wrap g8" role="group" aria-label={t('약 고르기')}>
+                {[...meds.slice(0, 4), ...(known && !meds.slice(0, 4).includes(known) ? [known] : [])].map((m) => (
+                  <Chip key={m.name} on={!custom && f.name === m.name} onClick={() => pick(m.name)}>{m.name.split('(')[0].trim()}</Chip>
+                ))}
+              </div>
+              <input className={`input${nameErr && !custom ? ' err' : ''}`} type="search" value={q} aria-label={t('다른 약 이름으로 찾기')} placeholder={t('다른 약 이름으로 찾기')} onChange={(e) => setQ(e.target.value)} />
+              {q.trim() && (
+                <div className="col g8">
+                  {meds.filter((m) => m.name.toLowerCase().includes(q.trim().toLowerCase())).slice(0, 5).map((m) => (
+                    <button key={m.name} type="button" className="opt" onClick={() => { pick(m.name); setQ(''); }}>
+                      <span className="col"><span>{m.name.split('(')[0].trim()}</span><span className="small muted">{m.name.match(/\((.+)\)/)?.[1]}</span></span>
+                    </button>
+                  ))}
+                  <button type="button" className="opt" aria-pressed={custom} onClick={() => { pick('custom'); setQ(''); }}>{t('목록에 없어요 · 직접 입력')}</button>
+                </div>
+              )}
+            </div>
+          ) : (
           <select className={`input${nameErr && !custom ? ' err' : ''}`} aria-label={t('약 이름')} value={custom ? 'custom' : known ? known.name : ''} onChange={(e) => pick(e.target.value)}>
             <option value="" disabled>{t('약을 골라 주세요')}</option>
             {meds.map((m) => <option key={m.name} value={m.name}>{s.locale === 'ja' ? m.name.replace(' (', '（').replace(')', '）') : m.name}</option>)}
             <option value="custom">{t('목록에 없어요 · 직접 입력')}</option>
           </select>
+          )}
           {custom && <input className={`input rise${nameErr ? ' err' : ''}`} autoFocus value={f.name} maxLength={40} aria-label={t('약 이름 직접 입력')} placeholder={t('처방전에 적힌 약 이름')} onChange={(e) => up({ name: e.target.value })} />}
         </Field>
         {/* 처방 첫 주엔 mg를 못 외우는 경우가 많아서 어디서 찾는지 알려 준다 */}
