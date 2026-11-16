@@ -603,15 +603,16 @@ export function surveyCheck(s, range = 7) {
   const a = analyze(s, range);
   const rs = a.records;
   const procDays = a.dayKeys.filter((k) => rs.some((r) => dayKey(new Date(r.at)) === k && (r.keywords?.includes('미루기') || r.states?.includes('아무것도 하기 싫어요'))));
-  const forgetN = rs.filter((r) => r.events?.includes('약을 늦게 먹었어요')).length;
-  const restless = rs.filter((r) => r.type === 'mood' && r.mood === 'anxious').length;
+  // 홈에서 바로 남길 수 있는 길도 센다: 건너뛴 날 '깜빡했어요' · 글 · 대화의 '불안' 키워드 (기분 9칸까지 열어야만 셀 수 있으면 '없음'이 거짓으로 나온다)
+  const forgetN = rs.filter((r) => r.events?.includes('약을 늦게 먹었어요') || (r.type === 'skip' && r.reason === '깜빡했어요')).length;
+  const restless = rs.filter((r) => (r.type === 'mood' && r.mood === 'anxious') || r.keywords?.includes('불안')).length;
   // '기록에서도 보여요'는 3번 이상, 날로 세는 건 기록한 날의 1/4 이상일 때만 (18일 중 3일로 단정하지 않게)
   const status = (n, need, of) => (n >= need && (!of || n / of >= 0.25) ? 'confirmed' : n > 0 ? 'watching' : 'none');
   const ans = s.survey?.asrs || [];
   return [
-    { ko: '생각이 많이 필요한 일을 미뤄요', answer: ans[3], n: procDays.length, of: a.dayKeys.length, status: status(procDays.length, 3, a.dayKeys.length) },
-    { ko: '약속이나 할 일을 깜빡해요', answer: ans[2], n: forgetN, status: status(forgetN, 3) },
-    { ko: '가만히 앉아 있기 힘들어요', answer: ans[4], n: restless, status: status(restless, 3) },
+    { ko: '생각이 많이 필요한 일을 미뤄요', answer: ans[3], n: procDays.length, of: a.dayKeys.length, status: status(procDays.length, 3, a.dayKeys.length), how: "홈의 '미루기'를 누르거나 글로 남기면 여기 모여요" },
+    { ko: '약속이나 할 일을 깜빡해요', answer: ans[2], n: forgetN, status: status(forgetN, 3), how: "약을 건너뛴 날 '깜빡했어요'를 고르면 여기 모여요" },
+    { ko: '가만히 앉아 있기 힘들어요', answer: ans[4], n: restless, status: status(restless, 3), how: "기분 '불안'이나 글로 남기면 여기 모여요" },
   ];
 }
 

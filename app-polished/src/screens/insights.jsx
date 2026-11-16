@@ -501,7 +501,8 @@ function MedCard({ a }) {
   );
 }
 
-const CHECK_BADGE = { confirmed: ['teal', '기록에서도 보여요'], watching: ['orange', '지켜보는 중'], none: ['', '안 보였어요'] };
+// 0번은 '틀렸다'가 아니라 '아직 남긴 게 없다'. 어디서 남기면 모이는지(how)를 같이 알려 준다
+const CHECK_BADGE = { confirmed: ['teal', '기록에서도 보여요'], watching: ['orange', '지켜보는 중'], none: ['', '아직 기록 없음'] };
 function SurveyCard({ s, range }) {
   const items = surveyCheck(s, range);
   return (
@@ -512,7 +513,7 @@ function SurveyCard({ s, range }) {
       </div>
       {items.map((x, i) => {
         const [tone, label] = CHECK_BADGE[x.status];
-        const desc = x.status === 'none' ? t('이번 기록에서는 보이지 않았어요')
+        const desc = x.status === 'none' ? t(x.how)
           : i === 0 && x.status === 'confirmed' ? t('기록한 {of}일 중 {n}일에 미루기를 남겼어요', { of: x.of, n: x.n })
             : x.status === 'confirmed' ? t('{n}번 기록됐어요', { n: x.n }) : t('아직 {n}번이에요. 조금 더 지켜볼게요', { n: x.n });
         return (

@@ -12,6 +12,11 @@ export default {
   '깜빡했어요': { en: 'I forgot', ja: 'うっかり忘れた' },
   '약이 떨어졌어요': { en: 'Ran out', ja: '薬が切れた' },
   '일부러 쉬어요': { en: 'Taking a break on purpose', ja: 'あえて休む' },
+  // 4. 설문 예상 확인: 0번은 '아직 기록 없음' + 어디서 남기면 모이는지
+  '아직 기록 없음': { en: 'Nothing logged yet', ja: 'まだ記録なし' },
+  "홈의 '미루기'를 누르거나 글로 남기면 여기 모여요": { en: "Tap 'Procrastination' on Home or write about it, and it gathers here", ja: "ホームの「先延ばし」を押すか、文章で残すとここに集まります" },
+  "약을 건너뛴 날 '깜빡했어요'를 고르면 여기 모여요": { en: "On a skipped day, pick 'I forgot' and it gathers here", ja: "飲まなかった日に「うっかり忘れた」を選ぶとここに集まります" },
+  "기분 '불안'이나 글로 남기면 여기 모여요": { en: "Log the 'Anxious' mood or write about it, and it gathers here", ja: "気分「不安」や文章で残すとここに集まります" },
   // 2. 홈 주간 줄 = 최근 7일
   '최근 7일 중 {n}일 기록했어요': { en: 'Logged {n} of the last 7 days', ja: '直近7日のうち{n}日記録しました' },
   '최근 7일 목표 {goal}일 중 {n}일': { en: 'Last 7 days: {n} of {goal}-day goal', ja: '直近7日 目標{goal}日のうち{n}日' },

@@ -101,6 +101,14 @@ assert.equal(drugKind('Ritalin LA'), 'rla', '리탈린 LA 는 속방 리탈린�
   assert.equal(fadeWindow({ records: [rec('콘서타 (메틸페니데이트)', 13)] }), null, '23시에 줄어드는 약은 밤이라 묻지 않는다');
   assert.equal(fadeWindow({ records: [rec('콘서타 (메틸페니데이트)'), rec('페니드 (메틸페니데이트)', 14)] }).name, '콘서타 (메틸페니데이트)', '18시(콘서타) > 17시(페니드 14+3)');
 }
+// 설문 예상 확인: 홈에서 바로 남길 수 있는 길(건너뛴 이유 '깜빡했어요' · '불안' 키워드)도 센다
+{
+  const { surveyCheck } = await import('./logic.js');
+  const now = new Date().toISOString();
+  const sc = surveyCheck({ survey: {}, records: [{ id: 'k1', type: 'skip', name: 'x', reason: '깜빡했어요', at: now }, { id: 'k2', type: 'diary', text: '', keywords: ['불안'], at: now }] });
+  assert.equal(sc[1].n, 1); assert.equal(sc[2].n, 1);
+  assert.ok(sc.every((x) => x.how), '기록이 없을 때 어디서 남기는지 알려 준다');
+}
 // 엑셀 기준 나라별 목록: 목록의 약은 모두 곡선이 있고(직접 입력만 unknown), 엑셀 Tmax 근처에 봉우리가 있다
 {
   const { PROFILES } = await import('./profiles.js');
