@@ -29,7 +29,13 @@ function MedEdit({ params }) {
   const known = meds.find((m) => m.name === f.name);
   // 목록에 없는 약(직접 입력)으로 저장돼 있으면 처음부터 직접 입력 칸을 연다
   const [custom, setCustom] = useState(!!f.name && !known);
-  const [q, setQ] = useState(''); // 약이 많은 나라에서 이름 검색
+  const [q, setQ] = useState(null); // 약이 많은 나라: 약 고르기 시트 (null = 닫힘, 문자열 = 검색어)
+  const hit = (m) => m.name.toLowerCase().includes((q || '').trim().toLowerCase());
+  const groups = [
+    [t('메틸페니데이트 계열'), (m) => /phenidate/i.test(m.name)],
+    [t('암페타민 계열'), (m) => /amphetamine|amfetamine/i.test(m.name)],
+    [t('비자극제'), (m) => !/phenidate|amphetamine|amfetamine/i.test(m.name)],
+  ].map(([title, of]) => [title, meds.filter((m) => of(m) && hit(m))]).filter(([, l]) => l.length);
   const [timeSheet, setTimeSheet] = useState(null); // 'time' | 'time2'
   const [confirmDel, setConfirmDel] = useState(false);
   const [tried, setTried] = useState(false);
@@ -75,6 +81,29 @@ function MedEdit({ params }) {
                 { label: t('저장'), run: () => { if (!save(leaveTo)) setLeave(null); } },
               ]} />
           )}
+          {q !== null && (
+            <Sheet onClose={() => setQ(null)} label={t('약 고르기')}>
+              <span className="h3">{t('약 고르기')}</span>
+              <input className="input mt16" type="search" value={q} aria-label={t('약 이름으로 찾기')} placeholder={t('약 이름으로 찾기')} onChange={(e) => setQ(e.target.value)} />
+              <div className="list mt8">
+                {groups.map(([title, l]) => (
+                  <div key={title} className="list">
+                    <span className="lgroup" style={{ paddingLeft: 0 }}>{title}</span>
+                    {l.map((m) => (
+                      <button key={m.name} type="button" className="lrow" style={{ padding: '6px 0' }} aria-pressed={!custom && f.name === m.name} onClick={() => { pick(m.name); setQ(null); }}>
+                        <span className="col grow"><span>{m.name.split('(')[0].trim()}</span><span className="small muted">{m.name.match(/\((.+)\)/)?.[1]}</span></span>
+                        {!custom && f.name === m.name && <Icon name="check" />}
+                      </button>
+                    ))}
+                  </div>
+                ))}
+                {!groups.length && <span className="small muted pt8">{t('찾는 약이 없어요')}</span>}
+                <button type="button" className="lrow" style={{ padding: '6px 0', marginTop: 12 }} onClick={() => { pick('custom'); setQ(null); }}>
+                  <span className="grow">{t('목록에 없어요 · 직접 입력')}</span><Icon name="caret" />
+                </button>
+              </div>
+            </Sheet>
+          )}
           {timeSheet && (
             <Sheet onClose={() => setTimeSheet(null)} label={t('복용 시간')}>
               <span className="h3">{f.time2 ? t('{n}회차 복용 시간', { n: timeSheet === 'time2' ? 2 : 1 }) : t('복용 시간')}</span>
@@ -99,25 +128,11 @@ function MedEdit({ params }) {
         {/* 영어 약 이름(예: Concerta ER (Methylphenidate))이 20자를 넘어서 40자까지 */}
         <Field label={t('약 이름')} required count={custom ? `${f.name.length}/40` : undefined} error={nameErr}>
           {meds.length > 8 ? (
-            // 약이 많은 나라(미국 26개): 드롭다운 대신 자주 먹는 약 4개 + 이름 검색
-            <div className="col g8">
-              <div className="rowx wrap g8" role="group" aria-label={t('약 고르기')}>
-                {[...meds.slice(0, 4), ...(known && !meds.slice(0, 4).includes(known) ? [known] : [])].map((m) => (
-                  <Chip key={m.name} on={!custom && f.name === m.name} onClick={() => pick(m.name)}>{m.name.split('(')[0].trim()}</Chip>
-                ))}
-              </div>
-              <input className={`input${nameErr && !custom ? ' err' : ''}`} type="search" value={q} aria-label={t('다른 약 이름으로 찾기')} placeholder={t('다른 약 이름으로 찾기')} onChange={(e) => setQ(e.target.value)} />
-              {q.trim() && (
-                <div className="col g8">
-                  {meds.filter((m) => m.name.toLowerCase().includes(q.trim().toLowerCase())).slice(0, 5).map((m) => (
-                    <button key={m.name} type="button" className="opt" onClick={() => { pick(m.name); setQ(''); }}>
-                      <span className="col"><span>{m.name.split('(')[0].trim()}</span><span className="small muted">{m.name.match(/\((.+)\)/)?.[1]}</span></span>
-                    </button>
-                  ))}
-                  <button type="button" className="opt" aria-pressed={custom} onClick={() => { pick('custom'); setQ(''); }}>{t('목록에 없어요 · 직접 입력')}</button>
-                </div>
-              )}
-            </div>
+            // 약이 많은 나라(미국 26개): 드롭다운 대신 누르면 성분별 목록 시트(위에 검색)
+            <button type="button" className={`input rowx between${nameErr && !custom ? ' err' : ''}`} aria-haspopup="dialog" onClick={() => setQ('')}>
+              <span className={known || custom ? '' : 'muted'}>{custom ? t('목록에 없어요 · 직접 입력') : known ? known.name.split('(')[0].trim() : t('약을 골라 주세요')}</span>
+              <Icon name="caret" />
+            </button>
           ) : (
           <select className={`input${nameErr && !custom ? ' err' : ''}`} aria-label={t('약 이름')} value={custom ? 'custom' : known ? known.name : ''} onChange={(e) => pick(e.target.value)}>
             <option value="" disabled>{t('약을 골라 주세요')}</option>

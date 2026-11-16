@@ -52,7 +52,11 @@ export default {
   '위젯에서 바로 누르면 앱을 열지 않아도 기록돼요': { en: 'Tap right on the widget to log without opening the app', ja: 'ウィジェットで押すだけで、アプリを開かずに記録されます' },
   '앱 열기': { en: 'Open app', ja: 'アプリを開く' },
   // 13. 약이 많은 나라: 약 이름 검색
-  '다른 약 이름으로 찾기': { en: 'Search other medications', ja: 'ほかの薬を名前で探す' },
+  '약 이름으로 찾기': { en: 'Search by name', ja: '薬の名前で探す' },
+  '메틸페니데이트 계열': { en: 'Methylphenidate', ja: 'メチルフェニデート系' },
+  '암페타민 계열': { en: 'Amphetamine', ja: 'アンフェタミン系' },
+  '비자극제': { en: 'Non-stimulant', ja: '非中枢刺激薬' },
+  '찾는 약이 없어요': { en: 'No matches', ja: '見つかりません' },
   // 2. 홈 주간 줄 = 최근 7일
   '최근 7일 중 {n}일 기록했어요': { en: 'Logged {n} of the last 7 days', ja: '直近7日のうち{n}日記録しました' },
   '최근 7일 목표 {goal}일 중 {n}일': { en: 'Last 7 days: {n} of {goal}-day goal', ja: '直近7日 目標{goal}日のうち{n}日' },
