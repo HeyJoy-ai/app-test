@@ -54,12 +54,12 @@ export const withUnit = (d = '') => (/^\d+(\.\d+)?$/.test(d.trim()) ? `${d.trim(
 export const WEEKDAY_KO = ['일', '월', '화', '수', '목', '금', '토'];
 
 export const CONCERNS = [
-  { id: 'focus', ko: '집중이 오래 가지 않아요', img: 'concern-focus' },
+  { id: 'focus', ko: '집중이 오래 가지 않아요', img: 'mood-lethargic' },
   { id: 'procrastinate', ko: '해야 할 일을 자꾸 미뤄요', img: 'mood-tired' },
-  { id: 'forget', ko: '약속이나 할 일을 깜빡해요', img: 'concern-forget' },
-  { id: 'emotion', ko: '감정 기복이 커요', img: 'concern-emotion' },
-  { id: 'sleep', ko: '잠이 불규칙해요', img: 'concern-sleep' },
-  { id: 'unsure', ko: '잘 모르겠어요', img: 'concern-unsure' },
+  { id: 'forget', ko: '약속이나 할 일을 깜빡해요', img: 'mood-meh' },
+  { id: 'emotion', ko: '감정 기복이 커요', img: 'mood-hard' },
+  { id: 'sleep', ko: '잠이 불규칙해요', img: 'mood-sleepy' },
+  { id: 'unsure', ko: '잘 모르겠어요', img: 'mood-anxious' },
 ];
 export const GOALS = ['약 먹는 걸 잊지 않기', '하루 상태를 짧게 남기기', '내 성향 알기', '진료 때 보여줄 기록 만들기', '생활 리듬 잡기'];
 export const BACKGROUNDS = ['동아시아 (한국 · 중국 · 일본 등)', '동남아시아 · 남아시아', '유럽', '아프리카', '아메리카', '답하지 않을래요'];
@@ -90,11 +90,11 @@ export const ASRS_TIPS = [
 export const answerTips = (a = []) => a.map((v, i) => ({ i, v: v ?? 0, ...ASRS_TIPS[i] })).filter((x) => x.v >= 2).sort((x, y) => y.v - x.v || x.i - y.i);
 export const JOBS = ['학생', '직장인', '자영업', '전문직', '주부', '무직 · 구직 중', '기타'];
 export const FREQ = [
-  { v: 0, ko: '전혀 없음', img: 'freq-0' },
-  { v: 1, ko: '드물게', img: 'freq-1' },
+  { v: 0, ko: '전혀 없음', img: 'mood-okay' },
+  { v: 1, ko: '드물게', img: 'mood-good' },
   { v: 2, ko: '때때로', img: 'mood-meh' },
-  { v: 3, ko: '자주', img: 'freq-3' },
-  { v: 4, ko: '매우 자주', img: 'freq-4' },
+  { v: 3, ko: '자주', img: 'mood-lethargic' },
+  { v: 4, ko: '매우 자주', img: 'mood-hard' },
 ];
 // ASRS v1.1 Part A 기준: 1~3번은 '때때로' 이상, 4~6번은 '자주' 이상이면 기준 이상
 export const asrsPositive = (a = []) => a.filter((v, i) => v != null && v >= (i < 3 ? 2 : 3)).length;
