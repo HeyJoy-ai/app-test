@@ -1,6 +1,6 @@
 // npm run check — 기록에서 값을 계산하는 핵심 로직이 맞는지 확인한다.
 import assert from 'node:assert/strict';
-import { isCrisis, NICK_RE, withUnit, hasBody, hasFog, isDip, kwSet, nextDose, phaseNow, surveyCheck, DRUGS, hasFeeling, hasTime, josa, suggestionOn, MISS_DAYS, compareRate, effectLabel, addDays, analyze, awayDays, missNudge, drugKind, effectAt, answerTips, asrsPositive, visitSummary, dayKey, daysKnown, extractKeywords, fromKey, medOn, mmti, moodOn, streak, suggestionFor, weekDays, monthGrid } from './logic.js';
+import { isCrisis, NICK_RE, withUnit, hasBody, hasFog, isDip, isDipMoment, kwSet, nextDose, phaseNow, surveyCheck, DRUGS, hasFeeling, hasTime, josa, suggestionOn, MISS_DAYS, compareRate, effectLabel, addDays, analyze, awayDays, missNudge, drugKind, effectAt, answerTips, asrsPositive, visitSummary, dayKey, daysKnown, extractKeywords, fromKey, medOn, mmti, moodOn, streak, suggestionFor, weekDays, monthGrid } from './logic.js';
 
 const today = new Date();
 const at = (daysAgo, h, m = 0) => { const d = addDays(today, -daysAgo); d.setHours(h, m, 0, 0); return d.toISOString(); };
@@ -28,7 +28,7 @@ assert.equal(streak(s), 4, '오늘 남기면 오늘까지 포함');
 const a = analyze(s, 7);
 assert.equal(a.crash.length, 3, '약 먹은 날 모두 지침 기록이 있다');
 assert.ok(Math.abs(a.avgCrashH - 5.5) < 0.01, '8:20 → 13:50 = 5시간 반');
-assert.deepEqual(a.crashWindow, { from: 12, to: 14 });
+assert.deepEqual(a.crashWindow, { from: 13, to: 15 }, '13:50 처짐 셋 → 오후 1~3시 (기록이 있는 시각에서 시작)');
 assert.equal(a.sleep.lack, 2);
 assert.equal(a.sleep.lackProc, 2, '잠 부족한 두 날 모두 미루기');
 assert.equal(a.moodDist.find((m) => m.id === 'tired').pct, 60);
@@ -53,7 +53,9 @@ assert.ok(!extractKeywords('Focus was okay even in the afternoon', 'en').include
 assert.ok(extractKeywords('마감 때문에 잠을 못 잤다').includes('잠 부족'), '못 잤다는 잠 부족 그대로');
 assert.equal(asrsPositive([3, 2, 3, 4, 2, 3]), 5);
 assert.equal(asrsPositive([1, 1, 1, 2, 2, 2]), 0);
-const r = mmti([3, 2, 3, 4, 2, 3], 'procrastinate');
+const r = mmti([3, 2, 3, 4, 2, 3], ['procrastinate']);
+// 고민은 여러 개 고를 수 있다. '감정 기복'이 들어 있으면 감정 축이 70 이상
+assert.ok(mmti([0, 0, 0, 0, 0, 0], ['forget', 'emotion']).axes[2].score >= 70);
 assert.equal(r.code, 'S-H-R-L');
 assert.equal(r.group, 'explorer', '디자인 예시와 같은 결과');
 assert.equal(mmti([0, 0, 0, 0, 0, 0]).group, 'architect');
@@ -82,8 +84,42 @@ assert.equal(vs.questions[0].n, vs.a.crash.length, 'A31 질문에도 며칠 평�
 
 // 약 종류별 곡선: 최고 농도 시각(Tmax)이 문헌 값 근처인지 (IR 1.6h · OROS 7.9h · LDX 3.5h · 아토목세틴 1.8h)
 const tmax = (k) => { let b = 0, bh = 0; for (let h = 0.05; h < 24; h += 0.05) if (effectAt(h, k) > b) { b = effectAt(h, k); bh = h; } return bh; };
-for (const [k, want] of [['ir', 1.6], ['oros', 7.9], ['ldx', 3.5], ['atx', 1.8]]) assert.ok(Math.abs(tmax(k) - want) < 0.5, `${k} Tmax ${tmax(k)}`);
+for (const [k, want] of [['ir', 1.6], ['oros', 7.9], ['ldx', 3.5], ['atx', 1.8], ['cd', 4.5]]) assert.ok(Math.abs(tmax(k) - want) < 0.5, `${k} Tmax ${tmax(k)}`);
 assert.equal(drugKind('콘서타 (메틸페니데이트)'), 'oros');
+assert.equal(drugKind('메타데이트 CD (메틸페니데이트)'), 'cd');
+assert.equal(drugKind('켑베이 (클로니딘)'), 'alpha');
+assert.equal(drugKind('Ritalin LA'), 'rla', '리탈린 LA 는 속방 리탈린이 아니다');
+// 약효가 줄어드는 때: 먹은 시각 + hold ~ + end. 쌓이는 약은 없음, 여러 약이면 가장 늦게 줄어드는 약
+{
+  const { fadeWindow } = await import('./logic.js');
+  const d = new Date(); d.setHours(8, 0, 0, 0);
+  const rec = (name, h = 8) => ({ id: name + h, type: 'med', name, at: new Date(new Date(d).setHours(h)).toISOString() });
+  const w = fadeWindow({ records: [rec('콘서타 (메틸페니데이트)')] });
+  assert.equal(w.from.getHours(), 18, '콘서타 8시 → 18시(10시간)부터');
+  assert.equal(w.to.getHours(), 20);
+  assert.equal(fadeWindow({ records: [rec('스트라테라 (아토목세틴)')] }), null, '쌓이는 약은 묻지 않는다');
+  assert.equal(fadeWindow({ records: [rec('콘서타 (메틸페니데이트)', 13)] }), null, '23시에 줄어드는 약은 밤이라 묻지 않는다');
+  assert.equal(fadeWindow({ records: [rec('콘서타 (메틸페니데이트)'), rec('페니드 (메틸페니데이트)', 14)] }).name, '콘서타 (메틸페니데이트)', '18시(콘서타) > 17시(페니드 14+3)');
+}
+// 설문 예상 확인: 홈에서 바로 남길 수 있는 길(건너뛴 이유 '깜빡했어요' · '불안' 키워드)도 센다
+{
+  const { surveyCheck } = await import('./logic.js');
+  const now = new Date().toISOString();
+  const sc = surveyCheck({ survey: {}, records: [{ id: 'k1', type: 'skip', name: 'x', reason: '깜빡했어요', at: now }, { id: 'k2', type: 'diary', text: '', keywords: ['불안'], at: now }] });
+  assert.equal(sc[1].n, 1); assert.equal(sc[2].n, 1);
+  assert.ok(sc.every((x) => x.how), '기록이 없을 때 어디서 남기는지 알려 준다');
+}
+// 엑셀 기준 나라별 목록: 목록의 약은 모두 곡선이 있고(직접 입력만 unknown), 엑셀 Tmax 근처에 봉우리가 있다
+{
+  const { PROFILES } = await import('./profiles.js');
+  for (const loc of ['ko', 'en']) for (const m of PROFILES[loc].meds) assert.notEqual(drugKind(m.name), 'unknown', m.name);
+  assert.equal(drugKind('Adderall (Amphetamine)'), 'ampir');
+  assert.equal(drugKind('Adderall XR (Amphetamine)'), 'ampxr');
+  assert.equal(drugKind('Focalin XR (Dexmethylphenidate)'), 'dmphxr');
+  assert.equal(drugKind('Dexedrine Spansule (Dextroamphetamine)'), 'spansule');
+  for (const [k, want] of [['rla', 5.5], ['aptensio', 8], ['quillivant', 5], ['dmph', 1.25], ['dmphxr', 6.5], ['azstarys', 2], ['ampir', 3], ['mydayis', 8.5], ['dexir', 3], ['spansule', 8], ['desoxyn', 4], ['daytrana', 8], ['xelstrym', 6]])
+    assert.ok(Math.abs(tmax(k) - want) < 1, `${k} Tmax ${tmax(k).toFixed(2)} (엑셀 ${want})`);
+}
 assert.equal(drugKind('Strattera (Atomoxetine)'), 'atx');
 assert.equal(drugKind('직접 입력한 약'), 'unknown', '목록에 없는 약은 다른 약 곡선을 빌리지 않는다');
 assert.equal(effectLabel(3, 'unknown', 0.5), '이 약의 모양은 아직 없어요');
@@ -236,10 +272,11 @@ assert.ok(Object.keys(DRUGS).every((k) => effectAt(0, k) === 0));
   // A3) 하루 두 번: 회차마다 · 질문은 빠진 횟수와 먹은 비율
   {
     const rs = [];
+    let wd = 0; // 2회차는 '처음 두 평일'에 (i <= 2 로 두면 월요일엔 토 · 일이라 2회차가 하나도 안 생겨 실패했다)
     for (let i = 1; i <= 9; i++) {
       if (addDays(noon, -i).getDay() % 6 === 0) continue;
       rs.push({ id: `a${i}`, type: 'med', name: PEN, at: t0(i, 8) });
-      if (i <= 2) rs.push({ id: `b${i}`, type: 'med', name: PEN, at: t0(i, 13) });
+      if (++wd <= 2) rs.push({ id: `b${i}`, type: 'med', name: PEN, at: t0(i, 13) });
       rs.push({ id: `m${i}`, type: 'mood', mood: 'okay', at: t0(i, 12) });
     }
     const st = { records: rs, meds: [{ name: PEN, time: '08:00', time2: '13:00', days: [1, 2, 3, 4, 5] }] };
@@ -426,4 +463,75 @@ for (const bad of ['蓮', 'a', 'har in', '하린!', 'abcdefghijk']) assert.ok(!N
   assert.equal(nextDose({ records: [{ id: 'z', type: 'skip', name: med.name, at: new Date().toISOString() }], meds: [med], med }), null, '건너뛴 날은 더 묻지 않는다');
 }
 
+// '하루 종일' 대화 기록은 처진 날로는 세되, 처진 시각으로는 쓰지 않는다
+assert.equal(isDipMoment({ type: 'mood', mood: 'tired', allDay: true }), false, '하루 종일은 시각 계산에서 뺀다');
+assert.equal(isDipMoment({ type: 'mood', mood: 'tired' }), true, '보통 낮은 기분은 처진 순간');
+assert.equal(isDip({ type: 'mood', mood: 'tired', allDay: true }), true, '하루 종일도 처진 날로는 센다');
+
 console.log('logic check: all passed');
+// 위기 단어까지는 아닌 힘든 말도 '일상 기록'으로 흘려보내지 않는다
+assert.deepEqual(extractKeywords('또 실수해서 다 그만두고 싶다', 'ko'), ['속상함', '자책'], '또 실수 · 그만두고 싶다');
+assert.deepEqual(extractKeywords('실수 없이 잘 끝냈다', 'ko'), ['일상 기록'], '실수 없이는 자책 아님');
+console.log('logic check (adhd): passed');
+// 2라운드: 부정문 오탐 · '망쳤'
+for (const [s, want] of [['그만두고 싶진 않아. 그냥 좀 지쳤어', ['피로']], ['실수했지만 괜찮아', ['일상 기록']], ['망했을까 봐 걱정했는데 잘 됐다', ['불안']], ['발표 망쳤다', ['자책']], ['또 실수해서 다 그만두고 싶다', ['속상함', '자책']]]) {
+  assert.deepEqual(extractKeywords(s, 'ko'), want, s);
+}
+console.log('logic check (r2 negation): passed');
+// 2라운드: 직접 쓴 때 → 대표 시각
+import('./logic.js').then(({ timeFromText }) => {
+  assert.equal(timeFromText('잠을 설쳐서 오후에 멍하고 일을 미뤘어요'), 15);
+  assert.equal(timeFromText('점심 먹고 졸렸어'), 13);
+  assert.equal(timeFromText('오후 늦게 힘들었다'), 16);
+  assert.equal(timeFromText('하루 종일 멍했어'), 'all');
+  assert.equal(timeFromText('그냥 힘들었어'), null);
+  console.log('logic check (r2 time words): passed');
+});
+// 2라운드: 긴 약(콘서타)은 효과 끝 +1시간 넘은 처짐을 평균에서 빼고 lateDips로, 6.99시간은 7시간으로
+import('./logic.js').then(({ analyze, dayKey: dk }) => {
+  const CON = '콘서타 (메틸페니데이트)';
+  const at = (d, h, m = 0, s = 0) => { const x = new Date(); x.setDate(x.getDate() - d); x.setHours(h, m, s, 0); return x.toISOString(); };
+  const rs = [
+    { id: 'm1', type: 'med', name: CON, at: at(2, 9, 0, 5) }, { id: 'l1', type: 'mood', mood: 'tired', at: at(2, 16) },
+    { id: 'm2', type: 'med', name: CON, at: at(3, 8) }, { id: 'l2', type: 'mood', mood: 'tired', at: at(3, 21, 30) },
+  ];
+  const a = analyze({ records: rs, meds: [{ name: CON, days: [0, 1, 2, 3, 4, 5, 6] }] }, 7);
+  assert.deepEqual(a.crash.map((c) => c.h), [7], '6.99시간 → 7, 13.5시간은 뺀다');
+  assert.deepEqual(a.lateDips.map((x) => x.id), ['l2'], '뺀 기록은 lateDips로');
+  console.log('logic check (r2 late dips): passed');
+});
+// 2라운드: 16:00 · 16:30 처짐이면 구간은 오후 4~6시
+import('./logic.js').then(({ analyze }) => {
+  const CON = '콘서타 (메틸페니데이트)';
+  const at = (d, h, m = 0) => { const x = new Date(); x.setDate(x.getDate() - d); x.setHours(h, m, 0, 0); return x.toISOString(); };
+  const rs = [{ id: 'a', type: 'med', name: CON, at: at(2, 9) }, { id: 'b', type: 'mood', mood: 'tired', at: at(2, 16) }, { id: 'c', type: 'med', name: CON, at: at(3, 9) }, { id: 'd', type: 'mood', mood: 'tired', at: at(3, 16, 30) }];
+  const a = analyze({ records: rs, meds: [{ name: CON, days: [0, 1, 2, 3, 4, 5, 6] }] }, 7);
+  assert.deepEqual(a.crashWindow, { from: 16, to: 18 });
+  console.log('logic check (r2 crash window): passed');
+});
+import('./logic.js').then(({ isDipMoment, isDip }) => {
+  assert.equal(isDipMoment({ type: 'mood', mood: 'hard', source: 'diary' }), false, '글로 쓰기 기분은 처진 시각에서 뺀다');
+  assert.equal(isDip({ type: 'mood', mood: 'hard', source: 'diary' }), true, '처진 날로는 센다');
+  console.log('logic check (r2 diary mood): passed');
+});
+// 2라운드: 콘서타 7시간 처짐 3일이면 처짐 질문, '지침'만 쌓인 날은 우울감 질문 안 함
+import('./logic.js').then(({ visitSummary }) => {
+  const CON = '콘서타 (메틸페니데이트)';
+  const at = (d, h) => { const x = new Date(); x.setDate(x.getDate() - d); x.setHours(h, 0, 0, 0); return x.toISOString(); };
+  const rs = [];
+  for (let d = 1; d <= 8; d++) rs.push({ id: `m${d}`, type: 'med', name: CON, at: at(d, 9) }, { id: `l${d}`, type: 'mood', mood: 'tired', at: at(d, 16) });
+  const v = visitSummary({ records: rs, meds: [{ name: CON, days: [0, 1, 2, 3, 4, 5, 6] }] }, 30);
+  assert.ok(v.questions.some((q) => q.d != null), '긴 약 7시간 처짐도 질문');
+  assert.ok(!v.questions.some((q) => /우울감/.test(q.ko)), '지침만으로는 우울감 질문 안 함');
+  console.log('logic check (r2 visit questions): passed');
+});
+import('./logic.js').then(({ visitSummary }) => {
+  const CON = '콘서타 (메틸페니데이트)';
+  const at = (d, h) => { const x = new Date(); x.setDate(x.getDate() - d); x.setHours(h, 0, 0, 0); return x.toISOString(); };
+  const rs = [];
+  for (let d = 1; d <= 6; d++) rs.push(d <= 2 ? { id: `k${d}`, type: 'skip', name: CON, at: at(d, 9) } : { id: `m${d}`, type: 'med', name: CON, at: at(d, 9) }, { id: `l${d}`, type: 'mood', mood: 'okay', at: at(d, 16) });
+  const v = visitSummary({ records: rs, meds: [{ name: CON, days: [0, 1, 2, 3, 4, 5, 6] }] }, 30);
+  const q = v.questions.find((x) => x.skip != null);
+  assert.ok(q && q.skip === 2 && q.miss === 2, '건너뛴 2번을 밝힌다');
+  console.log('logic check (r2 skip vs miss): passed');
+});

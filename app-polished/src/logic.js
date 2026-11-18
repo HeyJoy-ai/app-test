@@ -54,12 +54,12 @@ export const withUnit = (d = '') => (/^\d+(\.\d+)?$/.test(d.trim()) ? `${d.trim(
 export const WEEKDAY_KO = ['일', '월', '화', '수', '목', '금', '토'];
 
 export const CONCERNS = [
-  { id: 'focus', ko: '집중이 오래 가지 않아요', img: 'concern-focus' },
+  { id: 'focus', ko: '집중이 오래 가지 않아요', img: 'mood-lethargic' },
   { id: 'procrastinate', ko: '해야 할 일을 자꾸 미뤄요', img: 'mood-tired' },
-  { id: 'forget', ko: '약속이나 할 일을 깜빡해요', img: 'concern-forget' },
-  { id: 'emotion', ko: '감정 기복이 커요', img: 'concern-emotion' },
-  { id: 'sleep', ko: '잠이 불규칙해요', img: 'concern-sleep' },
-  { id: 'unsure', ko: '잘 모르겠어요', img: 'concern-unsure' },
+  { id: 'forget', ko: '약속이나 할 일을 깜빡해요', img: 'mood-meh' },
+  { id: 'emotion', ko: '감정 기복이 커요', img: 'mood-hard' },
+  { id: 'sleep', ko: '잠이 불규칙해요', img: 'mood-sleepy' },
+  { id: 'unsure', ko: '잘 모르겠어요', img: 'mood-anxious' },
 ];
 export const GOALS = ['약 먹는 걸 잊지 않기', '하루 상태를 짧게 남기기', '내 성향 알기', '진료 때 보여줄 기록 만들기', '생활 리듬 잡기'];
 export const BACKGROUNDS = ['동아시아 (한국 · 중국 · 일본 등)', '동남아시아 · 남아시아', '유럽', '아프리카', '아메리카', '답하지 않을래요'];
@@ -90,11 +90,11 @@ export const ASRS_TIPS = [
 export const answerTips = (a = []) => a.map((v, i) => ({ i, v: v ?? 0, ...ASRS_TIPS[i] })).filter((x) => x.v >= 2).sort((x, y) => y.v - x.v || x.i - y.i);
 export const JOBS = ['학생', '직장인', '자영업', '전문직', '주부', '무직 · 구직 중', '기타'];
 export const FREQ = [
-  { v: 0, ko: '전혀 없음', img: 'freq-0' },
-  { v: 1, ko: '드물게', img: 'freq-1' },
+  { v: 0, ko: '전혀 없음', img: 'mood-okay' },
+  { v: 1, ko: '드물게', img: 'mood-good' },
   { v: 2, ko: '때때로', img: 'mood-meh' },
-  { v: 3, ko: '자주', img: 'freq-3' },
-  { v: 4, ko: '매우 자주', img: 'freq-4' },
+  { v: 3, ko: '자주', img: 'mood-lethargic' },
+  { v: 4, ko: '매우 자주', img: 'mood-hard' },
 ];
 // ASRS v1.1 Part A 기준: 1~3번은 '때때로' 이상, 4~6번은 '자주' 이상이면 기준 이상
 export const asrsPositive = (a = []) => a.filter((v, i) => v != null && v >= (i < 3 ? 2 : 3)).length;
@@ -112,14 +112,14 @@ export const groupById = (id) => GROUPS.find((g) => g.id === id);
 
 // 4축 점수(0~100)와 코드. 6문항 답(0~4)과 고민으로 계산한다.
 // ponytail: 문항-축 대응은 임시 규칙. 실제 MMTI 채점표가 정해지면 이 함수만 바꾸면 된다.
-export function mmti(asrs = [], concern) {
+export function mmti(asrs = [], concerns = []) {
   const a = asrs.map((v) => v ?? 0);
   const pct = (x, max) => Math.round((x / max) * 100);
   const total = a.reduce((s, v) => s + v, 0);
   const axes = [
     { key: 'focus', ko: '집중력', lo: '집중형 F', hi: '산만형 S', score: pct(a[0] + a[3], 8) },
     { key: 'drive', ko: '추진력', lo: '차분형 C', hi: '과열형 H', score: pct(a[4] + a[5], 8) },
-    { key: 'emotion', ko: '감정', lo: '안정형 E', hi: '반응형 R', score: concern === 'emotion' ? Math.max(70, pct(total, 24)) : pct(total, 24) },
+    { key: 'emotion', ko: '감정', lo: '안정형 E', hi: '반응형 R', score: concerns.includes('emotion') ? Math.max(70, pct(total, 24)) : pct(total, 24) },
     { key: 'exec', ko: '실행력', lo: '정돈형 O', hi: '과부하형 L', score: pct(a[1] + a[2], 8) },
   ];
   const letters = axes.map((x) => (x.score >= 60 ? x.hi : x.lo).slice(-1));
@@ -180,6 +180,9 @@ export function missNudge(s, now = new Date()) {
   return MISS_DAYS.includes(n) ? n : null;
 }
 export const recordDaysInWeek = (s, offset = 0) => weekDays(offset).filter((d) => recordsOn(s, dayKey(d)).length).length;
+// 오늘로 끝나는 최근 7일 (offset 주 앞으로). 홈 주간 줄: 월요일에 지난 기록이 사라지고 빈 미래 6칸만 보이지 않게
+export const lastDays = (offset = 0, base = new Date()) => Array.from({ length: 7 }, (_, i) => addDays(fromKey(dayKey(base)), i - 6 + offset * 7));
+export const recordDaysRecent = (s) => lastDays().filter((d) => recordsOn(s, dayKey(d)).length).length;
 export const WEEK_GOAL = 3;
 
 // 등록한 약 전부 (예전 상태처럼 med 하나만 있어도)
@@ -192,26 +195,63 @@ export const medName = (name = '') => name.split('(')[0].trim();
 
 // ---------- 약효 곡선 (참고용) ----------
 // 약 종류별 단회 복용 혈중 농도 모식도 (1구획 경구흡수 모델, 각 약 Cmax = 1).
-// 값은 문헌 · 허가사항의 Tmax · 반감기를 맞춘 근사: IR Tmax 1.6h · OROS 7.9h(IR 22% + 서방 78%, 서서히 늘다 줄어드는 방출) · LDX 3.5h ·
+// 값은 문헌 · 허가사항의 Tmax · 반감기를 맞춘 근사: IR Tmax 1.6h · OROS 7.9h(IR 22% + 서방 78%, 서서히 늘다 줄어드는 방출, t½ 3.5h) · LDX 3.5h ·
 // 아토목세틴 1.8h(t½ 5.2h) · 구안파신/클로니딘 ER 약 7h. 실측이 아니고 용량 · 나이 · 식사 · 개인차로 달라진다.
+// 기준표: E:\Curatio\ADHD_치료제_약동학_비교.xlsx (지속 시간 '하한–상한' → hold · end)
 // parts: 흡수 경로. ka(1차 흡수, lag 지연) 또는 zero:[시작, 끝](서서히 늘며 방출).
 // on/hold/end: 효과가 오르기 끝 · 줄기 시작 · 끝나는 시각(h). cumulative: 매일 먹어 몇 주에 걸쳐 쌓이는 약.
+// Tmax 에 맞는 흡수 속도: Tmax = ln(ka/ke)/(ka−ke) 가 ka 가 커질수록 줄어드니 이분법으로 찾는다 (Tmax < 1/ke 일 때)
+const kaFor = (tmax, ke) => { let lo = ke * 1.001, hi = 30; for (let i = 0; i < 50; i++) { const m = (lo + hi) / 2; if (Math.log(m / ke) / (m - ke) > tmax) lo = m; else hi = m; } return lo; };
+// 엑셀 한 줄 → 곡선. two: [속방 비율, 둘째 봉우리 Tmax] (비드 캡슐). patch: 패치. 값은 서서히 들어가는 구간 끝(h) — 9시간 붙여도 젤스트림은 앞쪽에 많이 들어가 Tmax 6h 라 6
+function pk(tmax, half, lo, hi, { two, patch, on = patch ? 2 : 1, onset = patch ? '약 2시간' : '30–60분' } = {}) {
+  const ke = Math.LN2 / half, ka = kaFor(tmax, ke);
+  const parts = patch ? [{ f: 1, zero: [0, patch] }] : two ? [{ f: two[0], ka }, { f: 1 - two[0], ka, lag: two[1] - tmax }] : [{ f: 1, ka }];
+  return { ke, parts, on, hold: lo, end: hi, onset, last: lo === hi ? `약 ${hi}시간` : `${lo}–${hi}시간` };
+}
 export const DRUGS = {
   ir: { ke: 0.277, parts: [{ f: 1, ka: 1.2 }], on: 0.5, hold: 3, end: 4, onset: '20–30분', last: '3–4시간' },
-  oros: { ke: 0.277, parts: [{ f: 0.22, ka: 1.2 }, { f: 0.78, zero: [1, 9.1] }], on: 1, hold: 8, end: 12, onset: '30–60분', last: '8–12시간' },
+  oros: { ke: 0.198, parts: [{ f: 0.22, ka: 1.2 }, { f: 0.78, zero: [1, 9.1] }], on: 1, hold: 10, end: 12, onset: '30–60분', last: '10–12시간' },
   mr: { ke: 0.277, parts: [{ f: 0.5, ka: 1.2 }, { f: 0.5, ka: 1.2, lag: 3 }], on: 1, hold: 6, end: 8, onset: '30–60분', last: '약 8시간' },
-  ldx: { ke: 0.063, parts: [{ f: 1, ka: 0.8 }], on: 2, hold: 12, end: 14, onset: '1–2시간', last: '12–14시간' },
+  // 메타데이트 CD: 속방 30 + 지연 70 비드, Tmax 1.5h / 4.5h, t½ 약 3h, 약 8시간
+  cd: { ke: 0.231, parts: [{ f: 0.3, ka: 1.2 }, { f: 0.7, ka: 1.2, lag: 3 }], on: 1, hold: 6, end: 8, onset: '30–60분', last: '약 8시간' },
+  ldx: { ke: 0.063, parts: [{ f: 1, ka: 0.8 }], on: 2, hold: 13, end: 14, onset: '1–2시간', last: '13–14시간' },
   ampxr: { ke: 0.063, parts: [{ f: 0.5, ka: 0.8 }, { f: 0.5, ka: 0.8, lag: 4 }], on: 1, hold: 10, end: 12, onset: '30–60분', last: '10–12시간' },
   atx: { ke: 0.133, parts: [{ f: 1, ka: 1.5 }], cumulative: '2–4주' },
   alpha: { ke: 0.041, parts: [{ f: 1, ka: 0.35 }], cumulative: '1–2주' },
+  // 미국에서만 파는 약: 엑셀 '그래프용 수치' 값 그대로 (Tmax · 반감기 · 지속 하한 · 상한)
+  rla: pk(1.5, 3, 7, 8, { two: [0.5, 5.5] }), // 리탈린 LA 50:50
+  aptensio: pk(2, 5, 10, 12, { two: [0.4, 8] }),
+  quillivant: pk(5, 5, 10, 12),
+  quillichew: pk(5, 5, 7, 8),
+  cotempla: pk(5, 4, 10, 12),
+  daytrana: pk(9, 3.5, 11, 12, { patch: 9 }),
+  dmph: pk(1.25, 2.2, 4, 6, { on: 0.5, onset: '20–30분' }), // 포칼린
+  dmphxr: pk(1.5, 2.5, 10, 12, { two: [0.5, 6.5] }),
+  azstarys: pk(2, 5.7, 12, 13),
+  ampir: pk(3, 10, 4, 6), // 애더럴 · 에베케오 속방
+  mydayis: pk(8.5, 10, 14, 16),
+  adzenys: pk(5, 11, 10, 12),
+  dyanavel: pk(4, 12, 12, 13),
+  dexir: pk(3, 11, 4, 6), // 덱세드린 · 젠제디 속방
+  spansule: pk(8, 11, 8, 10),
+  xelstrym: pk(6, 11, 11, 13, { patch: 6 }),
+  desoxyn: pk(4, 4.5, 5, 6),
+  qelbree: { ...pk(5, 7, 24, 24), cumulative: '1–2주' },
   // 목록에 없는 약: 모양을 모르니 곡선 · 처지기까지 계산을 하지 않는다 (parts · on · end 는 계산이 깨지지 않게 둔 자리값)
   unknown: { ke: 0.277, parts: [{ f: 1, ka: 1.2 }], unknown: true, on: 1, hold: 8, end: 12 },
 };
 // 약 이름 → 종류. 목록에 없는 약(직접 입력)은 'unknown' (다른 약 곡선을 빌려 그리지 않는다)
+// 앞에서부터 처음 맞는 것: 'ritalin la' · 'focalin xr' · 'adderall xr' · 'dexedrine spansule' 이 속방 이름보다 먼저 걸리게 둔다
+// ponytail: 조네이 PM(저녁에 먹고 다음 날 작용) · 오니다 XR(수치 없음) · 심트리요(DEA 지정 전)는 하루 단위 곡선에 안 맞거나 자료가 없어 뺐다
 const DRUG_NAMES = [
-  ['ir', ['페니드', 'ritalin', 'リタリン', 'focalin', 'methylin']], ['mr', ['메디키넷', 'medikinet']], ['oros', ['콘서타', 'concerta', 'コンサータ']],
-  ['ldx', ['vyvanse', '바이반스', 'ビバンセ']], ['ampxr', ['adderall']], ['atx', ['스트라테라', 'strattera', 'ストラテラ', 'atomoxetine', '아토목세틴']],
-  ['alpha', ['インチュニブ', 'intuniv', 'guanfacine', 'kapvay', 'clonidine', '클로니딘', '구안파신']],
+  ['mr', ['메디키넷', 'medikinet']], ['cd', ['메타데이트', 'metadate']], ['rla', ['ritalin la']], ['dmphxr', ['focalin xr']],
+  ['ampxr', ['adderall xr']], ['spansule', ['dexedrine spansule', 'spansule']],
+  ['ir', ['페니드', 'ritalin', 'リタリン', 'methylin']], ['dmph', ['focalin']], ['oros', ['콘서타', 'concerta', 'コンサータ']],
+  ['aptensio', ['aptensio']], ['quillivant', ['quillivant']], ['quillichew', ['quillichew']], ['cotempla', ['cotempla']], ['daytrana', ['daytrana']], ['azstarys', ['azstarys']],
+  ['ldx', ['vyvanse', '바이반스', 'ビバンセ']], ['ampir', ['adderall', 'evekeo']], ['mydayis', ['mydayis']], ['adzenys', ['adzenys']], ['dyanavel', ['dyanavel']],
+  ['dexir', ['dexedrine', 'zenzedi']], ['xelstrym', ['xelstrym']], ['desoxyn', ['desoxyn']],
+  ['atx', ['스트라테라', 'strattera', 'ストラテラ', 'atomoxetine', '아토목세틴']], ['qelbree', ['qelbree', 'viloxazine']],
+  ['alpha', ['インチュニブ', 'intuniv', 'guanfacine', 'kapvay', '켑베이', 'clonidine', '클로니딘', '구안파신']],
 ];
 export const drugKind = (name = '') => { const n = name.toLowerCase(); return (DRUG_NAMES.find(([, ws]) => ws.some((w) => n.includes(w.toLowerCase()))) || ['unknown'])[0]; };
 
@@ -278,6 +318,14 @@ export function phaseNow(doses, now = new Date()) {
   const v = doseCurve(doses.map((d) => hoursBetween(t0, d.at)), kind);
   return effectLabel(hoursBetween(doses.at(-1).at, now), kind, v(hoursBetween(t0, now)));
 }
+// 그날 약효가 줄기 시작하는 때 { from, to, name } (약 설명서 기준 hold~end). 처지는 순간을 바로 남기게 묻는 시각.
+// 쌓이는 약 · 모르는 약은 없음(null). 여러 약이면 가장 늦게 줄어드는 약 하나 (하루 두 번이면 마지막 복용 기준)
+export function fadeWindow(s, day = dayKey()) {
+  const at = (r) => { const k = DRUGS[drugKind(r.name)]; return k.cumulative || k.unknown ? null : { from: new Date(new Date(r.at).getTime() + k.hold * 3600000), to: new Date(new Date(r.at).getTime() + k.end * 3600000), name: r.name }; };
+  const w = recordsOn(s, day).filter((r) => r.type === 'med').map(at).filter(Boolean).sort((a, b) => a.from - b.from).at(-1);
+  // 밤 10시 넘어(다음 날 새벽 포함) 줄어드는 약은 묻지 않는다: 자는 시간에 깨우지 않게
+  return w && dayKey(w.from) === day && w.from.getHours() < 22 ? w : null;
+}
 // 오늘 아직 안 먹은 다음 복용 { m, time, slot } (하루 두 번이면 2회차까지). 없으면 null
 export function nextDose(s, now = new Date()) {
   const recs = recordsOn(s, dayKey(now)).filter((r) => r.type === 'med');
@@ -296,6 +344,8 @@ export const atTime = (hhmm, d = new Date()) => { const [h, m] = hhmm.split(':')
 const PM_WORDS = ['점심', '오후', '밥 먹고', '밥먹고', 'lunch', 'afternoon', '昼', '午後'];
 // '안 피곤했다'처럼 피로를 부정한 문장. 피로 · 잠 부족 규칙에서 뺀다 ('집중이 안 됐다'는 처짐이 맞아서 집중 규칙에는 넣지 않는다)
 const NOT_TIRED = ['안 피곤', '안피곤', '피곤하지 않', '피곤하진 않', '피곤하지는 않', '피곤 안', '안 지쳤', '지치지 않', 'not tired', "n't tired", 'not exhausted', "n't exhausted", '疲れてな', '疲れていな', '疲れなかっ', '疲れはな'];
+// '그만두고 싶진 않아' · '실수했지만 괜찮아' · '망했을까 봐 걱정했는데 잘 됐다'처럼 아니라고 한 문장은 속상함 · 자책으로 세지 않는다
+const NOT_DOWN = ['싶진 않', '싶지 않', '싶지는 않', '괜찮', '잘 됐', '잘됐', '잘 끝', '까 봐', '까봐', "don't want to quit", "it's okay", 'turned out fine', '大丈夫', 'うまくいっ'];
 const KW_RULES = [
   // '잠' 하나만 보면 잠깐 · 잠시도 걸려서 잠이 · 잠을 · 잠 못 처럼 붙여서 본다
   { kw: '잠 부족', ko: ['잠이', '잠을', '잠 못', '잠도', '잠 부족', '못 잤', '못 자', '늦게 잤', '새벽', '수면'], en: ['sleep', '2 am', 'tired'], ja: ['寝', '睡眠', '深夜'], not: ['잘 잤', '푹 잤', 'slept well', 'よく寝', ...NOT_TIRED] },
@@ -306,8 +356,8 @@ const KW_RULES = [
   { kw: '약 먹음 · 오전', ko: ['약 먹', '약을 먹'], en: ['med', 'pill'], ja: ['薬'] },
   { kw: '불안', ko: ['불안', '초조', '걱정', '긴장', '조급'], en: ['anxious', 'worried', 'nervous', 'tense', 'on edge'], ja: ['不安', '心配', '緊張', '焦'] },
   { kw: '짜증', ko: ['짜증', '화가', '화났', '화나', '화도 나', '화도 났', '열받'], en: ['snapped', 'irritat', 'annoyed', 'angry', 'frustrat'], ja: ['イライラ', '腹が立', 'ムカ'] },
-  { kw: '속상함', ko: ['속상', '서운', '슬펐', '슬퍼', '우울', '마음이 무거'], en: ['upset', 'sad', 'hurt', 'heavy heart'], ja: ['悲し', '落ち込', '傷つ'] },
-  { kw: '자책', ko: ['자책', '내 탓', '내탓', '내 잘못', '한심'], en: ['guilty', 'my fault', 'blame myself', 'ashamed'], ja: ['自分のせい', '自分を責め', '罪悪感'] },
+  { kw: '속상함', ko: ['속상', '서운', '슬펐', '슬퍼', '우울', '마음이 무거', '그만두고 싶', '다 놓고 싶', '포기하고 싶', '다 그만'], en: ['upset', 'sad', 'hurt', 'heavy heart'], ja: ['悲し', '落ち込', '傷つ'], not: NOT_DOWN },
+  { kw: '자책', ko: ['자책', '내 탓', '내탓', '내 잘못', '한심', '또 실수', '실수했', '실수해서', '망쳤', '망했'], en: ['guilty', 'my fault', 'blame myself', 'ashamed'], ja: ['自分のせい', '自分を責め', '罪悪感'], not: NOT_DOWN },
   { kw: '외로움', ko: ['외로', '쓸쓸'], en: ['lonely'], ja: ['寂し', '孤独'] },
   { kw: '감정 기복', ko: ['울었', '기복', '오르내'], en: ['cried', 'mood swing'], ja: ['泣', '気分の波'] },
   // 앞으로 할 계획('내일은 산책해봐야지')은 한 일이 아니라서 뺀다
@@ -339,6 +389,13 @@ export const isCrisis = (text) => { const x = (text || '').toLowerCase(); return
 
 // 기록 대화: 첫 대답에 이미 때 · 마음이 들어 있으면 그 질문은 건너뛴다
 const TIME_WORDS = ['아침', '오전', '점심', '밥 먹고', '밥먹고', '오후', '저녁', '밤', '새벽', '종일', 'morning', 'afternoon', 'evening', 'night', 'lunch', 'all day', '朝', '午前', '昼', '午後', '夕方', '夜', '一日中'];
+// 직접 쓴 말에서 때를 대표 시각으로 ('언제' 칩과 같은 값). 대화가 '언제' 질문을 건너뛰었을 때 기록 시각으로 쓴다
+// 앞에서부터 먼저 걸리는 것: '오후 늦게'가 '오후'보다, '종일'이 다른 때보다 앞선다. 새벽은 약 전후가 애매해서 쓰지 않는다
+const TIME_AT = [
+  [['종일', 'all day', '一日中'], 'all'], [['오후 늦게', '늦은 오후', 'late afternoon', '夕方'], 16], [['점심', '밥 먹고', '밥먹고', 'lunch', '昼'], 13],
+  [['오후', 'afternoon', '午後'], 15], [['오전', '午前'], 10], [['아침', 'morning', '朝'], 8], [['저녁', 'evening'], 19], [['밤', 'night', '夜'], 21],
+];
+export const timeFromText = (text) => { const t = (text || '').toLowerCase(); const hit = TIME_AT.find(([ws]) => ws.some((w) => t.includes(w))); return hit ? hit[1] : null; };
 export const hasTime = (text) => { const t = (text || '').toLowerCase(); return TIME_WORDS.some((w) => t.includes(w)); };
 export const FEEL_KWS = ['불안', '짜증', '속상함', '자책', '외로움', '감정 기복'];
 const FEEL_WORDS = ['답답', '무기력', '덤덤', '홀가분', '기뻤', '기분이', '마음이', '뿌듯', '개운', '신났', '신나', '행복', 'felt', 'feel', 'relieved', 'happy', 'proud', 'refreshed', 'excited', '嬉し', 'ほっと', '気持ち', '誇らし', 'すっきり', 'ワクワク'];
@@ -368,7 +425,9 @@ export const DIP_KWS = ['집중 저하', '오후 집중 저하', '피로'];
 export const isDip = (r) => ((r.type === 'mood' || r.type === 'diary') && LOW_MOODS.includes(r.mood)) || !!r.states?.includes('머리가 멍해요') || !!r.keywords?.some((k) => DIP_KWS.includes(k));
 // 그 시각에 처졌다고 볼 수 있는 기록: 기분 기록과 대화에서 말한 몸 상태('머리가 멍해요').
 // 글 · 대화의 하루 기분은 하루를 돌아보며 남기니 시각으로 쓰지 않는다 (날 수에는 isDip 으로 들어간다)
-export const isDipMoment = (r) => (r.type === 'mood' && LOW_MOODS.includes(r.mood)) || ((r.type === 'mood' || r.source === 'chat') && !!r.states?.includes('머리가 멍해요'));
+// '하루 종일'이라고 답한 대화 기록(allDay)은 언제인지 모르니 시각 계산에서 뺀다
+// 글로 쓰기에서 고른 기분(source 'diary')도 하루를 돌아보며 남긴 거라 시각으로 쓰지 않는다 (자책 글이 '가장 빨리 처진 날'이 되지 않게)
+export const isDipMoment = (r) => !r.allDay && r.source !== 'diary' && ((r.type === 'mood' && LOW_MOODS.includes(r.mood)) || ((r.type === 'mood' || r.source === 'chat') && !!r.states?.includes('머리가 멍해요')));
 const byDay = (rs) => rs.reduce((m, r) => { const k = dayKey(new Date(r.at)); (m[k] ||= []).push(r); return m; }, {});
 
 export function analyze(s, range = 7, today = new Date()) {
@@ -399,14 +458,17 @@ export function analyze(s, range = 7, today = new Date()) {
   const primary = medsOf(s).find((m) => stim(m.name));
   const isDose = (r) => r.type === 'med' && (primary ? !r.name || r.name === primary.name : stim(r.name));
   const crash = [];
+  const lateDips = []; // 약효가 끝나고 한참 뒤의 처짐 기록: 밤에 낮 일을 몰아 남겨 시각이 틀렸을 수 있어 빼고, 화면에서 시각을 확인하게 한다
   dayKeys.forEach((k) => {
     const doses = days[k].filter(isDose);
     if (!doses.length) return;
     for (const low of days[k].filter(isDipMoment)) {
-      // 약효가 끝나고(DRUGS.end) 2시간 넘게 지난 기록은 약과 잇지 않는다. 끝난 직후 처지는 건 알아차릴 핵심이라 2시간은 둔다
-      // (속효형 8시 → 밤 9시 지침이 '13시간 뒤 처짐'이 되지 않게)
-      const dose = doses.filter((d, i) => { const k = DRUGS[drugKind(primary?.name || d.name)]; const h = hoursBetween(d.at, low.at); return h >= (i ? Math.max(k.on, LATER_MIN) : k.on) && h <= k.end + 2; }).at(-1);
-      if (dose) { crash.push({ day: k, h: hoursBetween(dose.at, low.at), weekday: fromKey(k).getDay() }); return; }
+      // 약효가 끝나고(DRUGS.end) 한참 지난 기록은 약과 잇지 않는다. 끝난 직후 처지는 건 알아차릴 핵심이라 긴 약은 1시간, 짧은 약은 2시간 둔다
+      // (2시간이던 걸 줄임: 2주 시뮬레이션에서 밤 9시 반에 남긴 '지침' 하나가 '13시간 반'으로 평균을 끌어올렸다)
+      const dose = doses.filter((d, i) => { const k = DRUGS[drugKind(primary?.name || d.name)]; const h = hoursBetween(d.at, low.at); return h >= (i ? Math.max(k.on, LATER_MIN) : k.on) && h <= k.end + (k.end >= 8 ? 1 : 2); }).at(-1); // 짧은 약(페니드 4시간)은 끝나고 1~2시간 뒤 반동이 흔해서 2시간 둔다
+      // 5분 단위로 반올림: 09:00:05에 먹고 16:00에 남기면 6.99시간이 '6시간대'로 내려가지 않게
+      if (dose) { crash.push({ day: k, h: Math.round(hoursBetween(dose.at, low.at) * 12) / 12, weekday: fromKey(k).getDay() }); return; }
+      if (doses.some((d) => new Date(low.at) > new Date(d.at))) lateDips.push({ day: k, id: low.id });
     }
   });
   const avgCrashH = crash.length ? crash.reduce((a, c) => a + c.h, 0) / crash.length : null;
@@ -424,7 +486,9 @@ export function analyze(s, range = 7, today = new Date()) {
   let crashWindow = null;
   if (winHours.length >= 2) {
     let best = 1;
+    // 구간은 기록이 있는 시각에서 시작한다: 16:00 · 16:30 기록이 '오후 3~5시'가 되지 않게 (같은 수면 앞 칸을 고르던 문제)
     for (let h = 6; h < 23; h++) {
+      if (!winHours.includes(h)) continue;
       const n = winHours.filter((x) => x >= h && x < h + 2).length;
       if (n > best) { best = n; crashWindow = { from: h, to: h + 2 }; }
     }
@@ -462,10 +526,10 @@ export function analyze(s, range = 7, today = new Date()) {
 
   return {
     records: rs, dayKeys, recordCount: rs.length, moodCount: moods.length,
-    moodDist, topMood, topMoods, moodTie: topMoods.length > 1, topPhrases, crash, avgCrashH, crashRange, crashMed, crashWindow, lowDays, weekdayLow, lowHours,
+    moodDist, topMood, topMoods, moodTie: topMoods.length > 1, topPhrases, crash, lateDips, avgCrashH, crashRange, crashMed, crashWindow, lowDays, weekdayLow, lowHours,
     sleep: { lack: sleepLack.length, lackProc: sleepLack.filter(hasProcrast).length, well: sleptWell.length, wellProc: sleptWell.filter(hasProcrast).length, days: sleepLack, procDays: sleepLack.filter(hasProcrast),
       verdict: compareRate(sleepLack.filter(hasProcrast).length, sleepLack.length, sleptWell.filter(hasProcrast).length, sleptWell.length) },
-    med: { name: medName(primary?.name || ''), missed, missWeekday: missed.length >= 2 && missWd.length === 1 ? missWd[0] : null, on: medDays.length, onLow: medDays.filter(isLow).length, off: noMedDays.length, offLow: noMedDays.filter(isLow).length, onLowDays: medDays.filter(isLow), offLowDays: noMedDays.filter(isLow),
+    med: { name: medName(primary?.name || ''), missed, missWeekday: missed.length >= 2 && missWd.length === 1 ? missWd[0] : null, on: medDays.length, onLow: medDays.filter(isLow).length, off: noMedDays.length, offLow: noMedDays.filter(isLow).length, onLowDays: medDays.filter(isLow), offLowDays: noMedDays.filter(isLow), offSkip: noMedDays.filter((k) => days[k].some((r) => r.type === 'skip')).length,
       verdict: compareRate(medDays.filter(isLow).length, medDays.length, noMedDays.filter(isLow).length, noMedDays.length) },
     enough: dayKeys.length >= 3,
   };
@@ -504,7 +568,9 @@ export function visitSummary(s, range = 30, today = new Date()) {
     const planned = rows.reduce((x, r) => x + r.plan, 0);
     const taken = rows.reduce((x, r) => x + r.n, 0);
     const byDose = slots === 2 ? [1, 2].map((k) => ({ due: rows.filter((r) => r.plan >= k).length, took: rows.filter((r) => r.n >= k).length })) : null;
-    return { name: medName(m.name), dose: m.dose || '', due: rows.length, took: rows.filter((r) => r.n).length, planned, taken, missed: planned - taken, byDose, p: planned ? Math.round((taken / planned) * 100) : null };
+    // 빠진 것 중 '오늘은 건너뛰어요'로 일부러 안 먹은 날 (잊은 것과 구분해서 리포트에 밝힌다)
+    const skipped = days.filter((d) => isMedDay(m, d) && dayKey(d) !== tk && !cnt(d) && recordsOn(s, dayKey(d)).some((r) => r.type === 'skip' && r.name === m.name)).length;
+    return { name: medName(m.name), dose: m.dose || '', due: rows.length, took: rows.filter((r) => r.n).length, planned, taken, missed: planned - taken, skipped, byDose, p: planned ? Math.round((taken / planned) * 100) : null };
   }).filter((m) => m.due);
   const due = perMed[0]?.due || 0;
   const effects = {};
@@ -514,14 +580,21 @@ export function visitSummary(s, range = 30, today = new Date()) {
   const questions = [];
   // 평균은 3일 이상일 때만 질문으로 올린다 (1~2일은 우연일 수 있다)
   // 분 단위 평균 대신 시간 범위로 묻는다 (range). d 는 질문이 붙었는지 세는 데 그대로 둔다
-  if (a.avgCrashH != null && a.avgCrashH < 6 && a.crash.length >= 3) questions.push({ ko: a.crashMed ? '{med} 먹고 {d}쯤 뒤에 처져요 ({n}일 기록). 괜찮을까요?' : '약 먹고 {d}쯤 뒤에 처져요 ({n}일 기록). 괜찮을까요?', d: a.avgCrashH, range: a.crashRange, med: a.crashMed, n: a.crash.length });
+  // 기준은 약효 길이에 맞춘다: 콘서타처럼 긴 약(지속 8시간)은 7시간에 처져도 물어볼 만하다 (6시간 고정이면 긴 약은 질문이 안 떴다). 짧은 약은 그대로 6시간
+  const kc = DRUGS[drugKind(a.crashMed || '')];
+  const crashAsk = Math.max(6, kc && !kc.unknown && !kc.cumulative ? kc.hold || 0 : 0);
+  if (a.avgCrashH != null && a.avgCrashH < crashAsk && a.crash.length >= 3) questions.push({ ko: a.crashMed ? '{med} 먹고 {d}쯤 뒤에 처져요 ({n}일 기록). 괜찮을까요?' : '약 먹고 {d}쯤 뒤에 처져요 ({n}일 기록). 괜찮을까요?', d: a.avgCrashH, range: a.crashRange, med: a.crashMed, n: a.crash.length });
   topEffects.filter((e) => e.n >= 2).forEach((e) => questions.push({ ko: "'{e}' 반응이 {n}번 있었어요. 괜찮을까요?", e: e.ko, n: e.n }));
   // 빠진 횟수와 먹은 비율을 함께 ('잊어요 (78%)'가 빠진 비율로 읽히지 않게)
-  perMed.filter((m) => m.p < 80).slice(0, 1).forEach((m) => questions.push({ ko: '{med} 예정 {due}번 중 {miss}번 빠졌어요 (먹은 비율 {p}%). 복용 시간을 바꿔도 될까요?', med: m.name, due: m.planned, miss: m.missed, p: m.p }));
+  // 건너뛰기로 남긴 날이 있으면 함께 밝힌다 (일부러 안 먹은 날이 '잊음'처럼 읽히지 않게)
+  perMed.filter((m) => m.p < 80).slice(0, 1).forEach((m) => questions.push(m.skipped
+    ? { ko: '{med} 예정 {due}번 중 {miss}번 빠졌어요 (먹은 비율 {p}%). 그중 {skip}번은 건너뛰기로 남겼어요. 복용 시간을 바꿔도 될까요?', med: m.name, due: m.planned, miss: m.missed, p: m.p, skip: m.skipped }
+    : { ko: '{med} 예정 {due}번 중 {miss}번 빠졌어요 (먹은 비율 {p}%). 복용 시간을 바꿔도 될까요?', med: m.name, due: m.planned, miss: m.missed, p: m.p }));
   if (a.sleep.lack >= 3) questions.push({ ko: '잠이 부족한 날이 {n}일 있었어요. 약이 잠에 영향을 줄 수 있나요?', n: a.sleep.lack });
-  // 기분이 계속 가라앉으면 맨 앞에: 기분을 남긴 날 7일 이상 중 절반 넘게 지침 · 힘듦 · 무기력
+  // 기분이 계속 가라앉으면 맨 앞에: 기분을 남긴 날 7일 이상 중 절반 넘게 힘듦 · 무기력
+  // '지침'은 빼고 센다: 이 앱에선 약효가 꺼지는 처짐을 남길 때 주로 고르는 기분이라, 우울감 질문이 처짐 질문 자리를 차지했다
   const moodDays = a.dayKeys.filter((k) => moodOn(s, k));
-  const lowMoodDays = moodDays.filter((k) => LOW_MOODS.includes(moodOn(s, k)));
+  const lowMoodDays = moodDays.filter((k) => ['hard', 'lethargic'].includes(moodOn(s, k)));
   if (moodDays.length >= 7 && lowMoodDays.length * 2 > moodDays.length) questions.unshift({ ko: '기분을 남긴 {of}일 중 {n}일은 가라앉은 기분이었어요. 우울감도 함께 봐 주실 수 있을까요?', n: lowMoodDays.length, of: moodDays.length });
   return { a, due, took, adherence, perMed, topEffects, unlogged, questions: questions.slice(0, 4) };
 }
@@ -530,15 +603,16 @@ export function surveyCheck(s, range = 7) {
   const a = analyze(s, range);
   const rs = a.records;
   const procDays = a.dayKeys.filter((k) => rs.some((r) => dayKey(new Date(r.at)) === k && (r.keywords?.includes('미루기') || r.states?.includes('아무것도 하기 싫어요'))));
-  const forgetN = rs.filter((r) => r.events?.includes('약을 늦게 먹었어요')).length;
-  const restless = rs.filter((r) => r.type === 'mood' && r.mood === 'anxious').length;
+  // 홈에서 바로 남길 수 있는 길도 센다: 건너뛴 날 '깜빡했어요' · 글 · 대화의 '불안' 키워드 (기분 9칸까지 열어야만 셀 수 있으면 '없음'이 거짓으로 나온다)
+  const forgetN = rs.filter((r) => r.events?.includes('약을 늦게 먹었어요') || (r.type === 'skip' && r.reason === '깜빡했어요')).length;
+  const restless = rs.filter((r) => (r.type === 'mood' && r.mood === 'anxious') || r.keywords?.includes('불안')).length;
   // '기록에서도 보여요'는 3번 이상, 날로 세는 건 기록한 날의 1/4 이상일 때만 (18일 중 3일로 단정하지 않게)
   const status = (n, need, of) => (n >= need && (!of || n / of >= 0.25) ? 'confirmed' : n > 0 ? 'watching' : 'none');
   const ans = s.survey?.asrs || [];
   return [
-    { ko: '생각이 많이 필요한 일을 미뤄요', answer: ans[3], n: procDays.length, of: a.dayKeys.length, status: status(procDays.length, 3, a.dayKeys.length) },
-    { ko: '약속이나 할 일을 깜빡해요', answer: ans[2], n: forgetN, status: status(forgetN, 3) },
-    { ko: '가만히 앉아 있기 힘들어요', answer: ans[4], n: restless, status: status(restless, 3) },
+    { ko: '생각이 많이 필요한 일을 미뤄요', answer: ans[3], n: procDays.length, of: a.dayKeys.length, status: status(procDays.length, 3, a.dayKeys.length), how: "홈의 '미루기'를 누르거나 글로 남기면 여기 모여요" },
+    { ko: '약속이나 할 일을 깜빡해요', answer: ans[2], n: forgetN, status: status(forgetN, 3), how: "약을 건너뛴 날 '깜빡했어요'를 고르면 여기 모여요" },
+    { ko: '가만히 앉아 있기 힘들어요', answer: ans[4], n: restless, status: status(restless, 3), how: "기분 '불안'이나 글로 남기면 여기 모여요" },
   ];
 }
 

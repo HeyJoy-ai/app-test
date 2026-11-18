@@ -1,16 +1,17 @@
 // 기록 남기기(마음 기록 3단계 · 말로/글로 답하는 기록 대화 · 글로 쓰기)와 기록 탭.
 // 기록 탭의 첫날 · 빈 날 · 오늘 비어 있음 · 불러오기 실패 · 복약 탭은 모두 이 한 화면이 상태로 그린다.
-import { useEffect, useRef, useState } from 'react';
-import { addRecord, back, getState, go, merge, removeRecord, reset, replace, set, toast, updateRecord, useStore } from '../store.js';
+import { useEffect, useMemo, useRef, useState } from 'react';
+import { addRecord, back, getState, go, merge, pendingDeleted, removeRecord, reset, replace, set, toast, updateRecord, useStore } from '../store.js';
 import { fmtDuration, fmtMDW, fmtMDWLong, fmtTime, fmtYM, sep, t } from '../i18n.js';
 import {
-  BASE_MOODS, EVENTS, FREQ, GOOD_STATES, KEYWORDS, SIDE_EFFECTS, STATES, addDays, FEEL_KWS, hasBody, hasFeeling, hasFog, hasTime, isCrisis, atTime, dayKey, extractKeywords, fromKey, hoursBetween, isMedDay,
+  BASE_MOODS, EVENTS, FREQ, GOOD_STATES, KEYWORDS, SIDE_EFFECTS, STATES, addDays, FEEL_KWS, hasBody, hasFeeling, hasFog, hasTime, timeFromText, isCrisis, atTime, dayKey, extractKeywords, fromKey, hoursBetween, isMedDay, medsOf,
   keywordCountThisWeek, kwSet, lastOf, medOn, moodById, moodOn, recordsOn, sorted, surveyCheck, todayRecords, weekDays,
 } from '../logic.js';
 import { QuickMenu } from './home.jsx';
 import { AppHeader, Banner, Btn, Chip, CrisisCard, Dialog, Field, Icon, MoodGrid, MoodPicker, Screen, Sheet, Spinner, TimeWheel, TopBar, WeekStrip, img, toggle } from '../ui.jsx';
-import { takeMed } from './home.jsx';
+import { takeMed, takeMedOn } from './home.jsx';
 import { HistoryLock, fullHistory, isOldDay } from './membership.jsx';
+import { Curve } from './med.jsx';
 import './record.css';
 
 // 고정 목록에 있는 말만 번역하고, 사용자가 직접 쓴 말은 그대로
@@ -31,16 +32,26 @@ function MoodFlow({ params }) {
   const [f, setF] = useState(editing ? { mood: editing.mood, states: editing.states || [], events: editing.events || [], memo: editing.memo || '' } : { mood: null, states: [], events: [], memo: '' });
   const [writing, setWriting] = useState(false);
   const [custom, setCustom] = useState('');
+  // 낮 일을 밤에 몰아 남기는 사람을 위해: 남길 시각을 바꿀 수 있게 (같은 날, 미래는 안 됨)
+  const [when, setWhen] = useState(null); // 'HH:MM' | null(지금 / 원래 시각)
+  const [pickTime, setPickTime] = useState(null); // 휠 값
+  const baseAt = editing ? new Date(editing.at) : new Date();
+  const at = when ? atTime(when, baseAt) : baseAt;
   const up = (p) => setF({ ...f, ...p });
   const med = lastOf(todayRecords(s), 'med');
   const customStates = f.states.filter((x) => !STATES.includes(x) && !GOOD_STATES.includes(x));
 
   const save = (data = f, then) => {
+    if (when) data = { ...data, at: at.toISOString() };
     const id = editing ? (updateRecord(editing.id, data), editing.id) : addRecord({ type: 'mood', ...data }).id;
     toast(params.recordId ? t('기록을 고쳤어요') : t('마음 기록을 남겼어요'));
     then ? then(id) : exit();
   };
-  const goBack = () => (step === (params.step || 1) ? exit() : setStep(step - 1));
+  // 첫 단계에서 나갈 때 고른 게 있으면 대화처럼 저장할지 묻는다 (말없이 버리지 않게)
+  const [askLeave, setAskLeave] = useState(false);
+  const [initial] = useState(() => JSON.stringify(f));
+  const dirty = JSON.stringify(f) !== initial || !!when;
+  const goBack = () => (step === (params.step || 1) ? (dirty && f.mood ? setAskLeave(true) : exit()) : setStep(step - 1));
   const addCustom = () => { const v = custom.trim(); if (v) up({ states: [...new Set([...f.states, v])] }); setCustom(''); setWriting(false); };
   const mood = moodById(f.mood);
   const stateChips = mood?.score >= 4 ? [...GOOD_STATES, ...STATES] : [...STATES, ...GOOD_STATES]; // 좋은 날엔 좋은 상태를 앞에
@@ -48,6 +59,19 @@ function MoodFlow({ params }) {
   return (
     <Screen
       header={<TopBar onBack={goBack} progress={step / 3} step={`${step} / 3`} />}
+      overlay={askLeave ? (
+        <Dialog title={t('지금까지 고른 걸 저장할까요?')} desc={t('저장하지 않으면 남지 않아요.')} onClose={() => setAskLeave(false)}
+          actions={[{ label: t('저장 안 함'), kind: 'ghost', run: exit }, { label: t('저장'), run: () => { setAskLeave(false); save(); } }]} />
+      ) : pickTime && (() => {
+        const future = atTime(pickTime, baseAt) > new Date();
+        return (
+          <Sheet onClose={() => setPickTime(null)} label={t('언제의 마음이었어요?')}>
+            <span className="h3">{t('언제의 마음이었어요?')}</span>
+            <div className="mt16"><TimeWheel value={pickTime} onChange={setPickTime} /></div>
+            <div className="mt16"><Btn disabled={future} onClick={() => { setWhen(pickTime); setPickTime(null); }}>{future ? t('아직 오지 않은 시각이에요') : t('이 시각으로 남기기')}</Btn></div>
+          </Sheet>
+        );
+      })()}
       footer={
         step === 1 ? (
           <>
@@ -118,7 +142,10 @@ function MoodFlow({ params }) {
         <div className="col g16 pt16 pb24">
           <div className="col g8">
             <h1 className="h1">{t('이렇게 남길게요')}</h1>
-            <p className="sub">{editing ? fmtTime(editing.at) : t('지금 시각으로 남겨요')}</p>
+            <p className="sub rowx g8">
+              <span>{when || editing ? t('{time}에 남겨요', { time: fmtTime(at) }) : t('지금 시각으로 남겨요')}</span>
+              <button className="link" onClick={() => setPickTime(at.toTimeString().slice(0, 5))}>{t('시각 바꾸기')}</button>
+            </p>
           </div>
           <div className="card tl">
             {mood && <span className="main"><img src={img(mood.img)} alt="" width="32" height="32" />{t(mood.short)}</span>}
@@ -193,6 +220,7 @@ const skipQ = (id, said, locale) => (id === 'when' && said.some((x) => hasTime(x
 // 고른 키워드를 기분 기록의 요인 · 상태로 (나의 변화 분석이 쓰는 값)
 const TOPIC_EVENT = { '잠이 부족했어요': '잠이 부족했어요' };
 const BODY_STATE = { '머리가 멍했어요': '머리가 멍해요', '몸이 무거웠어요': '몸이 무거워요' };
+const WHEN_AT = { '아침': 8, '오전 중': 10, '점심 뒤': 13, '오후 늦게': 16, '저녁': 19 }; // 칩마다 대표 시각
 
 // 말로 입력 (브라우저 음성 인식). 들리는 대로 onText, 문장이 끝나면 onDone(들은 말, 걸린 초)
 const SR = typeof window !== 'undefined' ? window.SpeechRecognition || window.webkitSpeechRecognition : null;
@@ -246,6 +274,7 @@ function Talk() {
   const [adding, setAdding] = useState(false);
   const [newKw, setNewKw] = useState('');
   const [askLeave, setAskLeave] = useState(false);
+  const [crisis, setCrisis] = useState(null); // 위기 문장 (답 · 키워드와 따로)
   const [moodEdit, setMoodEdit] = useState(false); // 정리에서 기분을 눌러 바꾸기 (아침 기분이 그대로 들어와 있을 수 있어서)
   const endRef = useRef(null);
   useEffect(() => { endRef.current?.scrollIntoView({ block: 'end', behavior: 'smooth' }); }, [msgs, step]);
@@ -274,14 +303,16 @@ function Talk() {
     const q = TALK[step];
     const a = chip ? { ko: said, text: t(said) } : { ko: null, text: said };
     const nextAns = { ...ans, [q.id]: a };
-    setAns(nextAns);
     setInput('');
     // 위기 글: 다음 질문 · 키워드 받아 주기보다 먼저. 질문을 멈추고 위기 카드를 띄운다 (step 6)
+    // 위기 문장은 질문의 답(때 · 마음 · 몸)이나 키워드로 넣지 않고 따로 둔다 ('때 · 그냥 죽고 싶다', '자책' 키워드로 분석에 들어가지 않게)
     if (!chip && isCrisis(said)) {
+      setCrisis(said);
       setMsgs([...msgs, { from: 'me', text: a.text, secs }, { from: 'app', text: t('말해 줘서 고마워요. 지금은 기록보다 당신이 더 중요해요. 질문은 여기서 멈출게요.') }]);
       setStep(6);
       return;
     }
+    setAns(nextAns);
     // 다음 질문: 직접 한 말에 이미 답이 있는 질문은 건너뛴다
     const typed = Object.values(nextAns).filter((x) => !x.ko).map((x) => x.text);
     let n = step + 1;
@@ -308,17 +339,24 @@ function Talk() {
   const pickMood = (m) => { setMood(m); setMsgs([...msgs, { from: 'me', moodPick: true, text: t(moodById(m).short) }, { from: 'app', text: t('오늘 알아차린 걸 정리해 볼게요.') }]); setStep(5); };
   // 정리에서 기분을 바꾸면 앞의 말풍선('오늘 기분은 지침으로…' · 내가 고른 기분)도 같이 바꾼다
   const changeMood = (m) => { setMood(m); setMoodEdit(false); setMsgs(msgs.map((x) => (x.moodNote ? { ...x, text: moodNote(x.lead, m) } : x.moodPick ? { ...x, text: t(moodById(m).short) } : x))); };
-  const restart = () => { setMsgs([{ from: 'app', text: t(TALK[0].ask) }]); setAns({}); setStep(0); setRemoved([]); setExtra([]); setMood(todayMood); };
+  const restart = () => { setMsgs([{ from: 'app', text: t(TALK[0].ask) }]); setAns({}); setStep(0); setRemoved([]); setExtra([]); setMood(todayMood); setCrisis(null); };
   const saveAll = () => {
     const chosen = (id) => ans[id]?.ko;
-    const said = TALK.map((q) => ans[q.id]).filter((a) => a && !a.ko).map((a) => a.text).join(' ');
+    const said = [...TALK.map((q) => ans[q.id]).filter((a) => a && !a.ko).map((a) => a.text), ...(crisis ? [crisis] : [])].join(' ');
     // 직접 '머리가 멍했어' 라고 말해도 고른 칩과 같은 상태로 남긴다 (처짐 신호)
     const states = [...new Set([...(BODY_STATE[chosen('body')] ? [BODY_STATE[chosen('body')]] : []), ...(hasFog(said) ? ['머리가 멍해요'] : [])])];
     const events = TOPIC_EVENT[chosen('topic')] ? [TOPIC_EVENT[chosen('topic')]] : [];
+    // '언제' 답을 기록 시각으로: 밤에 '점심 뒤'라고 답하면 13시 기록이 되게. 아직 안 온 때면 지금. '하루 종일'은 처진 시각 계산에서 뺀다
+    // 칩을 안 고르고 직접 '오후에 멍했어요'라고 쓴 경우(질문을 건너뜀)도 그 말의 때를 쓴다
+    const typedWhen = chosen('when') ? null : timeFromText(TALK.map((x) => ans[x.id]).filter((a) => a && !a.ko).map((a) => a.text).join(' '));
+    const h = WHEN_AT[chosen('when')] ?? (typeof typedWhen === 'number' ? typedWhen : null);
+    const whenAt = h != null && new Date().setHours(h, 0, 0, 0) < Date.now() ? new Date(new Date().setHours(h, 0, 0, 0)).toISOString() : null;
+    const time = { ...(whenAt ? { at: whenAt } : {}), ...(chosen('when') === '하루 종일' || typedWhen === 'all' ? { allDay: true } : {}) };
     // 오늘 마지막 기분과 같으면 기분 기록을 또 만들지 않는다 (분석에서 두 번 세지 않게)
-    if (mood && mood !== moodOn(getState(), dayKey())) addRecord({ type: 'mood', mood, states, events, memo: '' });
+    if (mood && mood !== moodOn(getState(), dayKey())) addRecord({ type: 'mood', mood, states, events, memo: '', ...time });
     // 상태 · 있었던 일은 대화 기록에도 남긴다: 기분이 그대로라 기분 기록을 안 만들어도 분석에 들어가게
-    const rec = addRecord({ type: 'diary', text: said || lines.join(sep()), keywords: kws, states, events, mood, source: 'chat', summary: lines[0] || '', notes: lines, msgs: msgs.filter((m) => m.text) });
+    // 위기 대화엔 키워드를 붙이지 않는다 ('일상 기록' · '자책' 딱지 없이)
+    const rec = addRecord({ type: 'diary', text: said || lines.join(sep()), keywords: crisis ? [] : kws, ...(chosen('when') ? { when: t(chosen('when')) } : {}), states, events, mood, source: 'chat', summary: lines[0] || '', notes: lines, msgs: msgs.filter((m) => m.text), ...time });
     replace('aiSummary', { id: rec.id }); // 목업 AI-03: 저장하면 대화 요약으로 (요약 화면이 '기록으로 저장됨'을 보여 주니 토스트는 띄우지 않는다: 제목을 가림)
   };
   const now = new Date();
@@ -328,7 +366,7 @@ function Talk() {
   const pos = step + 1;
   const progress = <span className="tiny">{pos}/{total}{sep()}{pos >= total ? t('마지막 질문이에요') : t('눌러서 답하기')}</span>;
   // 답한 게 있으면 나가기 전에 저장할지 묻는다 (글로 쓰기의 임시 저장처럼 잃지 않게)
-  const leave = () => (Object.keys(ans).length ? setAskLeave(true) : exit());
+  const leave = () => (Object.keys(ans).length || crisis ? setAskLeave(true) : exit());
 
   return (
     <Screen
@@ -336,7 +374,8 @@ function Talk() {
       pad={16}
       overlay={<>{askLeave && (
         <Dialog title={t('지금까지 답한 걸 저장할까요?')} desc={t('저장하지 않으면 이 대화는 남지 않아요.')} onClose={() => setAskLeave(false)}
-          actions={[{ label: t('저장 안 함'), kind: 'ghost', run: exit }, { label: t('계속 답하기'), kind: 'secondary', run: () => setAskLeave(false) }, { label: t('저장'), run: () => { setAskLeave(false); saveAll(); } }]} />
+          // 위기 카드 뒤(step 6)엔 '질문은 여기서 멈출게요'라고 했으니 '계속 답하기'를 내밀지 않는다
+          actions={[{ label: t('저장 안 함'), kind: 'ghost', run: exit }, ...(step === 6 ? [] : [{ label: t('계속 답하기'), kind: 'secondary', run: () => setAskLeave(false) }]), { label: t('저장'), run: () => { setAskLeave(false); saveAll(); } }]} />
       )}{step <= 3 && (
         <div className="chatbar">
           <button className={`round${listening ? ' rec' : ''}`} aria-label={listening ? t('그만 듣기') : t('말하기')} onClick={mic}><Icon name="mic" size={20} /></button>
@@ -448,7 +487,7 @@ function Diary({ params }) {
     const body = { text: text.trim(), keywords: keptOf(text) };
     if (target) updateRecord(target.id, { ...body, ...(mood ? { mood } : {}) });
     // 기분을 새로 골랐으면 기분과 글을 한 기록으로. 아까 남긴 기분 그대로면 글만 (분석에서 기분을 두 번 세지 않게)
-    else if (mood && mood !== moodOn(getState(), dayKey())) addRecord({ type: 'mood', mood, states: [], events: [], memo: '', ...body });
+    else if (mood && mood !== moodOn(getState(), dayKey())) addRecord({ type: 'mood', mood, states: [], events: [], memo: '', ...body, source: 'diary' }); // 글로 쓰기 기분: 처진 날로는 세되 처진 시각으로는 쓰지 않는다
     else addRecord({ type: 'diary', ...body, mood, source: 'text' });
     writeDraft(null);
     toast(target ? t('기록에 글을 더했어요') : t('글을 저장했어요'));
@@ -459,7 +498,8 @@ function Diary({ params }) {
 
   return (
     <Screen
-      header={<TopBar title={t('글로 쓰기')} />}
+      // 뒤로 나가도 임시 저장되는 걸 말해 준다 (말없이 저장되면 잃은 줄 안다)
+      header={<TopBar title={t('글로 쓰기')} onBack={() => { if (text.trim() && text !== (target?.text || '')) toast(t('쓰던 글은 글로 쓰기를 다시 누르면 이어서 쓸 수 있어요')); exit(); }} />}
       footer={
         <div className="rowx g8">
           <Btn kind="secondary" onClick={() => (text.trim() ? setAskSkip(true) : skipNow())}>{t(s.locale === 'ko' ? '건너뛰기' : '취소')}</Btn>
@@ -503,7 +543,8 @@ function Diary({ params }) {
         </Field>
         {isCrisis(debounced) && <CrisisCard />}
         <Btn kind={listening ? 'primary' : 'soft'} size="sm" onClick={speak} style={{ alignSelf: 'flex-start' }}><Icon name="mic" size={16} />{listening ? t('그만 듣기') : t('말로 적기')}</Btn>
-        {all.length > 0 && (
+        {/* 위기 카드가 떠 있을 땐 키워드 고르기를 숨긴다 ('혼자 견디지 않아도 돼요' 밑에 '일상 기록' 태그가 붙지 않게) */}
+        {all.length > 0 && !isCrisis(debounced) && (
           <div className="col g8">
             <span className="col g4"><span className="h3">{t('AI가 찾은 키워드')}</span><span className="tiny">{t('맞는 것만 남겨 주세요')}</span></span>
             <div className="rowx wrap g8">
@@ -542,6 +583,7 @@ const FILTERS = [
   { id: 'mood', ko: '기분', types: ['mood'] },
   { id: 'med', ko: '복약', types: ['med', 'skip', 'reaction'] },
   { id: 'diary', ko: '글', types: ['diary'] },
+  { id: 'kw', ko: '키워드', types: null },
 ];
 const weekOffsetOf = (k) => Math.round((weekDays(0, fromKey(k))[0] - weekDays(0)[0]) / (7 * 86400000));
 
@@ -553,7 +595,8 @@ function Records({ params }) {
   const [filter, setFilter] = useState('all');
   const [menu, setMenu] = useState(false);
   const [card, setCard] = useState(null);
-  const [fix, setFix] = useState(null); // 복약 시각 고치기 { r, v: 'HH:MM' }
+  // 시각 고치기 { r, v: 'HH:MM' }. 홈 복약 카드의 '시각 고치기'는 fixId로 바로 연다
+  const [fix, setFix] = useState(() => { const r = params.fixId && s.records.find((x) => x.id === params.fixId); return r ? { r, v: new Date(r.at).toTimeString().slice(0, 5) } : null; });
   const [backfill, setBackfill] = useState(false);
   const [retrying, setRetrying] = useState(false);
   // 느린 네트워크: 홈처럼 잠깐 불러오는 중을 보여 준다
@@ -563,7 +606,7 @@ function Records({ params }) {
   const recs = recordsOn(s, day);
   const isToday = day === today;
   const types = FILTERS.find((f) => f.id === filter).types;
-  const shown = types ? recs.filter((r) => types.includes(r.type) || (filter === 'diary' && r.text)) : recs;
+  const shown = filter === 'kw' ? recs.filter((r) => kwSet([r]).size) : types ? recs.filter((r) => types.includes(r.type) || (filter === 'diary' && r.text)) : recs;
   const pickDay = (k) => { setDay(k); };
   const moveWeek = (n) => { const w = Math.min(0, week + n); setWeek(w); const d = weekDays(w)[0]; const k = w === 0 ? today : dayKey(addDays(d, 6)); setDay(k > today ? today : k); };
   const retry = () => { setRetrying(true); setTimeout(() => setRetrying(false), 1000); };
@@ -571,8 +614,18 @@ function Records({ params }) {
   const remove = (r) => {
     removeRecord(r.id);
     setCard(null);
-    toast(t('기록을 지웠어요'), { label: t('되돌리기'), run: () => set((st) => ({ records: [...st.records, r] })) }, 5000);
+    // 연달아 지우면 앞의 되돌리기를 잃지 않게 한 토스트로 묶는다
+    const deleted = [...pendingDeleted(), r];
+    toast(deleted.length > 1 ? t('기록 {n}개를 지웠어요', { n: deleted.length }) : t('기록을 지웠어요'), { label: t('되돌리기'), keep: true, deleted, run: () => set((st) => ({ records: [...st.records, ...deleted] })) }, 5000);
   };
+
+  // 지난 날 먹은 약 남기기 (G): 그날 예정이던 약마다 버튼. 약이 둘 이상이면 이름을 붙인다 (첫 약만 남고 끝나지 않게)
+  const dayMeds = isToday ? [] : medsOf(s).filter((m) => isMedDay(m, fromKey(day)) && !recs.some((r) => r.type === 'med' && r.name === m.name));
+  const backfillMeds = dayMeds.length > 0 && (
+    <div className="rowx wrap g8" style={{ justifyContent: 'center' }}>
+      {dayMeds.map((m) => <Btn key={m.name} kind="soft" size="sm" onClick={() => takeMedOn(day, m)}>{medsOf(s).length > 1 ? t('{med} 이 날 먹었어요', { med: medShort(m) }) : t('이 날 약 먹었어요')}</Btn>)}
+    </div>
+  );
 
   let body;
   if (loading) {
@@ -602,12 +655,13 @@ function Records({ params }) {
         <span className="h3">{fmtMDW(fromKey(day))}</span>
         <span className="sub">{t('이 날은 기록이 없어요')}</span>
         <Btn kind="soft" size="sm" onClick={() => setBackfill(true)}>{t('이 날 기분 남기기')}</Btn>
+        {backfillMeds}
       </div>
     );
   } else {
     body = (
       <>
-        <DaySummary day={day} recs={recs} />
+        <DaySummary day={day} recs={recs} filter={filter} onFilter={(id) => setFilter(filter === id ? 'all' : id)} />
         {filter === 'med' && <MedWeek day={day} />}
         {shown.length ? (
           <div className="tline">
@@ -618,7 +672,13 @@ function Records({ params }) {
               </div>
             ))}
           </div>
-        ) : <span className="small center pt16" style={{ paddingTop: 36 }}>{t('이 날 남긴 {x} 기록이 없어요', { x: t(FILTERS.find((f) => f.id === filter).ko) })}</span>}
+        ) : (
+          <div className="col g12 center" style={{ alignItems: 'center', paddingTop: 36 }}>
+            <span className="small">{t('이 날 남긴 {x} 기록이 없어요', { x: t(FILTERS.find((f) => f.id === filter).ko) })}</span>
+          </div>
+        )}
+        {/* 기분은 있고 약만(또는 약 하나만) 빠진 지난 날: 복약 칸을 누르면 여기서 바로 그 날로 남긴다 */}
+        {filter === 'med' && backfillMeds && <div className="pt16">{backfillMeds}</div>}
       </>
     );
   }
@@ -630,11 +690,16 @@ function Records({ params }) {
       tab="records"
       header={
         <div style={{ background: '#fff' }}>
-          <AppHeader />
-          <div className="tabs" role="tablist">
-            <button role="tab" aria-selected="true">{t('기록')}</button>
-            <button role="tab" aria-selected="false" onClick={() => reset('insights', undefined, 'fade')}>{t('나의 변화')}</button>
-          </div>
+          {/* 다른 화면(나의 변화 달력 · AI 답)에서 날짜를 눌러 들어오면 뒤로 버튼으로 돌아갈 수 있게 */}
+          {s.nav.length > 1 ? <TopBar title={t('기록')} onBack={back} /> : (
+            <>
+              <AppHeader />
+              <div className="tabs" role="tablist">
+                <button role="tab" aria-selected="true">{t('기록')}</button>
+                <button role="tab" aria-selected="false" onClick={() => reset('insights', undefined, 'fade')}>{t('나의 변화')}</button>
+              </div>
+            </>
+          )}
           <div className="rowx between pad16" style={{ paddingTop: 12 }}>
             <span className="b">{fmtYM(fromKey(day))}</span>
             <span className="rowx">
@@ -656,7 +721,9 @@ function Records({ params }) {
                 {card.type === 'mood' && <button className="opt" onClick={() => { setCard(null); go('moodFlow', { recordId: card.id }); }}><Icon name="pencil" color="var(--teal)" /><span className="grow">{t('고치기')}</span></button>}
                 {card.type === 'mood' && <button className="opt" onClick={() => { setCard(null); go('diary', { recordId: card.id }); }}><Icon name="pencil" color="var(--teal)" /><span className="grow">{t(card.text ? '글 고치기' : '글 더 쓰기')}</span></button>}
                 {card.type === 'med' && <button className="opt" onClick={() => { setCard(null); go('medFlow', { day }); }}><Icon name="chart" color="var(--teal)" /><span className="grow">{t('약효 흐름 보기')}</span></button>}
-                {card.type === 'med' && <button className="opt" onClick={() => { setCard(null); setFix({ r: card, v: new Date(card.at).toTimeString().slice(0, 5) }); }}><Icon name="clock" color="var(--teal)" /><span className="grow">{t('시각 고치기')}</span></button>}
+                {/* 기록 대화: 요약으로 가면 '한 달 리포트에 붙이기'를 켤 수 있다 (AI 탭 최근 5개 밖의 오래된 대화도) */}
+                {card.source === 'chat' && <button className="opt" onClick={() => { setCard(null); go('aiSummary', { id: card.id }); }}><Icon name="chat" color="var(--teal)" /><span className="grow">{t('대화 요약 보기 · 리포트에 붙이기')}</span></button>}
+                {(card.type === 'med' || card.type === 'mood') && <button className="opt" onClick={() => { setCard(null); setFix({ r: card, v: new Date(card.at).toTimeString().slice(0, 5) }); }}><Icon name="clock" color="var(--teal)" /><span className="grow">{t('시각 고치기')}</span></button>}
                 <button className="opt" onClick={() => remove(card)}><Icon name="x" color="var(--red)" /><span className="grow red">{t('지우기')}</span></button>
               </div>
             </Sheet>
@@ -664,11 +731,20 @@ function Records({ params }) {
           {fix && (() => {
             const at = atTime(fix.v, new Date(fix.r.at)); // 같은 날, 시각만
             const future = at > new Date();
+            const isMed = fix.r.type === 'med';
+            const title = t(isMed ? '몇 시에 먹었어요?' : '언제의 마음이었어요?');
             return (
-              <Sheet onClose={() => setFix(null)} label={t('몇 시에 먹었어요?')}>
-                <span className="h3">{t('몇 시에 먹었어요?')}</span>
+              <Sheet onClose={() => setFix(null)} label={title}>
+                <span className="h3">{title}</span>
                 <div className="mt16"><TimeWheel value={fix.v} onChange={(v) => setFix({ ...fix, v })} /></div>
-                <div className="mt16"><Btn disabled={future} onClick={() => { updateRecord(fix.r.id, { at: at.toISOString() }); setFix(null); toast(t('먹은 시각을 고쳤어요 · {time}', { time: fmtTime(at) })); }}>{future ? t('아직 오지 않은 시각이에요') : t('이 시각으로 고치기')}</Btn></div>
+                <div className="mt16"><Btn disabled={future} onClick={() => {
+                  // 시각이 그대로면 말없이 닫고, 홈에서 '시각 고치기'로 들어왔으면 고친 뒤 홈으로 돌아간다
+                  const same = Math.abs(at - new Date(fix.r.at)) < 60000;
+                  if (!same) updateRecord(fix.r.id, { at: at.toISOString() });
+                  setFix(null);
+                  if (!same) toast(t(isMed ? '먹은 시각을 고쳤어요 · {time}' : '시각을 고쳤어요 · {time}', { time: fmtTime(at) }));
+                  if (params.fixId) back();
+                }}>{future ? t('아직 오지 않은 시각이에요') : t('이 시각으로 고치기')}</Btn></div>
               </Sheet>
             );
           })()}
@@ -689,11 +765,6 @@ function Records({ params }) {
       }
     >
       <div className="col pt12 pb96">
-        {s.records.length > 0 && !s.sim.loadError && (
-          <div className="rseg" role="group" aria-label={t('보기')}>
-            {FILTERS.map((f) => <button key={f.id} aria-pressed={filter === f.id} onClick={() => setFilter(f.id)}>{t(f.ko)}</button>)}
-          </div>
-        )}
         {body}
       </div>
     </Screen>
@@ -701,7 +772,7 @@ function Records({ params }) {
 }
 Records.label = '기록 탭';
 
-function DaySummary({ day, recs }) {
+function DaySummary({ day, recs, filter, onFilter }) {
   const s = useStore();
   const m = moodById(moodOn(s, day));
   const med = lastOf(recs, 'med');
@@ -711,6 +782,8 @@ function DaySummary({ day, recs }) {
   const kwN = kwSet(recs).size;
   const isToday = day === dayKey();
   const none = t(isToday ? '아직' : '없음'); // 지난 날은 '아직'이 아니라 '없음'
+  // 건너뛴 날·복약일이 아닌 날을 '아직/없음'으로 보이지 않게 (홈 카드와 같은 뜻)
+  const medNone = recs.some((r) => r.type === 'skip') ? t('건너뜀') : medsOf(s).length && !medsOf(s).some((x) => isMedDay(x, fromKey(day))) ? t('쉬는 날') : none;
   return (
     <div className="col g8">
       <div className="rowx between" style={{ padding: '16px 2px 4px' }}>
@@ -718,23 +791,32 @@ function DaySummary({ day, recs }) {
         {recs.length > 0 && <span className="small">{t(isToday ? '오늘 {n}번 남겼어요' : '이 날 {n}번 남겼어요', { n: recs.length })}</span>}
       </div>
       <div className="rsum">
-        <span>{m ? <img src={img(m.img)} alt="" width="44" height="44" /> : <span className="ic off"><Icon name="heart" size={20} /></span>}<span className="tiny">{t('기분')}</span><span className="v">{m ? t(m.short) : none}</span></span>
-        <span><span className={`ic${med ? '' : ' off'}`}><Icon name="pill" size={20} /></span><span className="tiny">{t('복약')}</span><span className="v">{meds.length > 1 ? t('{n}번', { n: meds.length }) : med ? fmtTime(med.at) : none}</span></span>
-        <span><span className={`ic${diaries.length ? '' : ' off'}`}><Icon name="pencil" size={20} /></span><span className="tiny">{t('글 · 대화')}</span><span className="v">{diaries.length ? t('{n}번', { n: diaries.length }) : none}</span></span>
-        <span><span className={`ic${kwN ? '' : ' off'}`}><Icon name="tag" size={20} /></span><span className="tiny">{t('키워드')}</span><span className="v">{kwN ? t('{n}개', { n: kwN }) : none}</span></span>
+        <button type="button" aria-pressed={filter === 'mood'} disabled={!onFilter} onClick={() => onFilter('mood')}>{m ? <img src={img(m.img)} alt="" width="44" height="44" /> : <span className="ic off"><Icon name="heart" size={20} /></span>}<span className="tiny">{t('기분')}</span><span className="v">{m ? t(m.short) : none}</span></button>
+        <button type="button" aria-pressed={filter === 'med'} disabled={!onFilter} onClick={() => onFilter('med')}><span className={`ic${med ? '' : ' off'}`}><Icon name="pill" size={20} /></span><span className="tiny">{t('복약')}</span><span className="v">{meds.length > 1 ? t('{n}번', { n: meds.length }) : med ? fmtTime(med.at) : medNone}</span></button>
+        <button type="button" aria-pressed={filter === 'diary'} disabled={!onFilter} onClick={() => onFilter('diary')}><span className={`ic${diaries.length ? '' : ' off'}`}><Icon name="pencil" size={20} /></span><span className="tiny">{t('글 · 대화')}</span><span className="v">{diaries.length ? t('{n}번', { n: diaries.length }) : none}</span></button>
+        <button type="button" aria-pressed={filter === 'kw'} disabled={!onFilter} onClick={() => onFilter('kw')}><span className={`ic${kwN ? '' : ' off'}`}><Icon name="tag" size={20} /></span><span className="tiny">{t('키워드')}</span><span className="v">{kwN ? t('{n}개', { n: kwN }) : none}</span></button>
       </div>
     </div>
   );
 }
 
 // 복약 필터: 이번 주 먹은 날 / 먹을 날
+// 고른 날 약을 먹었으면 약효 흐름 그래프를 이 자리에 바로 그린다 (약효 흐름 화면과 같은 그래프)
 function MedWeek({ day }) {
   const s = useStore();
   const today = dayKey();
   const days = weekDays(0, fromKey(day)).filter((d) => dayKey(d) <= today);
   const due = days.filter((d) => isMedDay(s.med, d)).length;
   const took = days.filter((d) => medOn(s, dayKey(d))).length;
+  const recs = useMemo(() => recordsOn(s, day), [s.records, day]); // 같은 배열을 넘겨 곡선이 매번 다시 그려지지 않게
+  const doses = useMemo(() => recs.filter((r) => r.type === 'med'), [recs]);
   return (
+    <>
+    {doses.length > 0 && (
+      <div className="mt12">
+        <Curve key={day} doses={doses} live={day === today} reactions={recs.filter((r) => r.type === 'reaction')} moods={recs.filter((r) => r.type === 'mood')} />
+      </div>
+    )}
     <div className="card col g8 mt12">
       <span className="rowx between">
         <span className="h3">{t('이번 주')}</span>
@@ -745,6 +827,7 @@ function MedWeek({ day }) {
         <span className="link">{t('약효 흐름 보기')}</span>
       </button>
     </div>
+    </>
   );
 }
 
@@ -771,7 +854,7 @@ function RecordCard({ r, all, onMore }) {
       <div className="card tl">
         {head('복약')}
         <span className="main">{t('오늘은 건너뛰었어요')}</span>
-        <div className="rowx wrap g8"><span className="tag"><Icon name="pill" size={16} color="var(--muted)" />{medShort(r)}</span></div>
+        <div className="rowx wrap g8"><span className="tag"><Icon name="pill" size={16} color="var(--muted)" />{medShort(r)}</span>{r.reason && <span className="tag">{t(r.reason)}</span>}</div>
       </div>
     );
   }

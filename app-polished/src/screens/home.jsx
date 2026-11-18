@@ -5,9 +5,10 @@ import { addRecord, getState, go, merge, removeRecord, set, toast, updateRecord,
 import { fmtDate, fmtDuration, fmtTime, sep, sinceDose, t } from '../i18n.js';
 import {
   BASE_MOODS, WEEK_GOAL, addDays, atTime, dayKey, diffDays, fromKey, hoursBetween, isMedDay, lastOf, medsOf, moodById, phaseNow,
-  awayDays, recentMood, recordDays, recordDaysInWeek, suggestionFor, suggestionOn, todayRecords,
+  awayDays, fadeWindow, recentMood, recordDays, recordDaysRecent, suggestionFor, suggestionOn, todayRecords,
 } from '../logic.js';
 import { hourLabel, hourRange } from './insights.jsx';
+import { profile } from '../profiles.js';
 import { TRIAL_AFTER, childName, geneStatus, isChildKit, openGene, trialLastDay } from './membership.jsx';
 import { Banner, Btn, Chip, Dialog, Icon, MoodPicker, Screen, Sheet, TimeWheel, WeekStrip, img, useBackHandler } from '../ui.jsx';
 
@@ -19,6 +20,13 @@ export function quickMood(mood) {
   const last = recentMood(s);
   // 같은 기분을 또 누르면 그대로. 기분이 바뀌면 새 기록으로 남긴다 (13:00 좋음 → 13:50 지침, 약효가 꺼지는 순간이 덮어써지지 않게)
   if (last && last.mood === mood) return last.id;
+  // 잘못 누르고 바로(5분 안에) 다른 얼굴을 누르면 고친 걸로 본다: 기록이 두 개 남지 않게
+  if (last && hoursBetween(last.at, new Date()) < 5 / 60 && !last.states?.length && !last.events?.length && !last.memo && !last.text) {
+    const prev = last.mood;
+    updateRecord(last.id, { mood });
+    toast(t('기분을 바꿨어요'), { label: t('되돌리기'), run: () => updateRecord(last.id, { mood: prev }) });
+    return last.id;
+  }
   const r = addRecord({ type: 'mood', mood, states: [], events: [], memo: '' });
   toast(t('기분을 남겼어요'), { label: t('더 남기기'), run: () => go('moodFlow', { step: 2, recordId: r.id }) });
   return r.id;
@@ -29,10 +37,14 @@ export function takeMed(m, slot = 1, at) {
   const s = getState();
   const med = m && m.name ? m : s.med; // 버튼 onClick 이벤트가 들어와도 주 약으로
   const r = addRecord({ type: 'med', name: med?.name, dose: med?.dose, scheduled: slot === 2 ? med?.time2 : med?.time, ...(at ? { at: new Date(at).toISOString() } : {}) });
-  toast(t('복약을 기록했어요 · {time}', { time: fmtTime(r.at) }), { label: t('되돌리기'), run: () => removeRecord(r.id) }, 5000);
+  // 약이 둘 이상이면 어느 약을 남겼는지 토스트에 이름을 붙인다
+  toast(medsOf(s).length > 1 ? t('{med} 기록했어요 · {time}', { med: medShort(med), time: fmtTime(r.at) }) : t('복약을 기록했어요 · {time}', { time: fmtTime(r.at) }), { label: t('되돌리기'), run: () => removeRecord(r.id) }, 5000);
   return r;
 }
+// 지난 날 먹은 약을 뒤늦게: 그날 예정 시각으로 남긴다 (틀리면 기록 ⋮ '시각 고치기')
+export const takeMedOn = (day, m) => takeMed(m, 1, atTime(m.time || '08:00', fromKey(day)));
 
+export const SKIP_REASONS = ['깜빡했어요', '약이 떨어졌어요', '일부러 쉬어요'];
 // '오늘은 건너뛰어요': 안 먹은 날을 '기록 없음'과 구분해 남긴다 (리포트는 기록 없는 날을 안 먹은 날로 세지 않는다)
 export function skipMed(m) {
   const r = addRecord({ type: 'skip', name: m.name, dose: m.dose });
@@ -50,6 +62,8 @@ export function useTakeMed() {
     if (!again && prev && ago >= 0 && ago < 0.5) return setAsk({ m, slot, step: 'again', prev });
     const sched = slot === 2 ? m.time2 : m.time;
     if (sched && hoursBetween(atTime(sched), now) > 1) return setAsk({ m, slot, step: 'time', sched });
+    // 예정보다 3시간 넘게 일찍 (아침에 저녁 약을 잘못 누른 경우 등): 한 번만 확인
+    if (!again && sched && hoursBetween(now, atTime(sched)) > 3) return setAsk({ m, slot, step: 'early', sched });
     setAsk(null);
     return takeMed(m, slot);
   };
@@ -59,6 +73,11 @@ export function useTakeMed() {
     overlay = (
       <Dialog title={t('방금 기록했어요. 한 번 더 남길까요?')} desc={t('{time}에 먹은 기록이 있어요', { time: fmtTime(ask.prev.at) })} onClose={() => setAsk(null)}
         actions={[{ label: t('취소'), kind: 'secondary', run: () => setAsk(null) }, { label: t('한 번 더 남기기'), run: () => take(ask.m, ask.slot, true) }]} />
+    );
+  } else if (ask?.step === 'early') {
+    overlay = (
+      <Dialog title={t('{time} 약을 지금 먹었어요?', { time: fmtTime(ask.sched) })} desc={t('예정보다 일찍 눌렀어요. 맞으면 지금 시각으로 남겨요.')} onClose={() => setAsk(null)}
+        actions={[{ label: t('취소'), kind: 'secondary', run: () => setAsk(null) }, { label: t('지금 먹었어요'), run: () => take(ask.m, ask.slot, true) }]} />
     );
   } else if (ask?.step === 'time') {
     const future = ask.wheel && atTime(ask.wheel) > new Date();
@@ -115,6 +134,10 @@ function Home() {
     return [...medsOf(s)].sort((a, b) => done(a) - done(b) || a.time.localeCompare(b.time)).map((m) => m.name);
   });
   const rank = (m) => (medOrder.includes(m.name) ? medOrder.indexOf(m.name) : 99);
+  // 화면을 열 때 한 번만 정한다 (누른 뒤 카드가 자리를 바꾸지 않게)
+  // 예정 시각이 지났거나 3시간 안인 약만 (토요일 아침에 9시간 뒤 저녁 약까지 위로 올리지 않게)
+  const [medFirst] = useState(() => hasAny && gap >= 2 && !recs.length && medsOf(s).some((m) => isMedDay(m) && hoursBetween(new Date(), atTime(m.time)) < 3));
+  const moodCard = <MoodCard mood={mood} recs={recs} hasAny={hasAny} />;
 
   return (
     <Screen
@@ -128,7 +151,8 @@ function Home() {
             <button className="iconbtn" aria-label={t('알림 설정')} onClick={() => go('alarms')}><Icon name="bell" /></button>
           </div>
           {s.sim.offline && <div className="pad16"><Banner tone="gray">{t('오프라인이에요. 남긴 기록은 연결되면 보내요.')}</Banner></div>}
-          {!s.sim.offline && trialLastDay(s) && (
+          {/* 며칠 만에 돌아온 날은 체험 배너를 오늘 첫 기록 뒤로 미룬다: 배너가 쌓여 복약 카드가 첫 화면 밖으로 밀리지 않게 */}
+          {!s.sim.offline && trialLastDay(s) && !(hasAny && gap >= 2 && !recs.length) && (
             <div className="pad16"><Banner icon="clock" action={t('플랜 보기')} onAction={() => go('plans')}>{t('오늘 무료 체험이 끝나요')}<br />{t(TRIAL_AFTER)}</Banner></div>
           )}
           {!s.sim.offline && showNotif && s.med && (
@@ -136,11 +160,11 @@ function Home() {
           )}
           <div className="rowx">
             <button className="iconbtn" aria-label={t('지난주')} onClick={() => setWeek(week - 1)} style={{ width: 44, margin: '0 -8px' }}><Icon name="back" size={16} /></button>
-            <div className="grow"><WeekStrip offset={week} onSelect={(k) => go('records', { day: k })} /></div>
+            <div className="grow"><WeekStrip recent offset={week} onSelect={(k) => go('records', { day: k })} /></div>
             <button className="iconbtn" aria-label={t('다음 주')} onClick={() => setWeek(Math.min(0, week + 1))} disabled={week === 0} style={{ width: 44, margin: '0 -8px', opacity: week === 0 ? 0.3 : 1 }}><Icon name="caret" size={16} /></button>
           </div>
           <div className="rowx g16 pad16 tiny" style={{ paddingBottom: 10 }}>
-            <span className="rowx g4"><img src="/assets/mood-meh.png" alt="" width="16" height="16" />{t('기분')}</span>
+            <span className="rowx g4"><img src="/assets/mood-meh.svg" alt="" width="16" height="16" />{t('기분')}</span>
             <span className="rowx g4"><Icon name="pillFill" size={14} color="var(--teal)" />{t('복약')}</span>
           </div>
           {hasAny && away < 2 && (
@@ -148,7 +172,8 @@ function Home() {
               <div className="banner rowx between">
                 <span className="b">{t('기록한 날 {n}일', { n: days.length })}</span>
                 <span className="small" style={{ color: 'inherit' }}>
-                  {recordDaysInWeek(s) >= WEEK_GOAL ? t('이번 주 {n}일 기록했어요', { n: recordDaysInWeek(s) }) : t('이번 주 목표 {goal}일 중 {n}일', { n: recordDaysInWeek(s), goal: WEEK_GOAL })}
+                  {/* 주간 줄과 같은 최근 7일로 센다: 월요일마다 0일로 돌아가 쌓은 기록이 없어진 것처럼 보이지 않게 */}
+                  {recordDaysRecent(s) >= WEEK_GOAL ? t('최근 7일 중 {n}일 기록했어요', { n: recordDaysRecent(s) }) : t('최근 7일 목표 {goal}일 중 {n}일', { n: recordDaysRecent(s), goal: WEEK_GOAL })}
                 </span>
               </div>
             </div>
@@ -164,10 +189,10 @@ function Home() {
           {hasAny && gap >= 2 && (
             // 기록이 뜸할 때: 꾸중 대신 서운한 얼굴. 오늘 하나라도 남기면 반가운 얼굴로 바뀐다
             <div className="card teal rowx g12" style={{ alignItems: 'center' }}>
-              <img src={recs.length ? '/assets/mood-okay.png' : '/assets/mood-hard.png'} alt="" width="44" height="44" style={{ flex: 'none' }} />
+              <img src={recs.length ? '/assets/mood-okay.svg' : '/assets/mood-hard.svg'} alt="" width="44" height="44" style={{ flex: 'none' }} />
               <span className="col g4">
                 <span className="h3" style={{ color: 'var(--teal-ink)' }}>{recs.length ? t('다시 와 줘서 반가워요') : t('{n}일 동안 소식이 없어서 기다렸어요', { n: gap })}</span>
-                <span className="small" style={{ color: 'var(--teal-ink)' }}>{recs.length ? t('오늘 남긴 기록부터 다시 이어서 볼게요.') : t('오늘 기분 하나만 눌러 줄래요? 지난 기록은 그대로 있어요.')}</span>
+                <span className="small" style={{ color: 'var(--teal-ink)' }}>{recs.length ? t('오늘 남긴 기록부터 다시 이어서 볼게요.') : medFirst ? t('오늘 약부터 하나만 눌러 줄래요? 지난 기록은 그대로 있어요.') : t('오늘 기분 하나만 눌러 줄래요? 지난 기록은 그대로 있어요.')}</span>
               </span>
             </div>
           )}
@@ -180,11 +205,13 @@ function Home() {
           )}
           <GeneArrived />
           <span className="label" style={{ padding: '8px 0 0' }}>{t('기록')}</span>
-          <MoodCard mood={mood} recs={recs} hasAny={hasAny} />
+          {/* 며칠 만에 돌아온 날, 오늘 약을 아직 안 남겼으면 복약 카드를 위로: 약을 가장 놓치기 쉬운 날이라 첫 화면에서 보이게 */}
+          {!medFirst && moodCard}
           {/* 여러 약은 하루 중 먼저 먹는 약부터. ponytail: 첫 복용 시각 순으로 고정해 누른 뒤에도 카드가 자리를 바꾸지 않게 */}
           {medsOf(s).length > 1
             ? [...medsOf(s)].sort((a, b) => rank(a) - rank(b)).map((m) => <MedCard key={m.name} m={m} med={recs.filter((x) => x.type === 'med' && x.name === m.name).at(-1) || null} multi take={take} />)
             : <MedCard med={med} take={take} />}
+          {medFirst && moodCard}
           {/* 제안은 기록 카드 아래: 기분을 누른 뒤 나타나도 누르려던 카드를 밀어내지 않게 */}
           <Suggestion />
         </div>
@@ -210,7 +237,7 @@ function MoodCard({ mood, recs, hasAny }) {
   // 최근 일주일 글에서 자주 나온 키워드. 없으면 기본 세 개.
   const recent = s.records.filter((r) => r.keywords && new Date(r.at) > addDays(new Date(), -7)).flatMap((r) => r.keywords || []);
   const freq = recent.reduce((m, k) => ({ ...m, [k]: (m[k] || 0) + 1 }), {});
-  const chips = Object.keys(freq).sort((a, b) => freq[b] - freq[a]).filter((k) => k !== '일상 기록').slice(0, 3);
+  const chips = Object.keys(freq).sort((a, b) => freq[b] - freq[a]).filter((k) => !['일상 기록', '자책', '속상함'].includes(k)).slice(0, 3); // 자책 · 속상함은 홈에서 먼저 내밀지 않는다 (돌아온 날 첫 화면에 자책 단어가 보이지 않게)
   // 오전엔 '오후 집중 저하' 대신 '집중 저하' (아직 오후가 아니라서)
   const am = new Date().getHours() < 12;
   const shown = [...new Set((chips.length ? chips : ['잠 부족', '오후 집중 저하', '미루기']).map((k) => (am && k === '오후 집중 저하' ? '집중 저하' : k)))];
@@ -225,11 +252,15 @@ function MoodCard({ mood, recs, hasAny }) {
       <div style={{ padding: '0 4px' }}><MoodPicker value={mood?.mood} onPick={quickMood} /></div>
       {/* 기분 · 글 · 대화만 센다 (복약은 아래 복약 카드에 따로). 글만 남긴 날도 '남겼어요'를 보여 준다 */}
       {notes.length ? (
-        <button className="done" onClick={() => go('records')}>
-          <Icon name="checkBox" size={20} color="var(--teal)" />
-          <span className="grow">{notes.length > 1 ? t('오늘 기분 · 글 {n}개를 남겼어요', { n: notes.length }) : t('기록을 남겼어요')}</span>
-          <span className="more">{t('상세 보기')}</span>
-        </button>
+        <>
+          <button className="done" onClick={() => go('records')}>
+            <Icon name="checkBox" size={20} color="var(--teal)" />
+            <span className="grow">{notes.length > 1 ? t('오늘 {n}번 남겼어요', { n: notes.length }) : t('기록을 남겼어요')}</span>
+            <span className="more">{t('상세 보기')}</span>
+          </button>
+          {/* 얼굴 한 번 탭은 지금 시각으로 남는다. 밤에 낮 일을 남기는 사람이 알아차리고 고칠 수 있게 시각을 보여 준다 (복약 '시각 고치기'와 같은 창) */}
+          {mood && <button className="link small" style={{ alignSelf: 'flex-start', minHeight: 32, marginTop: -8 }} onClick={() => go('records', { fixId: mood.id })}>{t('{time}에 남긴 기분 · 시각 고치기', { time: fmtTime(mood.at) })}</button>}
+        </>
       ) : hasAny ? (
         <>
           <span className="small">{t('기분만 골라도 오늘 기록은 끝나요. 더 남기고 싶다면')}</span>
@@ -266,7 +297,12 @@ function MedCard({ med, m: own, multi, take: takeIt }) {
         <span className="small">{s.survey.takingMed
           ? t('설문에서 알려 준 {time}에 알려 드릴게요. 약 이름만 등록하면 여기서 바로 체크할 수 있어요', { time: fmtTime(s.survey.medTime) })
           : t('약을 등록하면 복용 시간에 알려 드리고, 여기서 바로 체크할 수 있어요')}</span>
-        <Btn kind="soft" size="md" onClick={() => go('medEdit')}><Icon name="plus" size={18} />{t('약 등록하기')}</Btn>
+        {/* 첫날 숙제를 줄인다: 이 나라에서 흔한 약을 바로 고르면 등록 화면에서 용량만 고르면 된다. 약효 흐름이 첫날부터 보이게 */}
+        <span className="small b" style={{ color: 'var(--ink2)' }}>{t('어떤 약을 드세요?')}</span>
+        <div className="rowx wrap g8">
+          {profile(s.locale).meds.slice(0, 4).map((x) => <Chip key={x.name} onClick={() => go('medEdit', { name: x.name })}>{x.name.split('(')[0].trim()}</Chip>)}
+          <Chip onClick={() => go('medEdit')}>{t('다른 약')}</Chip>
+        </div>
       </div>
     );
   }
@@ -279,6 +315,9 @@ function MedCard({ med, m: own, multi, take: takeIt }) {
           <span className="small b">{t('오늘은 건너뛰었어요')}</span>
           <button className="small" style={{ padding: '12px 0 12px 12px' }} onClick={() => removeRecord(skipped.id)}>{t('되돌리기')}</button>
         </div>
+        {/* 왜 안 먹었는지 한 번 탭 (고르지 않아도 된다). 약이 떨어진 날 · 일부러 쉰 날을 '깜빡'과 갈라 두면 약 없는 날의 나도 알아차릴 수 있다 */}
+        <span className="small">{t('이유를 남겨 두면 약 없는 날의 나를 볼 때 도움이 돼요')}</span>
+        <div className="rowx wrap g8">{SKIP_REASONS.map((k) => <Chip key={k} on={skipped.reason === k} onClick={() => updateRecord(skipped.id, { reason: skipped.reason === k ? undefined : k })}>{t(k)}</Chip>)}</div>
       </div>
     );
   }
@@ -295,6 +334,8 @@ function MedCard({ med, m: own, multi, take: takeIt }) {
           </button>
           <button className="small" style={{ padding: '12px 0 12px 12px' }} onClick={() => { removeRecord(med.id); toast(t('복약 기록을 지웠어요'), { label: t('되돌리기'), run: () => set((st) => ({ records: [...st.records, med] })) }, 5000); }}>{taken.length > 1 ? t('{n}회차 되돌리기', { n: taken.length }) : t('되돌리기')}</button>
         </div>
+        {/* 먹은 시각을 잘못 남겼을 때 고치는 곳. 바로 지워지는 '되돌리기'와 붙어 잘못 누르지 않게 아래 줄 왼쪽에 둔다 */}
+        <button className="link small" style={{ alignSelf: 'flex-start', minHeight: 32 }} onClick={() => go('records', { fixId: med.id })}>{t('시각 고치기')}</button>
         {h < 2 ? (
           // 알림이 꺼져 있으면 알림을 약속하지 않는다
           <span className="small">{notifOff ? t('몸이 어떤지는 {time}쯤 약효 흐름에서 남겨 주세요', { time: ask }) : t('{time}쯤 몸이 어떤지 알림으로 한 번 물어볼게요', { time: ask })}</span>
@@ -304,6 +345,7 @@ function MedCard({ med, m: own, multi, take: takeIt }) {
             <span className="link">{t('약효 흐름 보기')}</span>
           </button>
         )}
+        <FadeAsk name={med.name} notifOff={notifOff || s.alarms.fade === false} />
       </div>
     );
   }
@@ -329,6 +371,27 @@ function MedCard({ med, m: own, multi, take: takeIt }) {
         {!far && <Btn kind="secondary" size="md" onClick={() => toast(s.alarms.snooze && !notifOff ? t('30분 뒤에 다시 알려 드릴게요') : t('생각나면 여기서 눌러 주세요'))}>{t('아직이요')}</Btn>}
       </div>
       {!second && <button type="button" className="link small" style={{ alignSelf: 'flex-start' }} onClick={() => skipMed(m)}>{t('오늘은 건너뛰어요')}</button>}
+    </div>
+  );
+}
+
+// 약효가 줄어드는 때(약 설명서 기준)에 지금 기분을 한 번 묻는다. 처지는 순간이 시각과 함께 남아야 '약 먹고 언제 처지는지'가 며칠 안에 보인다.
+// 그 전: 언제 물어볼지 미리 알린다. 그 동안: 얼굴 다섯 개를 바로 누르게. 남긴 뒤: 어디에 모이는지 한 줄.
+// 약이 여럿이면 가장 늦게 줄어드는 약 카드에만 (fadeWindow 가 고른 약)
+function FadeAsk({ name, notifOff }) {
+  const s = useStore();
+  const w = fadeWindow(s);
+  if (!w || w.name !== name) return null;
+  const now = new Date();
+  if (now > new Date(w.to.getTime() + 3600000)) return null; // 약효가 끝나고 1시간 넘게 지나면 묻지 않는다
+  const from = fmtTime(w.from);
+  if (now < w.from) return <span className="small">{notifOff ? t('약 설명서 기준으로 {time}쯤부터 약효가 줄어요. 그때 기분을 한 번 눌러 주세요', { time: from }) : t('약 설명서 기준으로 {time}쯤부터 약효가 줄어요. 그때 지금 어떤지 한 번 물어볼게요', { time: from })}</span>;
+  const said = todayRecords(s).find((r) => r.type === 'mood' && new Date(r.at) >= w.from);
+  if (said) return <span className="small">{t('{time}에 남긴 기분은 나의 변화의 \'처지는 시간\'에 모여요', { time: fmtTime(said.at) })}</span>;
+  return (
+    <div className="col g8">
+      <span className="small b" style={{ color: 'var(--ink2)' }}>{t('약효가 줄어드는 시간이에요. 지금 어때요?')}</span>
+      <MoodPicker value={null} onPick={quickMood} />
     </div>
   );
 }

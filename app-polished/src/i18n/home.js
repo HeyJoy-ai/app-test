@@ -72,7 +72,7 @@ export default {
   '복약 알림도 함께 꺼져요.\n지난 복약 기록은 그대로 남아 있어요.': { en: 'Dose reminders will stop too.\nPast dose logs stay as they are.', ja: '服薬通知もオフになります。\n過去の服薬記録はそのまま残ります。' },
   '약을 지웠어요': { en: 'Medication deleted', ja: 'お薬を削除しました' },
   '이 약 지우기': { en: 'Delete this medication', ja: 'このお薬を削除' },
-  '오늘은 아직 약을 먹지 않았어요': { en: "You haven't taken your dose today", ja: '今日はまだ服用していません' },
+  '오늘은 아직 복약 기록이 없어요': { en: 'No dose logged today yet', ja: '今日はまだ服薬記録がありません' },
   '이 날은 복약 기록이 없어요': { en: 'No dose logged on this day', ja: 'この日は服薬記録がありません' },
   '먹은 시각을 남기면 약효 흐름 위에 내 기분과 반응이 함께 보여요.': { en: 'Log the time you take it to see your moods and reactions on the effect curve.', ja: '服用時刻を記録すると、効き目の流れに気分や反応が表示されます。' },
   '지금 먹었어요': { en: 'I just took it', ja: '今飲みました' },

@@ -10,6 +10,8 @@ export default {
   '오늘은 건너뛰어요': { en: 'Skipping today', ja: '今日は飲まない' },
   '오늘은 건너뛰었어요': { en: 'Skipped today', ja: '今日は飲みませんでした' },
   '오늘은 건너뛴 날로 남겼어요': { en: 'Logged today as skipped', ja: '今日は飲まなかった日として記録しました' },
+  '건너뜀': { en: 'Skipped', ja: '飲まない日' },
+  '쉬는 날': { en: 'Off day', ja: '休薬日' },
   '기록이 없는 {n}일은 안 먹은 날로 세지 않았어요': { en: "{n} days with no logs aren't counted as missed", ja: '記録のない{n}日は飲まなかった日として数えていません' },
   // 약효 · 처지기까지
   '이 약의 모양은 아직 없어요': { en: "We don't have this med's curve yet", ja: 'この薬のカーブはまだありません' },

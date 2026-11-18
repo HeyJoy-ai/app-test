@@ -96,7 +96,7 @@ export function personaState(id = 'seoyeon', os = 'ios', loc) {
     ...initialState(locale, os),
     account: user,
     users: [user],
-    survey: { concern: c.concern || 'procrastinate', goals: ['약 먹는 걸 잊지 않기', '하루 상태를 짧게 남기기'], diagnosed: 'yes', takingMed: true, medTime: '08:00', gender: c.gender || '여성', background: c.bg || '동아시아 (한국 · 중국 · 일본 등)', job: '직장인', asrs: c.asrs || [3, 2, 3, 4, 2, 3], done: true, doneAt: user.joinedAt },
+    survey: { concern: [c.concern || 'procrastinate'], goals: ['약 먹는 걸 잊지 않기', '하루 상태를 짧게 남기기'], diagnosed: 'yes', takingMed: true, medTime: '08:00', gender: c.gender || '여성', background: c.bg || '동아시아 (한국 · 중국 · 일본 등)', job: '직장인', asrs: c.asrs || [3, 2, 3, 4, 2, 3], done: true, doneAt: user.joinedAt },
     consents: { terms: true, privacy: true, health: true, sensitive: !!c.kitAgo, age14: true, marketing: false, research: false },
     med: fresh ? null : med,
     meds: fresh ? [] : med2 ? [med, med2] : [med],

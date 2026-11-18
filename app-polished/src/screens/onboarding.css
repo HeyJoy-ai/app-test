@@ -15,16 +15,19 @@
 
 /* 시작 화면 (디자인 F01-start). 상태 표시줄 높이만큼 위 여백을 줄였다. */
 .scr.start { background: var(--teal); color: #fff; overflow: hidden; }
-.start-head { position: relative; z-index: 3; display: flex; flex-direction: column; gap: 16px; padding: 20px 28px 0; flex: none; }
+.start-head { position: relative; z-index: 3; display: flex; flex-direction: column; gap: 16px; padding: calc(20px + env(safe-area-inset-top)) 28px 0; flex: none; } /* 실제 아이폰: 노치 · 다이내믹 아일랜드 아래로 */
 .start-logo { font-size: 15px; font-weight: 700; letter-spacing: .12em; color: rgba(255,255,255,.85); animation: startIn .52s cubic-bezier(.2,.8,.2,1) both; line-height: 23px; }
 .start-title { margin: 0; font-size: 34px; font-weight: 700; color: #fff; animation: startIn .56s cubic-bezier(.2,.8,.2,1) .09s both; line-height: 46px; letter-spacing: -0.03em; }
 .start-title span { display: block; }
 .start-hero { position: relative; flex: 1; min-height: 0; pointer-events: none; }
-.start-phone { position: absolute; width: 215px; height: 451px; padding: 6px; border-radius: 34px; background: #fff; box-shadow: 0 24px 48px rgba(0,0,0,.28); }
-.start-phone.left { left: 10px; top: 84px; transform: rotate(-9deg); z-index: 1; animation: startLeft .62s cubic-bezier(.2,.8,.2,1) .16s both; }
-.start-phone.right { left: 168px; top: 28px; transform: rotate(7deg); z-index: 2; animation: startRight .66s cubic-bezier(.2,.8,.2,1) .24s both; }
-.start-screen { position: relative; width: 390px; height: 844px; transform: scale(.52); transform-origin: top left; border-radius: 54px; overflow: hidden; color: var(--ink); }
-.start-cta { position: absolute; left: 0; right: 0; bottom: 0; z-index: 4; padding: 72px 24px 20px; background: linear-gradient(180deg, rgba(11,127,112,0) 0%, var(--teal) 38%); animation: startIn .42s cubic-bezier(.2,.8,.2,1) .32s both; }
+/* 390×560 기준 그림. --k 는 fitHero 가 기기 화면에 맞춰 넣는다 */
+.start-art { position: absolute; left: 50%; top: 0; width: 390px; height: 560px; transform: translateX(-50%) scale(var(--k, 1)); transform-origin: top center; }
+/* 작은 폰 두 개: 기울여도 화면(390) 안에 다 들어오게. 0.46배 = 179×388 + 틀 6px */
+.start-phone { position: absolute; width: 191px; height: 400px; padding: 6px; border-radius: 30px; background: #fff; box-shadow: 0 24px 48px rgba(0,0,0,.28); }
+.start-phone.left { left: 34px; top: 80px; transform: rotate(-6deg); z-index: 1; animation: startLeft .62s cubic-bezier(.2,.8,.2,1) .16s both; }
+.start-phone.right { left: 168px; top: 26px; transform: rotate(5deg); z-index: 2; animation: startRight .66s cubic-bezier(.2,.8,.2,1) .24s both; }
+.start-screen { position: relative; width: 390px; height: 844px; transform: scale(.46); transform-origin: top left; border-radius: 52px; overflow: hidden; color: var(--ink); }
+.start-cta { position: absolute; left: 0; right: 0; bottom: 0; z-index: 4; padding: 72px 24px calc(20px + env(safe-area-inset-bottom)); background: linear-gradient(180deg, rgba(11,127,112,0) 0%, var(--teal) 38%); animation: startIn .42s cubic-bezier(.2,.8,.2,1) .32s both; }
 /* 로그인 첫 화면: 흰 바탕, 시그니처 초록 글자. 앱 이름 + 소개글만 두고 나머지는 비운다 */
 .scr.login { background: #fff; color: var(--teal); overflow: hidden; }
 .scr.login .iconbtn { color: var(--ink); }
