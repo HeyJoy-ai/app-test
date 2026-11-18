@@ -94,7 +94,7 @@
    "#8A4B00": "#1D1F21"
   },
   "css": "",
-  "startVar": "v1",
+  "startVar": "b3",
   "start": {
    "v0": "",
    "v1": "\n.scr.start { background: linear-gradient(180deg, #F7FAFE 0%, #DCEBFF 100%) !important; color: #1D1F21 !important; }\n.start-title { color: #1D1F21 !important; } .start-logo { color: #57585A !important; opacity: 1 !important; } .start-login { color: #57585A !important; }\n.start-cta { background: linear-gradient(180deg, transparent 0%, #DCEBFF 40%) !important; }\n.phone:has(.scr.start) { --sb-bg: #F7FAFE !important; --hb-bg: #DCEBFF !important; --sb-fg: #1D1F21 !important; }\n.start-cta .btn { background: #3B76C0 !important; color: #FFFFFF !important; }",
@@ -146,7 +146,7 @@
    "#8A4B00": "#231E1A"
   },
   "css": "\n.btn-primary, .fab, .pro, .badge.solid, .gavatar, .rseg button[aria-pressed='true'], .bubble.me, .round.on, .steps .s.on .c, .phr .fillbar.top { background: #F7C19B; color: #231E1A; }\n.checkbox:checked { background: #F7C19B; } .checkbox:checked::after { border-color: #231E1A; }\n.scr.start { background: #F7C19B; color: #231E1A; } .start-title { color: #231E1A; } .start-logo { color: #231E1A; opacity: .8; } .start-login { color: #231E1A; }\n.start-cta { background: linear-gradient(180deg, rgba(247,193,155,0) 0%, #F7C19B 38%); }\n.phone:has(.scr.start) { --sb-bg: #F7C19B !important; --hb-bg: #F7C19B !important; --sb-fg: #231E1A !important; }\n.fab { box-shadow: 0 6px 16px rgba(247,193,155,.5); }\n.logo, .em, .tabbar button[aria-current='page'], .chip .cnt, .mood[aria-pressed='true'], .week .today .w, .field > .flabel .req, .scr.login, .login-name { color: #231E1A; }\n.em, .link, [style*=\"color: var(--teal)\"] { font-weight: 600; } [style*=\"color: var(--teal)\"] { color: #231E1A !important; }\n.num[style*=\"color: rgb(255, 255, 255)\"], .num[style*=\"color: #fff\"] { color: #231E1A !important; }\n.hero { background: linear-gradient(150deg, #F7C19B, #D77D34); color: #231E1A; } .hero .muted { color: rgba(35,30,26,.75); }\n\n.badge.orange, .banner.orange { color: #231E1A; box-shadow: inset 3px 0 0 #DB9152; } .banner.orange svg { fill: #DB9152; }",
-  "startVar": "v1",
+  "startVar": "b3",
   "start": {
    "v0": "",
    "v1": "\n.scr.start { background: linear-gradient(180deg, #FFF9F5 0%, #FDE4D4 100%) !important; color: #1E1F20 !important; }\n.start-title { color: #1E1F20 !important; } .start-logo { color: #57585A !important; opacity: 1 !important; } .start-login { color: #57585A !important; }\n.start-cta { background: linear-gradient(180deg, transparent 0%, #FDE4D4 40%) !important; }\n.phone:has(.scr.start) { --sb-bg: #FFF9F5 !important; --hb-bg: #FDE4D4 !important; --sb-fg: #1E1F20 !important; }\n.start-cta .btn { background: #F7C19B !important; color: #231E1A !important; }",
@@ -198,7 +198,7 @@
    "#8A4B00": "#1A2022"
   },
   "css": "\n.btn-primary, .fab, .pro, .badge.solid, .gavatar, .rseg button[aria-pressed='true'], .bubble.me, .round.on, .steps .s.on .c, .phr .fillbar.top { background: #97D5EB; color: #1A2022; }\n.checkbox:checked { background: #97D5EB; } .checkbox:checked::after { border-color: #1A2022; }\n.scr.start { background: #97D5EB; color: #1A2022; } .start-title { color: #1A2022; } .start-logo { color: #1A2022; opacity: .8; } .start-login { color: #1A2022; }\n.start-cta { background: linear-gradient(180deg, rgba(151,213,235,0) 0%, #97D5EB 38%); }\n.phone:has(.scr.start) { --sb-bg: #97D5EB !important; --hb-bg: #97D5EB !important; --sb-fg: #1A2022 !important; }\n.fab { box-shadow: 0 6px 16px rgba(151,213,235,.5); }\n.logo, .em, .tabbar button[aria-current='page'], .chip .cnt, .mood[aria-pressed='true'], .week .today .w, .field > .flabel .req, .scr.login, .login-name { color: #1A2022; }\n.em, .link, [style*=\"color: var(--teal)\"] { font-weight: 600; } [style*=\"color: var(--teal)\"] { color: #1A2022 !important; }\n.num[style*=\"color: rgb(255, 255, 255)\"], .num[style*=\"color: #fff\"] { color: #1A2022 !important; }\n.hero { background: linear-gradient(150deg, #97D5EB, #449EBB); color: #1A2022; } .hero .muted { color: rgba(26,32,34,.75); }\n\n.badge.orange, .banner.orange { color: #1A2022; box-shadow: inset 3px 0 0 #DB9152; } .banner.orange svg { fill: #DB9152; }",
-  "startVar": "v1",
+  "startVar": "b3",
   "start": {
    "v0": "",
    "v1": "\n.scr.start { background: linear-gradient(180deg, #F3FCFF 0%, #D1EFFB 100%) !important; color: #1D1F20 !important; }\n.start-title { color: #1D1F20 !important; } .start-logo { color: #565859 !important; opacity: 1 !important; } .start-login { color: #565859 !important; }\n.start-cta { background: linear-gradient(180deg, transparent 0%, #D1EFFB 40%) !important; }\n.phone:has(.scr.start) { --sb-bg: #F3FCFF !important; --hb-bg: #D1EFFB !important; --sb-fg: #1D1F20 !important; }\n.start-cta .btn { background: #97D5EB !important; color: #1A2022 !important; }",
