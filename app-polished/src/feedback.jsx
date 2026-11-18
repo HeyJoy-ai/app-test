@@ -42,6 +42,16 @@ const TEXT = {
   },
 };
 
+// 시트로 한 줄 보내기 (의견 · 색 시안 투표가 같이 쓴다). 'sent' · 'fail' · 'local'(주소 없음)
+export async function sendToSheet(item) {
+  if (!FEEDBACK_URL) return 'local';
+  try {
+    // 구글 Apps Script 는 CORS 응답을 주지 않아서 no-cors 로 보낸다. 응답 내용은 읽을 수 없고 연결 실패만 알 수 있다
+    await fetch(FEEDBACK_URL, { method: 'POST', mode: 'no-cors', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(item) });
+    return 'sent';
+  } catch { return 'fail'; }
+}
+
 function savedFeedback() {
   try { return JSON.parse(localStorage.getItem(KEY) || '[]'); } catch { return []; }
 }
@@ -145,15 +155,8 @@ export default function Feedback({ locale, ctx }) {
       screen: pos ? `${at?.screen} @ ${pos}` : at?.screen,
       url: location.href, ua: navigator.userAgent, sent: false,
     };
-    let result = 'local';
-    if (FEEDBACK_URL) {
-      try {
-        // 구글 Apps Script 는 CORS 응답을 주지 않아서 no-cors 로 보낸다. 응답 내용은 읽을 수 없고 연결 실패만 알 수 있다
-        await fetch(FEEDBACK_URL, { method: 'POST', mode: 'no-cors', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(item) });
-        item.sent = true;
-        result = 'sent';
-      } catch { result = 'fail'; }
-    }
+    const result = await sendToSheet(item);
+    item.sent = result === 'sent';
     keep(item);
     setBusy(false);
     setText('');

@@ -322,6 +322,16 @@ select.input { appearance: none; background: #fff url("data:image/svg+xml,%3Csvg
 .dev .dev-top .fbopen:hover { background: #F7CF62; }
 .dev .dev-top .flowlink { display: grid; place-items: center; height: 34px; border-radius: 8px; background: #323F4B; color: #E5E8EB; font-size: 12px; font-weight: 600; }
 .dev .dev-top .flowlink:hover { background: #3E4C59; }
+/* 색 시안 + 투표: 맨 위에 묶어 둔다 */
+.dev .dev-pal { display: flex; flex-direction: column; gap: 10px; padding: 12px; border-radius: 10px; background: #18212A; }
+.dev .dev-pal .seg { background: #0F161D; }
+.dev .vote { display: flex; flex-direction: column; gap: 6px; }
+.dev .vote input { height: 32px; border-radius: 8px; border: 0; background: #323F4B; color: #E5E8EB; padding: 0 10px; font-size: 12px; }
+.dev .vote input::placeholder { color: #8994A0; }
+.dev .vote-btn { height: 38px; background: var(--teal); color: #fff; font-size: 13px; font-weight: 700; }
+.dev .vote-btn:disabled { background: #283440; color: #99E2D4; cursor: default; }
+.dev .vote-note { font-size: 11px; line-height: 1.5; color: #99A3AE; }
+.dev .vote-note.warn { color: #F2C34B; }
 .devfab { display: none; }
 
 /* ---------- 의견 남기기 (앱 밖) ---------- */

@@ -4,7 +4,7 @@ import { PERSONAS, personaState } from './demo.js';
 import { clockHM, missing, t } from './i18n.js';
 import { Screen, TopBar, systemBack } from './ui.jsx';
 import { PROFILES } from './profiles.js';
-import Feedback from './feedback.jsx';
+import Feedback, { sendToSheet } from './feedback.jsx';
 import { PALETTES, START_VARS, applyPalette } from './devPalette.js';
 
 // screens/*.jsx 가 export default { 화면이름: 컴포넌트 } 를 내보내면 자동 등록된다
@@ -138,6 +138,48 @@ function Fold({ title, children }) {
 const short = (name) => name.split(' ').pop(); // 'A · 세이지 민트' → '민트'
 const SV_SHORT = { v0: '파스텔', v1: '밝은 바탕', b1: '점 격자', b2: '큰 원', b3: '아래 띠' };
 
+// 색 시안 투표: 지금 고른 시안(+ 시작 화면 바탕)에 한 표. 의견과 같은 구글 시트에 '투표' 줄로 쌓인다.
+// 시트 열은 그대로: 종류=투표, 내용=시안 이름, 화면=색 시안 투표, 화면 코드=vote:시안:바탕 #투표한 브라우저
+// 다시 투표하면 새 줄이 생기고 내용에 (다시 투표)가 붙는다. 같은 #번호는 마지막 줄만 세면 된다.
+const VOTE_KEY = 'curatio.vote';
+const readVote = () => { try { return JSON.parse(localStorage.getItem(VOTE_KEY) || 'null'); } catch { return null; } };
+function Vote({ pal, sv }) {
+  const [mine, setMine] = useState(readVote); // { pal, sv, label, voter, name }
+  const [name, setName] = useState(mine?.name || '');
+  const [busy, setBusy] = useState(false);
+  const [msg, setMsg] = useState('');
+  const palObj = PALETTES.find((x) => x.id === pal);
+  const label = palObj ? `${palObj.name}${sv ? ` · 시작 화면 ${SV_SHORT[sv] || sv}` : ''}` : '지금 · 청록';
+  const same = mine && mine.pal === pal && (mine.sv || '') === (sv || '');
+  const vote = async () => {
+    if (busy || same) return;
+    setBusy(true);
+    const voter = mine?.voter || Math.random().toString(36).slice(2, 8);
+    const st = getState();
+    const result = await sendToSheet({
+      at: new Date().toISOString(), type: '투표', text: mine ? `${label} (다시 투표)` : label, name: name.trim(),
+      screenLabel: '색 시안 투표', screen: `vote:${pal}${sv ? `:${sv}` : ''} #${voter}`,
+      locale: st.locale, os: st.os, user: st.account?.nickname || '', url: location.href, ua: navigator.userAgent,
+    });
+    if (result === 'fail') { setMsg('보내지 못했어요. 인터넷 연결을 확인하고 다시 눌러 주세요.'); setBusy(false); return; }
+    const next = { pal, sv, label, voter, name: name.trim() };
+    try { localStorage.setItem(VOTE_KEY, JSON.stringify(next)); } catch { /* 저장이 막힌 브라우저 */ }
+    setMine(next);
+    setMsg(result === 'local' ? '시트 주소가 없어 이 기기에만 저장했어요.' : '');
+    setBusy(false);
+  };
+  return (
+    <div className="vote">
+      <input value={name} onChange={(e) => setName(e.target.value)} placeholder="이름 (선택)" maxLength={40} aria-label="투표하는 사람 이름" />
+      <button className="vote-btn" onClick={vote} disabled={busy || same}>
+        {busy ? '보내는 중…' : same ? '✓ 이 시안에 투표했어요' : `🗳 「${palObj ? short(palObj.name) : '청록'}」에 투표하기`}
+      </button>
+      {mine && !same && <div className="vote-note">지금 내 표: {mine.label}. 누르면 이 시안으로 바뀌어요.</div>}
+      {msg && <div className="vote-note warn">{msg}</div>}
+    </div>
+  );
+}
+
 function DevPanel({ open }) {
   const s = useStore();
   const top = current();
@@ -156,6 +198,11 @@ function DevPanel({ open }) {
       <div className="dev-top">
         <button className="fbopen" onClick={() => window.dispatchEvent(new Event('curatio-feedback-open'))}>💬 의견 남기기</button>
         <a className="flowlink" href="/flow/" target="_blank" rel="noopener">🗺 화면 흐름도 보기 ↗</a>
+      </div>
+      <div className="dev-pal">
+        <Seg label="색 시안" value={pal} onPick={(k) => pick(k, '')} opts={[['now', '청록', '지금 색'], ...PALETTES.map((x) => [x.id, short(x.name), x.name])]} />
+        {palObj && <Seg label="시작 화면 바탕" value={sv || palObj.startVar} onPick={(k) => pick(pal, k)} opts={START_VARS.map(([k, label]) => [k, SV_SHORT[k] || label, label])} />}
+        <Vote pal={pal} sv={palObj ? sv || palObj.startVar : ''} />
       </div>
       <div className="dev-sum">
         <b>지금</b> {whoName} · {p.flag} {p.label} · {s.os === 'ios' ? 'iOS' : 'Android'} · {palObj ? short(palObj.name) : '청록'}
@@ -187,8 +234,6 @@ function DevPanel({ open }) {
       </div>
       <Seg label="언어 · 나라" value={s.locale} onPick={(k) => set({ locale: k })} opts={Object.entries(PROFILES).map(([k, x]) => [k, `${x.flag} ${x.label}`])} />
       <Seg label="기기" value={s.os} onPick={(k) => set({ os: k })} opts={[['ios', 'iOS'], ['android', 'Android']]} />
-      <Seg label="색 시안" value={pal} onPick={(k) => pick(k, '')} opts={[['now', '청록', '지금 색'], ...PALETTES.map((x) => [x.id, short(x.name), x.name])]} />
-      {palObj && <Seg label="시작 화면 바탕" value={sv || palObj.startVar} onPick={(k) => pick(pal, k)} opts={START_VARS.map(([k, label]) => [k, SV_SHORT[k] || label, label])} />}
       <Fold title={`상황 만들기${onCount ? ` (${onCount}개 켜짐)` : ''}`}>
         {SIMS.map(([k, label]) => (
           <button key={k} className="sw" role="switch" aria-checked={!!s.sim[k]} onClick={() => merge('sim', { [k]: !s.sim[k] })}>
