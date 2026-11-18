@@ -107,90 +107,98 @@ const DEMO = import.meta.env.DEV || (typeof location !== 'undefined' && new URLS
 if (import.meta.env.DEV && typeof window !== 'undefined') window.__dev = { go, reset, set, merge, loadState, resetAll, personaState, getState };
 
 // 테스트 전용. 실제 앱에는 들어가지 않는 패널.
+// 하나만 고르는 것: 칸 폭이 같은 한 줄
+function Seg({ label, opts, value, onPick }) {
+  return (
+    <div className="seg-row">
+      <h4>{label}</h4>
+      <div className="seg" role="radiogroup" aria-label={label} style={{ gridTemplateColumns: `repeat(${opts.length}, 1fr)` }}>
+        {opts.map(([k, text, title]) => <button key={k} role="radio" aria-checked={value === k} title={title} onClick={() => onPick(k)}>{text}</button>)}
+      </div>
+    </div>
+  );
+}
+
+// 가끔 쓰는 것: 접어 둔다
+function Fold({ title, children }) {
+  return <details className="fold"><summary>{title}</summary><div className="fold-body">{children}</div></details>;
+}
+
+const short = (name) => name.split(' ').pop(); // 'A · 세이지 민트' → '민트'
+const SV_SHORT = { v0: '파스텔', v1: '밝은 바탕', b1: '점 격자', b2: '큰 원', b3: '아래 띠' };
+
 function DevPanel({ open }) {
   const s = useStore();
   const top = current();
   const names = Object.keys(SCREENS);
+  const [who, setWho] = useState(''); // 마지막으로 불러온 사용자
+  const [pal, setPal] = useState('now'); // 색 시안 (컬러보드의 4안). 기본 색 · 출시 화면은 그대로
+  const [sv, setSv] = useState('');
+  const pick = (p, v) => { setPal(p); setSv(v); applyPalette(p === 'now' ? null : p, v); };
+  const palObj = PALETTES.find((x) => x.id === pal);
+  const curWho = s.account ? who : 'fresh';
+  const whoName = s.account ? s.account.nickname : '로그인 안 함';
+  const onCount = SIMS.filter(([k]) => s.sim[k]).length;
+  const p = PROFILES[s.locale];
   return (
     <aside className={`dev${open ? ' show' : ''}`} aria-label="개발 패널">
+      <div className="dev-sum">
+        <b>지금</b> {whoName} · {p.flag} {p.label} · {s.os === 'ios' ? 'iOS' : 'Android'} · {palObj ? short(palObj.name) : '청록'}
+        {onCount > 0 && <span className="dev-on"> · 상황 {onCount}개 켜짐</span>}
+      </div>
       <div>
-        <h4>지금 화면</h4>
-        <div className="now">{SCREENS[top.name]?.label || top.name} · {top.name}{top.params ? ` ${JSON.stringify(top.params)}` : ''}</div>
-        <select className="mt8" value="" onChange={(e) => e.target.value && go(e.target.value)} aria-label="화면으로 이동">
-          <option value="">화면으로 바로 가기…</option>
+        <h4>화면</h4>
+        <select value="" onChange={(e) => e.target.value && go(e.target.value)} aria-label="화면으로 이동">
+          <option value="">{SCREENS[top.name]?.label || top.name} · {top.name}{top.params ? ` ${JSON.stringify(top.params)}` : ''}</option>
           {names.map((n) => <option key={n} value={n}>{SCREENS[n].label ? `${SCREENS[n].label} · ${n}` : n}</option>)}
         </select>
       </div>
       <div>
         <h4>사용자</h4>
-        <div className="btns">
-          <button onClick={() => resetAll()}>🌱 처음 설치 (빈 상태)</button>
-          {PERSONAS.map((x) => <button key={x.id} data-persona={x.id} onClick={() => loadState(personaState(x.id, s.os))}>{x.label}</button>)}
+        <div className="who" role="radiogroup" aria-label="사용자">
+          {PERSONAS.map((x) => {
+            const [name, ...rest] = x.label.split(' · ');
+            return (
+              <button key={x.id} role="radio" aria-checked={curWho === x.id} data-persona={x.id} onClick={() => { setWho(x.id); loadState(personaState(x.id, s.os)); }}>
+                <span className="who-name">{name}</span><span className="who-desc">{rest.join(' · ')}</span>
+              </button>
+            );
+          })}
+          <button role="radio" aria-checked={curWho === 'fresh'} onClick={() => { setWho(''); resetAll(); }}>
+            <span className="who-name">처음 설치</span><span className="who-desc">빈 상태</span>
+          </button>
         </div>
-        <div className="tiny mt8" style={{ color: '#99A3AE' }}>{s.account ? `${s.account.nickname} · 기록 ${s.records.length}개` : '로그인 안 함'}</div>
+        {s.account && <div className="tiny mt8" style={{ color: '#99A3AE' }}>{s.account.nickname} · 기록 {s.records.length}개</div>}
       </div>
-      <div>
-        <h4>언어 · 나라</h4>
+      <Seg label="언어 · 나라" value={s.locale} onPick={(k) => set({ locale: k })} opts={Object.entries(PROFILES).map(([k, x]) => [k, `${x.flag} ${x.label}`])} />
+      <Seg label="기기" value={s.os} onPick={(k) => set({ os: k })} opts={[['ios', 'iOS'], ['android', 'Android']]} />
+      <Seg label="색 시안" value={pal} onPick={(k) => pick(k, '')} opts={[['now', '청록', '지금 색'], ...PALETTES.map((x) => [x.id, short(x.name), x.name])]} />
+      {palObj && <Seg label="시작 화면 바탕" value={sv || palObj.startVar} onPick={(k) => pick(pal, k)} opts={START_VARS.map(([k, label]) => [k, SV_SHORT[k] || label, label])} />}
+      <Fold title={`상황 만들기${onCount ? ` (${onCount}개 켜짐)` : ''}`}>
+        {SIMS.map(([k, label]) => (
+          <button key={k} className="sw" role="switch" aria-checked={!!s.sim[k]} onClick={() => merge('sim', { [k]: !s.sim[k] })}>
+            <span>{label}</span><i aria-hidden="true" />
+          </button>
+        ))}
+      </Fold>
+      <Fold title="알림 미리보기 (잠금 화면)">
         <div className="btns">
-          {Object.entries(PROFILES).map(([k, p]) => <button key={k} aria-pressed={s.locale === k} onClick={() => set({ locale: k })}>{p.flag} {p.label}</button>)}
+          <button onClick={() => go('lock', { kind: 'med' })}>복약 시간</button>
+          <button onClick={() => go('lock', { kind: 'reaction' })}>약 먹은 뒤 반응</button>
+          <button onClick={() => go('lock', { kind: 'checkin' })}>기분 체크</button>
+          <button onClick={() => go('lock', { kind: 'miss' })}>기록이 뜸할 때</button>
+          <button onClick={() => go('widget')}>홈 화면 위젯</button>
         </div>
-      </div>
-      <ColorPick />
-      <div>
-        <h4>기기</h4>
+      </Fold>
+      <Fold title="기록 비우기 · 이동">
         <div className="btns">
-          <button aria-pressed={s.os === 'ios'} onClick={() => set({ os: 'ios' })}>iOS</button>
-          <button aria-pressed={s.os === 'android'} onClick={() => set({ os: 'android' })}>Android</button>
-        </div>
-      </div>
-      <div>
-        <h4>상황 만들기</h4>
-        <div className="btns">
-          {SIMS.map(([k, label]) => <button key={k} aria-pressed={!!s.sim[k]} onClick={() => merge('sim', { [k]: !s.sim[k] })}>{label}</button>)}
           <button onClick={() => { const cut = new Date(); cut.setDate(cut.getDate() - 1); cut.setHours(0, 0, 0, 0); set((st) => ({ records: st.records.filter((r) => new Date(r.at) < cut) })); }}>최근 이틀 기록 비우기</button>
-        </div>
-      </div>
-      <div>
-        <h4>알림 미리보기 (잠금 화면)</h4>
-        <div className="btns">
-          <button onClick={() => go('lock', { kind: 'med' })}>💊 복약 시간</button>
-          <button onClick={() => go('lock', { kind: 'reaction' })}>🩺 약 먹은 뒤 반응</button>
-          <button onClick={() => go('lock', { kind: 'checkin' })}>🙂 기분 체크</button>
-          <button onClick={() => go('lock', { kind: 'miss' })}>🥺 기록이 뜸할 때</button>
-          <button onClick={() => go('widget')}>🔲 홈 화면 위젯</button>
-        </div>
-      </div>
-      <div>
-        <h4>이동</h4>
-        <div className="btns">
           <button onClick={systemBack}>◀ 뒤로</button>
           <button onClick={() => reset(getState().account ? 'home' : 'start')}>⌂ 처음 화면</button>
         </div>
-      </div>
+      </Fold>
       {import.meta.env.DEV && s.locale !== 'ko' && <MissingI18n />}
     </aside>
-  );
-}
-
-// 색 시안 (컬러보드의 4안). 고르면 앱 전체가 그 색으로 바뀐다. 기본 색 · 출시 화면은 그대로
-function ColorPick() {
-  const [pal, setPal] = useState('now');
-  const [sv, setSv] = useState('');
-  const pick = (p, v) => { setPal(p); setSv(v); applyPalette(p === 'now' ? null : p, v); };
-  const def = PALETTES.find((x) => x.id === pal)?.startVar;
-  return (
-    <div>
-      <h4>색 시안</h4>
-      <div className="btns">
-        <button aria-pressed={pal === 'now'} onClick={() => pick('now', '')}>지금 (청록)</button>
-        {PALETTES.map((p) => <button key={p.id} aria-pressed={pal === p.id} onClick={() => pick(p.id, '')}>{p.name}</button>)}
-      </div>
-      {pal !== 'now' && (
-        <div className="btns mt8">
-          {START_VARS.map(([k, label]) => <button key={k} aria-pressed={(sv || def) === k} onClick={() => pick(pal, k)}>시작 화면 {label}</button>)}
-        </div>
-      )}
-    </div>
   );
 }
 
