@@ -4,6 +4,7 @@ import { PERSONAS, personaState } from './demo.js';
 import { clockHM, missing, t } from './i18n.js';
 import { Screen, TopBar, systemBack } from './ui.jsx';
 import { PROFILES } from './profiles.js';
+import { PALETTES, START_VARS, applyPalette } from './devPalette.js';
 
 // screens/*.jsx 가 export default { 화면이름: 컴포넌트 } 를 내보내면 자동 등록된다
 const mods = import.meta.glob('./screens/*.jsx', { eager: true });
@@ -134,6 +135,7 @@ function DevPanel({ open }) {
           {Object.entries(PROFILES).map(([k, p]) => <button key={k} aria-pressed={s.locale === k} onClick={() => set({ locale: k })}>{p.flag} {p.label}</button>)}
         </div>
       </div>
+      <ColorPick />
       <div>
         <h4>기기</h4>
         <div className="btns">
@@ -167,6 +169,28 @@ function DevPanel({ open }) {
       </div>
       {import.meta.env.DEV && s.locale !== 'ko' && <MissingI18n />}
     </aside>
+  );
+}
+
+// 색 시안 (컬러보드의 4안). 고르면 앱 전체가 그 색으로 바뀐다. 기본 색 · 출시 화면은 그대로
+function ColorPick() {
+  const [pal, setPal] = useState('now');
+  const [sv, setSv] = useState('');
+  const pick = (p, v) => { setPal(p); setSv(v); applyPalette(p === 'now' ? null : p, v); };
+  const def = PALETTES.find((x) => x.id === pal)?.startVar;
+  return (
+    <div>
+      <h4>색 시안</h4>
+      <div className="btns">
+        <button aria-pressed={pal === 'now'} onClick={() => pick('now', '')}>지금 (청록)</button>
+        {PALETTES.map((p) => <button key={p.id} aria-pressed={pal === p.id} onClick={() => pick(p.id, '')}>{p.name}</button>)}
+      </div>
+      {pal !== 'now' && (
+        <div className="btns mt8">
+          {START_VARS.map(([k, label]) => <button key={k} aria-pressed={(sv || def) === k} onClick={() => pick(pal, k)}>시작 화면 {label}</button>)}
+        </div>
+      )}
+    </div>
   );
 }
 
