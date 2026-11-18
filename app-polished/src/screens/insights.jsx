@@ -2,7 +2,7 @@
 import { useState } from 'react';
 import { go, merge, reset, useStore } from '../store.js';
 import { fmtDuration, fmtList, fmtMD, fmtRange, fmtWeekday, fmtYM, nb, paren, sep, t } from '../i18n.js';
-import { BASE_MOODS, DRUGS, addDays, analyze, dayKey, drugKind, fromKey, isDip, isDipMoment, monthGrid, recordDays, suggestionFor, surveyCheck, visitSummary, weekDays } from '../logic.js';
+import { BASE_MOODS, DRUGS, addDays, analyze, CMP_MIN, dayKey, drugKind, fromKey, isDip, isDipMoment, monthGrid, recordDays, suggestionFor, surveyCheck, visitSummary, weekDays } from '../logic.js';
 import { AppHeader, Btn, Chip, Icon, Screen, TopBar, shareText } from '../ui.jsx';
 import { getState } from '../store.js';
 import { profile } from '../profiles.js';
@@ -11,6 +11,9 @@ import { HistoryLock, fullHistory, geneStatus, isChildKit, isOldDay } from './me
 import { LEVELS, geneHighSymptoms } from '../gene.js';
 import './insights.css';
 
+const rangeMemo = { v: 7 };
+// 붙인 대화 둘째 줄: 제목(첫 대답)을 또 쓰지 않고 '오늘 알아차린 것'의 나머지(때 · 마음 · 몸)를 잇는다
+const talkBody = (r) => (r.notes || []).filter((x) => x !== r.summary).join(sep()) || r.text;
 const RANGES = [{ v: 7, ko: '최근 7일', per: '지난 7일' }, { v: 30, ko: '최근 30일', per: '지난 30일' }, { v: null, ko: '전체 기간', per: '전체 기간' }];
 // 기본 5개 다음은 app.css 에 있는 보조 색 (불안·졸림·설렘·무기력 순서로 쓰임)
 const MOOD_COLORS = ['#D9EFEA', '#A9DCD1', '#5DB8A6', '#0B7F70', '#0A4F46', '#F2C34B', '#E98C8C', '#7C5CFC', '#2E66C0'];
@@ -53,7 +56,9 @@ const wdLong = (wd) => fmtWeekday(addDays(fromKey('2026-11-01'), wd), 'long'); /
 
 function Insights() {
   const s = useStore();
-  const [range, setRange] = useState(7);
+  // 달력 날짜 → 기록 → 뒤로 와도 고른 기간이 남게 (ponytail: 모듈 변수)
+  const [range, setRangeRaw] = useState(rangeMemo.v);
+  const setRange = (v) => { rangeMemo.v = v; setRangeRaw(v); };
   const a = analyze(s, range);
   const r = RANGES.find((x) => x.v === range);
   // 전체 기간은 플랜이 있을 때만. 단, 30일이 지난 기록이 아직 없으면 전체 = 최근 기록이라 잠그지 않는다
@@ -109,7 +114,8 @@ function Insights() {
             {canGuess(a) && <GuessCard a={a} guess={s.guess?.crash} />}
             {(!canGuess(a) || s.guess?.crash) && <>
             <div className="rowx g8" style={{ alignItems: 'stretch' }}>
-              {!(canGuess(a) && s.guess?.crash) && ( // 맞혀 보기에 답했으면 위 카드가 같은 숫자를 보여 준다
+              {/* 값이 없으면('—') 칸을 숨긴다: 바로 아래 '아직 몰라요' 카드가 왜 없는지 말해 준다 */}
+              {!(canGuess(a) && s.guess?.crash) && a.crash.length > 0 && ( // 맞혀 보기에 답했으면 위 카드가 같은 숫자를 보여 준다
               <div className="stat2">
                 <span className="small">{t('약 먹고 처지기까지')}</span>
                 <span className="big">{crashSpan(a)}</span>
@@ -128,6 +134,7 @@ function Insights() {
             <WindowCard a={a} s={s} />
             <SleepCard a={a} />
             <MedCard a={a} />
+            <WatchCard a={a} />
             {s.survey.done && <SurveyCard s={s} range={range || 3650} />}
           </>
         )}
@@ -148,8 +155,9 @@ Insights.label = '기록 · 나의 변화';
 // ---------- 먼저 맞혀 보기 (알아차림) ----------
 // 숫자를 바로 보여 주지 않고, 내 느낌을 한 번 누르게 한 뒤 내 기록과 나란히 보여 준다. 대화 없이 한 번 누르면 끝.
 // ponytail: 질문은 '약 먹고 처지기까지' 하나. 다른 패턴(놓친 요일 · 잠 → 미루기)도 같은 틀로 늘릴 수 있다
-// 선택지는 약 종류의 효과 시간(DRUGS.end)에 맞춘다: 속효형 1 · 2 · 3시간, 콘서타 4 · 6 · 9시간. '잘 모르겠어요'도 답으로 받는다
-const guessHours = (a) => { const end = DRUGS[drugKind(a.crashMed)]?.end || 12; return [...new Set([0.3, 0.5, 0.75].map((f) => Math.max(1, Math.round(end * f))))]; };
+// 선택지는 약 종류의 효과 시간(DRUGS.end)에 맞춘다: 속효형 1 · 2 · 3시간, 콘서타 4 · 7 · 10시간. '잘 모르겠어요'도 답으로 받는다
+// (0.75 까지면 콘서타가 9시간에서 끝나, 약효가 줄 때 묻기로 모이는 10시간 안팎이 선택지에 없었다)
+const guessHours = (a) => { const end = DRUGS[drugKind(a.crashMed)]?.end || 12; return [...new Set([0.35, 0.6, 0.85].map((f) => Math.max(1, Math.round(end * f))))]; };
 const canGuess = (a) => a.avgCrashH != null && a.crash.length >= 3;
 function GuessCard({ a, guess }) {
   const med = medLabel(a);
@@ -216,7 +224,7 @@ function VisitReport() {
   const talks = s.records.filter((r) => r.report && r.source === 'chat' && new Date(r.at) >= since);
   const title = t('진료 준비 리포트');
   const share = async () => {
-    const text = [title, ...rows.map((r) => `${r.k}: ${flat(r)}${r.n ? paren(r.n) : ''}`), '', t('의사에게 물어볼 것'), ...qs.map((q) => `- ${q}`), ...(talks.length ? ['', t('붙인 대화'), ...talks.map((r) => `- ${fmtMD(new Date(r.at))} ${chatTitle(r)}: ${r.summary || r.text}`)] : [])].join('\n');
+    const text = [title, ...rows.map((r) => `${r.k}: ${flat(r)}${r.n ? paren(r.n) : ''}`), '', t('의사에게 물어볼 것'), ...qs.map((q) => `- ${q}`), ...(talks.length ? ['', t('붙인 대화'), ...talks.map((r) => `- ${fmtMD(new Date(r.at))} ${chatTitle(r)}: ${talkBody(r)}`)] : [])].join('\n');
     shareText(title, text);
   };
   return (
@@ -251,7 +259,7 @@ function VisitReport() {
                   {talks.map((r) => (
                     <button key={r.id} type="button" className="col g4" style={{ textAlign: 'left' }} onClick={() => go('aiSummary', { id: r.id })}>
                       <span className="small">{fmtMD(new Date(r.at))}{sep()}{chatTitle(r)}</span>
-                      <span>{r.summary || r.text}</span>
+                      <span>{talkBody(r)}</span>
                     </button>
                   ))}
                 </div>
@@ -274,7 +282,7 @@ function CrashCard({ a }) {
         {/* 글로만 처짐을 남겼으면, 왜 계산이 안 되는지부터 말한다 (글은 시각을 알 수 없다) */}
         <span className="small">{a.records.some((r) => isDip(r) && !isDipMoment(r))
           ? t('글로 쓴 기록은 처진 시각을 알 수 없어요. 처질 때 바로 기분을 눌러 주세요.')
-          : t("약 먹은 날 '지침' · '힘듦' · '머리가 멍해요'를 남기면 걸린 시간을 계산해 드려요. 기록 대화로 남겨도 돼요.")}</span>
+          : t("약효가 줄어드는 때 홈에서 지금 기분을 한 번 물어볼게요. 그때 '지침' · '힘듦'을 누르면 걸린 시간이 보여요.")}</span>
       </div>
     );
   }
@@ -318,6 +326,12 @@ function CrashCard({ a }) {
       {vals.length >= 2 && Math.max(...vals.map((b) => b.h)) - fastest.h >= 1 / 6 && <span className="small">{byWeekday
         ? t('가장 빨랐던 요일은 {w}이에요 · 평균 {d}', { w: fastest.long, d: fmtDuration(fastest.h) })
         : t('가장 빨랐던 날은 {w}이에요 · {d}', { w: fastest.long, d: fmtDuration(fastest.h) })}</span>}
+      {/* 약효가 끝나고 한참 뒤 처진 기록은 빼고 셌다고 말하고, 시각을 바로 고칠 수 있게 (밤에 몰아 남긴 기록일 수 있다) */}
+      {a.lateDips?.length > 0 && (
+        <button type="button" className="link small" style={{ alignSelf: 'flex-start', textAlign: 'left' }} onClick={() => go('records', { day: a.lateDips.at(-1).day, fixId: a.lateDips.at(-1).id })}>
+          {t('약효가 끝난 뒤 시각의 처진 기록 {n}개는 빼고 셌어요. 낮 일이었다면 시각을 고쳐 주세요', { n: a.lateDips.length })}
+        </button>
+      )}
     </div>
   );
 }
@@ -451,10 +465,37 @@ const tooEarly = (sides) => {
   return n ? t('아직 판단하기 일러요 · {side}이 {n}일뿐이에요', { side, n }) : t('아직 판단하기 일러요 · {side} 기록이 없어요', { side });
 };
 
+// 아직 이른 비교(한쪽이 CMP_MIN 일 미만)를 막대 카드 여러 장 대신 한 장에 한 줄씩.
+// 7일째 화면이 '판단하기 일러요' 카드로 채워져 끝 인상이 '아직 모름'이 되지 않게. 몇 일 더 모이면 보이는지만 말한다
+function WatchCard({ a }) {
+  const med = medLabel(a);
+  const short = (sides) => { const [side, n] = [...sides].sort((x, y) => x[1] - y[1])[0]; return n ? t('{side}이 아직 {n}일이에요', { side, n }) : t('{side} 기록이 아직 없어요', { side }); };
+  const rows = [
+    a.sleep.lack && a.sleep.verdict === 'early' && [t('잠과 미루기'), short([[t('잠이 부족했던 날'), a.sleep.lack], [t('잘 잔 날'), a.sleep.well]])],
+    a.med.on && a.med.verdict === 'early' && [t('{med} 먹은 날과 안 먹은 날', { med }), short([[t('{med} 먹은 날', { med }), a.med.on], [t('안 먹은 날'), a.med.off]])],
+  ].filter(Boolean);
+  if (!rows.length) return null;
+  return (
+    <div className="icard">
+      <div className="col g4">
+        <span className="ttl">{t('더 모이면 비교해 드릴 것')}</span>
+        <span className="small">{t('양쪽이 {n}일씩 모이면 차이를 보여 드려요', { n: CMP_MIN })}</span>
+      </div>
+      {rows.map(([k, v]) => (
+        <span key={k} className="col g4">
+          <span className="b" style={{ fontSize: 15, lineHeight: '23px', letterSpacing: '-0.02em' }}>{k}</span>
+          <span className="small">{v}</span>
+        </span>
+      ))}
+    </div>
+  );
+}
+
 function SleepCard({ a }) {
   const { lack, lackProc, well, wellProc } = a.sleep;
   if (!lack) return null;
   const v = a.sleep.verdict;
+  if (v === 'early') return null; // 아직 이른 비교는 WatchCard 한 장에 한 줄로
   return (
     <div className="icard">
       <div className="col g4">
@@ -471,6 +512,7 @@ function MedCard({ a }) {
   const { on, onLow, off, offLow } = a.med;
   if (!on) return null;
   const v = a.med.verdict; // 한쪽이 CMP_MIN(4)일 미만이면 결론 내지 않는다
+  if (v === 'early') return null; // 아직 이른 비교는 WatchCard 한 장에 한 줄로
   // 여러 약이면 기준 약(바로 듣는 약) 먹은 날로 나눈다: '콘서타 먹은 날 vs 안 먹은 날'
   const med = medLabel(a);
   const miss = missLine(a);
@@ -483,12 +525,15 @@ function MedCard({ a }) {
       <Ratio label={t('{med} 먹은 날', { med })} n={onLow} of={on} />
       <Ratio label={t('안 먹은 날')} n={offLow} of={off} />
       {miss && <span className="small b" style={{ color: 'var(--ink2)' }}>{miss}</span>}
+      {/* 건너뛴 평일(그날 컨디션 때문에 안 먹은 날)이 섞이면 '약 때문에 처진다'로 읽히기 쉬워서 몇 일인지 밝힌다 */}
+      {a.med.offSkip > 0 && <span className="small">{t('안 먹은 {n}일 중 {k}일은 건너뛰기로 남긴 날이에요', { n: off, k: a.med.offSkip })}</span>}
       <span className="tiny">{t('안 먹은 날에는 복용 예정이 없던 날도 들어가요')}</span>
     </div>
   );
 }
 
-const CHECK_BADGE = { confirmed: ['teal', '기록에서도 보여요'], watching: ['orange', '지켜보는 중'], none: ['', '안 보였어요'] };
+// 0번은 '틀렸다'가 아니라 '아직 남긴 게 없다'. 어디서 남기면 모이는지(how)를 같이 알려 준다
+const CHECK_BADGE = { confirmed: ['teal', '기록에서도 보여요'], watching: ['orange', '지켜보는 중'], none: ['', '아직 기록 없음'] };
 function SurveyCard({ s, range }) {
   const items = surveyCheck(s, range);
   return (
@@ -499,7 +544,7 @@ function SurveyCard({ s, range }) {
       </div>
       {items.map((x, i) => {
         const [tone, label] = CHECK_BADGE[x.status];
-        const desc = x.status === 'none' ? t('이번 기록에서는 보이지 않았어요')
+        const desc = x.status === 'none' ? t(x.how)
           : i === 0 && x.status === 'confirmed' ? t('기록한 {of}일 중 {n}일에 미루기를 남겼어요', { of: x.of, n: x.n })
             : x.status === 'confirmed' ? t('{n}번 기록됐어요', { n: x.n }) : t('아직 {n}번이에요. 조금 더 지켜볼게요', { n: x.n });
         return (

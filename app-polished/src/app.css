@@ -279,31 +279,49 @@ select.input { appearance: none; background: #fff url("data:image/svg+xml,%3Csvg
 .week .future { opacity: .45; }
 
 /* ---------- 테스트 패널 (앱 밖) ---------- */
-.dev { width: 340px; max-height: 844px; overflow-y: auto; flex: none; background: #fff; color: var(--ink); border: 1px solid var(--line); border-radius: 16px; font-size: 14px; line-height: 20px; display: flex; flex-direction: column; letter-spacing: -0.01em; box-shadow: 0 10px 30px rgba(0,0,0,.08); }
-.dev header { padding: 16px 18px 14px; border-bottom: 1px solid var(--line); display: flex; flex-direction: column; gap: 2px; }
-.dev header strong { font-size: 16px; font-weight: 700; }
-.dev header span { font-size: 13px; color: var(--muted); }
-.dev section, .dev details { padding: 14px 18px; border-bottom: 1px solid var(--line); display: flex; flex-direction: column; gap: 8px; }
-.dev section:last-child { border-bottom: 0; }
-.dev h4 { margin: 0; font-size: 14px; font-weight: 700; color: var(--ink); display: flex; align-items: baseline; gap: 6px; flex-wrap: wrap; }
-.dev h4 small { font-size: 12px; font-weight: 500; color: var(--muted); }
+.dev { width: 300px; max-height: 844px; overflow-y: auto; flex: none; background: #1F2933; color: #E5E8EB; border-radius: 16px; padding: 16px; font-size: 13px; display: flex; flex-direction: column; gap: 14px; letter-spacing: 0; }
+.dev h4 { margin: 0 0 6px; font-size: 12px; color: #99A3AE; font-weight: 600; }
 .dev .btns { display: flex; flex-wrap: wrap; gap: 6px; }
-.dev button { min-height: 36px; padding: 6px 12px; border-radius: 10px; background: var(--fill); color: var(--ink2); font-size: 14px; font-weight: 500; border: 1px solid transparent; }
-.dev button:hover { background: var(--line); }
-.dev button:disabled { opacity: .45; cursor: default; }
-.dev button[aria-pressed='true'] { background: var(--teal); color: #fff; font-weight: 600; }
-.dev button[aria-pressed='true']::before { content: '✓ '; }
-.dev .list { display: flex; flex-direction: column; gap: 6px; }
-.dev .list button { display: flex; flex-direction: column; align-items: flex-start; gap: 1px; width: 100%; padding: 8px 12px; text-align: left; background: #fff; border-color: var(--line); }
-.dev .list button:hover { background: var(--soft); border-color: var(--line2); }
-.dev .list b { font-size: 14px; font-weight: 600; color: var(--ink); }
-.dev .list span { font-size: 13px; color: var(--muted); }
-.dev select { width: 100%; height: 40px; border-radius: 10px; background: #fff; color: var(--ink); border: 1px solid var(--line2); padding: 0 10px; font-size: 14px; }
-.dev .now { display: flex; flex-direction: column; gap: 2px; padding: 10px 12px; border-radius: 10px; background: var(--teal-soft); }
-.dev .now b { font-size: 15px; font-weight: 700; color: var(--teal-ink); }
-.dev .now code { font-family: ui-monospace, Menlo, monospace; font-size: 12px; color: var(--ink3); word-break: break-all; letter-spacing: 0; }
-.dev .who { font-size: 13px; color: var(--ink3); }
-.dev .who b { color: var(--ink); font-weight: 600; }
+.dev button { height: 30px; padding: 0 10px; border-radius: 8px; background: #323F4B; color: #E5E8EB; font-size: 12px; }
+.dev button[aria-pressed='true'] { background: var(--teal); color: #fff; }
+.dev select { width: 100%; height: 32px; border-radius: 8px; background: #323F4B; color: #E5E8EB; border: 0; padding: 0 8px; font-size: 12px; }
+.dev .now { font-size: 12px; color: #99E2D4; }
+.dev { scrollbar-width: thin; scrollbar-color: #4A5866 transparent; }
+.dev-sum { font-size: 12px; line-height: 1.5; color: #E5E8EB; padding: 8px 10px; background: #18212A; border-radius: 8px; }
+.dev-sum b { color: #99E2D4; font-weight: 600; margin-right: 2px; }
+.dev-on { color: #F2C34B; }
+/* 하나만 고르는 것 */
+.dev .seg { display: grid; gap: 2px; padding: 2px; background: #18212A; border-radius: 9px; }
+.dev .seg button { height: 28px; padding: 0 2px; border-radius: 7px; background: transparent; color: #B8C0C8; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.dev .seg button[aria-checked='true'] { background: var(--teal); color: #fff; font-weight: 600; }
+/* 사용자: 왼쪽 정렬 2줄 목록 + 선택 점 */
+.dev .who { display: flex; flex-direction: column; gap: 2px; }
+.dev .who button { height: auto; display: grid; grid-template-columns: 14px 1fr; column-gap: 8px; align-items: baseline; text-align: left; padding: 7px 10px; background: transparent; }
+.dev .who button::before { content: ''; grid-row: span 2; align-self: center; width: 10px; height: 10px; border-radius: 50%; border: 1.5px solid #66737F; }
+.dev .who button:hover { background: #283440; }
+.dev .who button[aria-checked='true'] { background: #283440; }
+.dev .who button[aria-checked='true']::before { border-color: var(--teal); background: var(--teal); box-shadow: inset 0 0 0 2px #283440; }
+.dev .who-name { font-size: 13px; font-weight: 600; color: #F2F4F6; }
+.dev .who-desc { font-size: 11px; color: #99A3AE; }
+/* 접어 두는 것 */
+.dev .fold { border-top: 1px solid #323F4B; padding-top: 10px; }
+.dev .fold summary { font-size: 12px; color: #99A3AE; font-weight: 600; cursor: pointer; list-style: none; }
+.dev .fold summary::-webkit-details-marker { display: none; }
+.dev .fold summary::before { content: '▸'; display: inline-block; width: 14px; transition: transform .15s; }
+.dev .fold[open] summary::before { transform: rotate(90deg); }
+.dev .fold-body { margin-top: 8px; display: flex; flex-direction: column; gap: 2px; }
+/* 켜고 끄는 것: 스위치 */
+.dev .sw { height: 34px; display: flex; justify-content: space-between; align-items: center; background: transparent; padding: 0 4px; text-align: left; }
+.dev .sw i { flex: none; width: 30px; height: 18px; border-radius: 9px; background: #4A5866; position: relative; transition: background .15s; }
+.dev .sw i::after { content: ''; position: absolute; left: 2px; top: 2px; width: 14px; height: 14px; border-radius: 50%; background: #fff; transition: transform .15s; }
+.dev .sw[aria-checked='true'] i { background: var(--teal); }
+.dev .sw[aria-checked='true'] i::after { transform: translateX(12px); }
+/* 배포 주소에서 쓰는 것: 의견 남기기 · 화면 흐름도 */
+.dev .dev-top { display: flex; flex-direction: column; gap: 6px; }
+.dev .dev-top .fbopen { height: 40px; background: var(--yellow); color: var(--ink); font-size: 14px; font-weight: 700; }
+.dev .dev-top .fbopen:hover { background: #F7CF62; }
+.dev .dev-top .flowlink { display: grid; place-items: center; height: 34px; border-radius: 8px; background: #323F4B; color: #E5E8EB; font-size: 12px; font-weight: 600; }
+.dev .dev-top .flowlink:hover { background: #3E4C59; }
 .devfab { display: none; }
 
 /* ---------- 의견 남기기 (앱 밖) ---------- */
@@ -311,10 +329,6 @@ select.input { appearance: none; background: #fff url("data:image/svg+xml,%3Csvg
 .fbfab { position: fixed; right: 24px; bottom: 24px; z-index: 101; display: flex; align-items: center; gap: 8px; height: 56px; padding: 0 24px; border-radius: 28px; background: var(--yellow); color: var(--ink); font-size: 17px; font-weight: 700; box-shadow: 0 0 0 4px rgba(242,195,75,.3), 0 8px 24px rgba(0,0,0,.25); }
 .fbfab:hover { background: #F7CF62; }
 .fbfab .short { display: none; }
-.dev header .fbopen { margin-top: 10px; width: 100%; min-height: 44px; background: var(--yellow); color: var(--ink); font-size: 15px; font-weight: 700; }
-.dev header .fbopen:hover { background: #F7CF62; }
-.dev header .flowlink { margin-top: 6px; display: grid; place-items: center; min-height: 40px; border-radius: 10px; background: var(--fill); color: var(--ink2); font-size: 14px; font-weight: 600; }
-.dev header .flowlink:hover { background: var(--line); }
 .fbfab[aria-pressed='true'] { background: var(--ink); color: #fff; box-shadow: 0 0 0 4px rgba(25,31,40,.2), 0 8px 24px rgba(0,0,0,.25); }
 /* 고르는 동안: 폰 화면 위 커서가 말풍선으로 바뀐다. 끝(꼬리)이 누르는 지점 */
 body.fb-picking .phone .viewport, body.fb-picking .phone .viewport * { cursor: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='34' height='34' viewBox='0 0 34 34'><path d='M5 2h25a3 3 0 0 1 3 3v15a3 3 0 0 1-3 3H14l-11 9 2-9a3 3 0 0 1-3-3V5a3 3 0 0 1 3-3z' fill='%23F2C34B' stroke='%23191F28' stroke-width='1.6' stroke-linejoin='round'/><circle cx='11' cy='12.5' r='1.9' fill='%23191F28'/><circle cx='17.5' cy='12.5' r='1.9' fill='%23191F28'/><circle cx='24' cy='12.5' r='1.9' fill='%23191F28'/></svg>") 3 32, crosshair !important; }

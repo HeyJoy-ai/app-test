@@ -3,9 +3,9 @@ import { useEffect, useRef } from 'react';
 import { back, current, getState, go, reset, toast, useStore } from './store.js';
 import { fmtWeekday, joinTime, splitTime, t } from './i18n.js';
 import { profile } from './profiles.js';
-import { BASE_MOODS, MOODS, dayKey, isToday, medOn, moodById, moodOn, weekDays } from './logic.js';
+import { BASE_MOODS, MOODS, dayKey, isToday, medOn, moodById, moodOn, lastDays, weekDays } from './logic.js';
 
-export const img = (name) => `/assets/${name}.png`;
+export const img = (name) => `/assets/${name}.svg`;
 
 // 리포트 '공유 · 저장': 공유 창이 있으면 공유, 없으면(데스크톱 · 일부 웹뷰) 내용을 복사하고 토스트에서 PDF 저장(인쇄)을 고를 수 있게
 export async function shareText(title, text) {
@@ -274,10 +274,24 @@ export function TimeWheel({ value, onChange }) {
 }
 
 // ---------- 겹쳐 뜨는 것 ----------
+// 연타 보호: 창이 뜬 직후 두 번째 탭이 배경에 떨어져 창이 말없이 닫히거나,
+// 창이 닫힌 직후 두 번째 탭이 그 아래(탭 바 등)를 누르지 않게 한다
+let swallowUntil = 0;
+if (typeof document !== 'undefined') {
+  document.addEventListener('click', (e) => { if (Date.now() < swallowUntil) { e.stopPropagation(); e.preventDefault(); } }, true);
+}
+function useTapGuard() {
+  const born = useRef(Date.now());
+  // 뜰 때(두 번째 탭이 창 안 버튼 · 배경에 떨어지지 않게)와 닫힐 때(그 아래를 누르지 않게) 잠깐 탭을 받지 않는다
+  useEffect(() => { swallowUntil = Date.now() + 350; return () => { swallowUntil = Date.now() + 350; }; }, []);
+  return (fn) => () => { if (Date.now() - born.current > 400) fn?.(); };
+}
+
 export function Sheet({ onClose, children, label }) {
   useBackHandler(onClose);
+  const guard = useTapGuard();
   return (
-    <div className="backdrop" onClick={onClose} role="dialog" aria-modal="true" aria-label={label}>
+    <div className="backdrop" onClick={guard(onClose)} role="dialog" aria-modal="true" aria-label={label}>
       <div className="sheet" onClick={(e) => e.stopPropagation()}>
         <div className="handle" />
         {children}
@@ -288,8 +302,9 @@ export function Sheet({ onClose, children, label }) {
 // actions: [{ label, kind, run }]
 export function Dialog({ title, desc, actions, onClose, children }) {
   useBackHandler(onClose);
+  const guard = useTapGuard();
   return (
-    <div className="backdrop" onClick={onClose} role="alertdialog" aria-modal="true" aria-label={title}>
+    <div className="backdrop" onClick={guard(onClose)} role="alertdialog" aria-modal="true" aria-label={title}>
       <div className="dialog" onClick={(e) => e.stopPropagation()}>
         <span className="t">{title}</span>
         {desc && <span className="d">{desc}</span>}
@@ -329,12 +344,12 @@ export const Spinner = () => <span className="spinner" role="status" aria-label=
 
 // ---------- 주간 날짜 줄 ----------
 // 하루마다 그날 기분 얼굴과 복약 여부를 기록에서 계산해 보여준다
-export function WeekStrip({ offset = 0, selected, onSelect, showMeds = true }) {
+export function WeekStrip({ offset = 0, selected, onSelect, showMeds = true, recent = false }) {
   const s = useStore();
   const today = dayKey();
   return (
     <div className="week">
-      {weekDays(offset).map((d) => {
+      {(recent ? lastDays(offset) : weekDays(offset)).map((d) => {
         const k = dayKey(d);
         const mood = moodById(moodOn(s, k));
         const took = !!medOn(s, k);

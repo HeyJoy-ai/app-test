@@ -1,12 +1,12 @@
 // 복약: 약 등록 · 수정 (medEdit), 약효 흐름과 반응 기록 (medFlow), 잠금 화면 알림 (lock)
 import { useEffect, useMemo, useState } from 'react';
-import { Area, CartesianGrid, ComposedChart, Line, ReferenceDot, ReferenceLine, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts';
+import { Area, CartesianGrid, ComposedChart, Line, ReferenceArea, ReferenceDot, ReferenceLine, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts';
 import { addRecord, back, getState, go, replace, set, setMeds, toast, useStore } from '../store.js';
 import { clockHM, fmtDuration, fmtMDWLong, fmtTime, fmtWeekday, nb, sep, sinceDose, t } from '../i18n.js';
-import { withUnit, BASE_MOODS, DOSES, awayDays, MAX_MEDS, SIDE_EFFECTS, addDays, dayKey, medsOf, DRUGS, doseCurve, drugKind, effectLabel, fromKey, hoursBetween, isMedDay, lastOf, moodById, nextDose, phaseNow, recordsOn } from '../logic.js';
+import { atTime, withUnit, BASE_MOODS, DOSES, awayDays, MAX_MEDS, SIDE_EFFECTS, addDays, dayKey, medsOf, DRUGS, doseCurve, drugKind, fadeWindow, effectLabel, fromKey, hoursBetween, isMedDay, lastOf, moodById, nextDose, phaseNow, recordsOn } from '../logic.js';
 import { profile } from '../profiles.js';
 import { Btn, Chip, Dialog, Field, Icon, MoodPicker, Screen, Sheet, TimeWheel, TopBar, img, toggle } from '../ui.jsx';
-import { useTakeMed } from './home.jsx';
+import { takeMedOn, useTakeMed } from './home.jsx';
 
 const medShort = (m) => `${(m?.name || '').split('(')[0].trim()} ${m?.dose || ''}`.trim();
 
@@ -19,7 +19,8 @@ function MedEdit({ params }) {
   const editing = i < list.length;
   const adding = !editing && list.length > 0; // 함께 먹는 약 추가
   // 새 약은 매일 먹는 걸로 시작한다 (주말에 쉬는 처방이면 요일을 끄면 된다)
-  const [init] = useState(list[i] || { name: '', dose: '', time: adding ? '20:00' : s.survey.medTime || '08:00', days: [0, 1, 2, 3, 4, 5, 6] });
+  // params.name: 홈 '어떤 약을 드세요?'에서 고른 약 (용량만 고르면 끝나게)
+  const [init] = useState(list[i] || { name: params?.name || '', dose: '', time: adding ? '20:00' : s.survey.medTime || '08:00', days: [0, 1, 2, 3, 4, 5, 6] });
   const [f, setF] = useState(init);
   const [leave, setLeave] = useState(null); // 저장 안 한 채 다른 약으로 넘어가거나({ i }) 뒤로 가려 할 때({ back: true })
   const dirty = JSON.stringify(f) !== JSON.stringify(init);
@@ -28,6 +29,13 @@ function MedEdit({ params }) {
   const known = meds.find((m) => m.name === f.name);
   // 목록에 없는 약(직접 입력)으로 저장돼 있으면 처음부터 직접 입력 칸을 연다
   const [custom, setCustom] = useState(!!f.name && !known);
+  const [q, setQ] = useState(null); // 약이 많은 나라: 약 고르기 시트 (null = 닫힘, 문자열 = 검색어)
+  const hit = (m) => m.name.toLowerCase().includes((q || '').trim().toLowerCase());
+  const groups = [
+    [t('메틸페니데이트 계열'), (m) => /phenidate/i.test(m.name)],
+    [t('암페타민 계열'), (m) => /amphetamine|amfetamine/i.test(m.name)],
+    [t('비자극제'), (m) => !/phenidate|amphetamine|amfetamine/i.test(m.name)],
+  ].map(([title, of]) => [title, meds.filter((m) => of(m) && hit(m))]).filter(([, l]) => l.length);
   const [timeSheet, setTimeSheet] = useState(null); // 'time' | 'time2'
   const [confirmDel, setConfirmDel] = useState(false);
   const [tried, setTried] = useState(false);
@@ -40,7 +48,7 @@ function MedEdit({ params }) {
     up({ name: m.name, dose: m.doses.includes(f.dose) ? f.dose : '' }); // 처방과 다른 용량이 몰래 저장되지 않게 직접 고르게 한다
   };
   const nameErr = tried && !f.name.trim() ? (custom ? t('약 이름을 입력해 주세요') : t('약을 골라 주세요')) : null;
-  const doseErr = tried && f.name.trim() && !f.dose.trim() ? (custom ? t('용량을 입력해 주세요') : t('용량을 골라 주세요')) : null;
+  const doseErr = tried && f.name.trim() && !f.dose.trim() ? (custom ? t('약 상자나 처방전에 적힌 숫자를 입력해 주세요') : t('약 상자나 처방전에 적힌 숫자를 골라 주세요')) : null;
   const dayErr = tried && !f.days.length ? t('먹는 요일을 하나 이상 골라 주세요') : null;
   const timeErr = f.time2 && f.time2 <= f.time ? t('2회차 시간은 1회차보다 늦게 골라 주세요') : null;
   const setTwice = (two) => up({ time2: two ? f.time2 || (f.time < '13:00' ? '13:00' : '20:00') : undefined });
@@ -73,6 +81,29 @@ function MedEdit({ params }) {
                 { label: t('저장'), run: () => { if (!save(leaveTo)) setLeave(null); } },
               ]} />
           )}
+          {q !== null && (
+            <Sheet onClose={() => setQ(null)} label={t('약 고르기')}>
+              <span className="h3">{t('약 고르기')}</span>
+              <input className="input mt16" type="search" value={q} aria-label={t('약 이름으로 찾기')} placeholder={t('약 이름으로 찾기')} onChange={(e) => setQ(e.target.value)} />
+              <div className="list mt8">
+                {groups.map(([title, l]) => (
+                  <div key={title} className="list">
+                    <span className="lgroup" style={{ paddingLeft: 0 }}>{title}</span>
+                    {l.map((m) => (
+                      <button key={m.name} type="button" className="lrow" style={{ padding: '6px 0' }} aria-pressed={!custom && f.name === m.name} onClick={() => { pick(m.name); setQ(null); }}>
+                        <span className="col grow"><span>{m.name.split('(')[0].trim()}</span><span className="small muted">{m.name.match(/\((.+)\)/)?.[1]}</span></span>
+                        {!custom && f.name === m.name && <Icon name="check" />}
+                      </button>
+                    ))}
+                  </div>
+                ))}
+                {!groups.length && <span className="small muted pt8">{t('찾는 약이 없어요')}</span>}
+                <button type="button" className="lrow" style={{ padding: '6px 0', marginTop: 12 }} onClick={() => { pick('custom'); setQ(null); }}>
+                  <span className="grow">{t('목록에 없어요 · 직접 입력')}</span><Icon name="caret" />
+                </button>
+              </div>
+            </Sheet>
+          )}
           {timeSheet && (
             <Sheet onClose={() => setTimeSheet(null)} label={t('복용 시간')}>
               <span className="h3">{f.time2 ? t('{n}회차 복용 시간', { n: timeSheet === 'time2' ? 2 : 1 }) : t('복용 시간')}</span>
@@ -96,14 +127,23 @@ function MedEdit({ params }) {
         )}
         {/* 영어 약 이름(예: Concerta ER (Methylphenidate))이 20자를 넘어서 40자까지 */}
         <Field label={t('약 이름')} required count={custom ? `${f.name.length}/40` : undefined} error={nameErr}>
+          {meds.length > 8 ? (
+            // 약이 많은 나라(미국 26개): 드롭다운 대신 누르면 성분별 목록 시트(위에 검색)
+            <button type="button" className={`input rowx between${nameErr && !custom ? ' err' : ''}`} aria-haspopup="dialog" onClick={() => setQ('')}>
+              <span className={known || custom ? '' : 'muted'}>{custom ? t('목록에 없어요 · 직접 입력') : known ? known.name.split('(')[0].trim() : t('약을 골라 주세요')}</span>
+              <Icon name="caret" />
+            </button>
+          ) : (
           <select className={`input${nameErr && !custom ? ' err' : ''}`} aria-label={t('약 이름')} value={custom ? 'custom' : known ? known.name : ''} onChange={(e) => pick(e.target.value)}>
             <option value="" disabled>{t('약을 골라 주세요')}</option>
             {meds.map((m) => <option key={m.name} value={m.name}>{s.locale === 'ja' ? m.name.replace(' (', '（').replace(')', '）') : m.name}</option>)}
             <option value="custom">{t('목록에 없어요 · 직접 입력')}</option>
           </select>
+          )}
           {custom && <input className={`input rise${nameErr ? ' err' : ''}`} autoFocus value={f.name} maxLength={40} aria-label={t('약 이름 직접 입력')} placeholder={t('처방전에 적힌 약 이름')} onChange={(e) => up({ name: e.target.value })} />}
         </Field>
-        <Field label={t('용량')} required error={doseErr}>
+        {/* 처방 첫 주엔 mg를 못 외우는 경우가 많아서 어디서 찾는지 알려 준다 */}
+        <Field label={t('용량')} required error={doseErr} hint={t('약 상자나 처방전에 적힌 숫자예요')}>
           {custom
             ? <input className={`input${doseErr ? ' err' : ''}`} value={f.dose} maxLength={20} aria-label={t('용량')} placeholder={t('예: 10mg')} onChange={(e) => up({ dose: e.target.value })} onBlur={() => f.dose && up({ dose: withUnit(f.dose) })} />
             : <div className="rowx wrap g8">{doses.map((d) => <Chip key={d} on={f.dose === d} onClick={() => up({ dose: d })}>{d}</Chip>)}</div>}
@@ -170,8 +210,9 @@ function MedFlow({ params }) {
       {!med ? (
         <div className="col g16 pt24 center" style={{ alignItems: 'center' }}>
           <Icon name="pill" size={40} color="var(--faint)" />
-          <span className="h3">{!s.med ? t('등록된 약이 없어요') : isToday ? t('오늘은 아직 약을 먹지 않았어요') : t('이 날은 복약 기록이 없어요')}</span>
+          <span className="h3">{!s.med ? t('등록된 약이 없어요') : isToday ? t('오늘은 아직 복약 기록이 없어요') : t('이 날은 복약 기록이 없어요')}</span>
           <span className="sub">{t('먹은 시각을 남기면 약효 흐름 위에 내 기분과 반응이 함께 보여요.')}</span>
+          {!isToday && medsOf(s).map((m) => <Btn key={m.name} kind={m === medsOf(s)[0] ? 'primary' : 'secondary'} onClick={() => takeMedOn(day, m)}>{medsOf(s).length > 1 ? t('{med} 이 날 먹었어요', { med: medShort(m) }) : t('이 날 먹었어요')}</Btn>)}
           {isToday && medsOf(s).map((m) => <Btn key={m.name} kind={m === medsOf(s)[0] ? 'primary' : 'secondary'} onClick={() => take(m)}>{medsOf(s).length > 1 ? t('{med} 지금 먹었어요', { med: medShort(m) }) : t('지금 먹었어요')}</Btn>)}
           {!s.med && <Btn onClick={() => go('medEdit')}>{t('약 등록하기')}</Btn>}
         </div>
@@ -194,7 +235,9 @@ function MedFlow({ params }) {
             <span className="rowx g4"><img src={img('mood-meh')} alt="" width="14" height="14" />{t('기분')}</span>
           </div>
           <DrugNotes doses={doses} planned={planned} skipped={skipped} />
-          <span className="tiny">{t('선은 약마다 알려진 흡수 · 반감기로 그린 모식도예요(약마다 최고점 = 1). 실제 농도가 아니고 용량 · 식사 · 개인차로 달라져요. 점은 내가 기록한 반응과 기분이에요.')}</span>
+          {/* 처음 약을 먹는 사람 · 지친 저녁에도 읽히게 쉬운 한 줄을 먼저, 전문 설명은 접어 둔다 */}
+          <span className="tiny">{t('실제 수치가 아니라, 보통 이렇게 올라갔다 내려간다는 참고 그림이에요. 점은 내가 남긴 반응과 기분이에요.')}</span>
+          <details className="tiny"><summary style={{ cursor: 'pointer', color: 'var(--muted)' }}>{t('어떻게 그린 그림인가요?')}</summary>{t('선은 약마다 알려진 흡수 · 반감기로 그린 모식도예요(약마다 최고점 = 1). 실제 농도가 아니고 용량 · 식사 · 개인차로 달라져요. 점은 내가 기록한 반응과 기분이에요.')}</details>
           <span className="label mt8">{t('내 기록')}</span>
           <div className="card col" style={{ padding: 0 }}>
             <button className="lrow" onClick={() => setSheet(true)}>
@@ -245,7 +288,7 @@ function doseSeries(doses, start = new Date(doses[0].at)) {
 const reducedMotion = () => typeof window !== 'undefined' && window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
 
 // live: 오늘이면 '지금' 선을 긋고, 처음 고른 시각도 지금
-function Curve({ doses, live, reactions, moods, planned = [] }) {
+export function Curve({ doses, live, reactions, moods, planned = [] }) {
   // 가로축은 첫 복용 시각의 정각부터: 눈금은 시계 정각, 커서 · 막대는 시계 15분 칸에 맞는다
   // 약보다 먼저 남긴 기분 · 반응이 있으면 그 시각부터 (늦게 먹은 날에도 낮에 남긴 '지침'이 보이게)
   const t0 = Math.min(...[...doses, ...moods, ...reactions].map((r) => new Date(r.at).getTime()));
@@ -291,6 +334,9 @@ function Curve({ doses, live, reactions, moods, planned = [] }) {
   };
 
   const top = (hh) => Math.max(...series.map((sr) => sr.v(hh)));
+  // 첫 약(주 약)의 효과가 끝나는 시각. 누적형 · 목록에 없는 약은 끝이 없으니 띠를 그리지 않는다
+  const k0 = DRUGS[series[0].kind];
+  const endH = k0.end && !k0.unknown && !k0.cumulative ? series[0].off.at(-1) + k0.end : null;
   const hOf = (r) => hoursBetween(start, r.at);
   const clock0 = (hh) => fmtTime(new Date(start.getTime() + hh * 3600000));
   // 고른 시각 읽기: 자정을 넘으면 '(다음 날)'을 붙인다 (재생이 '오전 7:00'에 끝나도 다음 날 아침인 걸 알게)
@@ -326,6 +372,8 @@ function Curve({ doses, live, reactions, moods, planned = [] }) {
             <XAxis dataKey="h" type="number" domain={[0, span]} ticks={ticks} interval={0} tick={({ x, y, payload }) => <text x={x} y={y + 12} fontSize={12} fill="#6B7684" textAnchor={payload.value === 0 ? 'start' : payload.value + step > span ? 'end' : 'middle'}>{axis(payload.value)}</text>} axisLine={{ stroke: '#D1D6DB' }} tickLine={false} />
             <YAxis hide domain={[0, 1.08]} />
             <Tooltip content={() => null} cursor={{ stroke: '#8B95A1', strokeDasharray: '3 3' }} />
+            {/* 효과가 끝난 뒤 구간은 회색 띠로: 꼬리 곡선이 '아직 꽤 남았다'로 보이지 않게 (배지 '효과 끝남'과 같은 기준 DRUGS.end) */}
+            {endH != null && endH < span && <ReferenceArea x1={endH} x2={span} fill="#8B95A1" fillOpacity={0.1} stroke="none" label={nowH != null && nowH >= endH ? undefined : { value: t('효과 끝남'), position: 'insideTopLeft', fontSize: 11, fill: '#6B7684' }} />}
             <Area dataKey="fill" type="monotone" stroke="none" fill="url(#curveFill)" isAnimationActive={anim} animationDuration={700} />
             {series.map((sr) => <Line key={sr.key} dataKey={sr.key} type="monotone" stroke={sr.color} strokeWidth={2.5} dot={false} activeDot={false} connectNulls={false} isAnimationActive={anim} animationDuration={900} />)}
             {series.map((sr) => <Line key={`${sr.key}f`} dataKey={`${sr.key}f`} type="monotone" stroke={sr.color} strokeWidth={2} strokeDasharray="4 4" strokeOpacity={0.7} dot={false} activeDot={false} isAnimationActive={anim} animationDuration={900} />)}
@@ -457,6 +505,8 @@ function Lock({ params }) {
   const [done, setDone] = useState(null);
   const now = new Date();
   const since = todayMed ? fmtDuration(hoursBetween(todayMed.at, now)) : null;
+  const fw = fadeWindow(s);
+  const fading = !!fw && now >= fw.from && now <= new Date(fw.to.getTime() + 3600000);
   const openApp = (stack) => set({ nav: stack, dir: 'fade' });
 
   let body;
@@ -470,10 +520,22 @@ function Lock({ params }) {
     if (done?.snooze) body = <Note title={t('약 먹을 시간이에요')} time={fmtTime(x.time)} text={label(x)} sub={t('30분 뒤에 다시 알려 드릴게요')} />;
     else if (done || !x) body = <Note title={t('약 먹을 시간이에요')} time={fmtTime(done ? x.time : todayMed.scheduled || todayMed.at)} text={done ? label(x) : hide ? t('오늘 약') : medShort(todayMed)} sub={t('먹었어요 · {time}에 기록됐어요', { time: fmtTime((done?.r || todayMed).at) })} />;
     else {
+      const took = (at) => setDone({ x, r: addRecord({ type: 'med', name: x.m.name, dose: x.m.dose, scheduled: x.time, ...(at ? { at: at.toISOString() } : {}) }) });
+      // 알림을 늦게 본 경우(예정 1시간 넘게 지남): 앱 안처럼 예정 시각에 먹었는지 지금 먹었는지 고르게
+      const late = hoursBetween(atTime(x.time), now) > 1;
       body = (
         <Note title={t('약 먹을 시간이에요')} time={fmtTime(x.time)} text={label(x)}>
-          <LockBtn onClick={() => setDone({ x, r: addRecord({ type: 'med', name: x.m.name, dose: x.m.dose, scheduled: x.time }) })}>{t('먹었어요')}</LockBtn>
-          <LockBtn onClick={() => setDone({ x, snooze: true })}>{t('30분 뒤')}</LockBtn>
+          {late ? (
+            <>
+              <LockBtn onClick={() => took(atTime(x.time))}>{t('{time}에 먹었어요', { time: fmtTime(x.time) })}</LockBtn>
+              <LockBtn onClick={() => took()}>{t('지금 먹었어요')}</LockBtn>
+            </>
+          ) : (
+            <>
+              <LockBtn onClick={() => took()}>{t('먹었어요')}</LockBtn>
+              <LockBtn onClick={() => setDone({ x, snooze: true })}>{t('30분 뒤')}</LockBtn>
+            </>
+          )}
         </Note>
       );
     }
@@ -503,7 +565,8 @@ function Lock({ params }) {
         <LockBtn onClick={() => openApp([{ name: 'home' }, { name: 'moodFlow', params: { step: 2, recordId: done.id } }])}>{t('앱에서 더 남기기')}</LockBtn>
       </Note>
     ) : (
-      <Note title={t('잠깐, 지금 어때요?')} time={t('지금')} text={since ? t('약 먹은 지 {d} 지났어요. 한 번만 눌러 주세요.', { d: since }) : t('한 번만 눌러 주세요.')}>
+      // 약효가 줄어드는 때(약 설명서 기준)에 오는 알림이면 그렇게 말한다: 홈 복약 카드의 '약효가 줄어드는 시간이에요'와 같은 때 · 같은 말
+      <Note title={t('잠깐, 지금 어때요?')} time={t('지금')} text={fading ? t('약효가 줄어드는 시간이에요. 한 번만 눌러 주세요.') : since ? t('약 먹은 지 {d} 지났어요. 한 번만 눌러 주세요.', { d: since }) : t('한 번만 눌러 주세요.')}>
         <div className="lockmoods" style={{ width: '100%' }}>
           <MoodPicker dim={false} value={null} moods={BASE_MOODS} onPick={(mood) => setDone(addRecord({ type: 'mood', mood, states: [], events: [], memo: '' }))} />
         </div>
@@ -512,7 +575,7 @@ function Lock({ params }) {
   }
 
   return (
-    <div className="scr" style={{ background: 'linear-gradient(160deg,#0F3D37,#1F2933 60%,#2B2140)', color: '#fff' }}>
+    <div className="scr" style={{ background: '#1F2933', color: '#fff' }}>
       <div className="col center" style={{ paddingTop: 24, alignItems: 'center' }}>
         <span style={{ fontSize: 18, fontWeight: 500, opacity: 0.9, lineHeight: '26px', letterSpacing: '-0.02em' }}>{fmtMDWLong(now)}</span>
         <span style={{ fontSize: 84, fontWeight: 300, letterSpacing: '-0.04em', lineHeight: 1 }}>{clockHM(now)}</span>
@@ -544,4 +607,70 @@ function Note({ title, time, text, sub, children }) {
 }
 const LockBtn = ({ children, onClick }) => <button className="btn btn-md" style={{ background: 'rgba(0,0,0,.06)', color: 'var(--ink)', minHeight: 44, fontSize: 15, lineHeight: '23px', letterSpacing: '-0.02em' }} onClick={onClick}>{children}</button>;
 
-export default { medEdit: MedEdit, medFlow: MedFlow, lock: Lock };
+// ---------- 홈 화면 위젯 미리보기 ----------
+// 앱을 열지 않고 하루에 필요한 한 가지만: 먹기 전 '먹었어요' → 먹은 뒤 약효가 줄어드는 시각 → 그때 얼굴 다섯 개 → 남긴 뒤 한 줄.
+// 홈 복약 카드 · 잠금화면 알림과 같은 때 · 같은 말 (fadeWindow). 약 이름은 잠금화면처럼 기본으로 숨긴다
+function Widget() {
+  const s = useStore();
+  const now = new Date();
+  const hide = s.alarms.hideName !== false;
+  const recs = recordsOn(s, dayKey());
+  const nd = s.med ? nextDose(s) : null;
+  const taken = lastOf(recs, 'med');
+  const fw = fadeWindow(s);
+  const said = fw && recs.find((r) => r.type === 'mood' && new Date(r.at) >= fw.from);
+  const fading = fw && now >= fw.from && now <= new Date(fw.to.getTime() + 3600000);
+  const mood = (m) => addRecord({ type: 'mood', mood: m, states: [], events: [], memo: '' });
+  const label = (m) => (hide ? t('오늘 약') : medShort(m));
+  let title, line, body = null;
+  if (nd && (!taken || !fading)) {
+    // 아직 먹을 약이 있으면 그게 먼저 (하루 두 번 · 여러 약이면 다음 것)
+    title = `${label(nd.m)}${sep()}${fmtTime(nd.time)}`;
+    line = taken ? t('{time}에 먹었어요', { time: fmtTime(taken.at) }) : t('아직 안 먹었어요');
+    body = <Btn size="md" onClick={() => addRecord({ type: 'med', name: nd.m.name, dose: nd.m.dose, scheduled: nd.time })}>{t('먹었어요')}</Btn>;
+  } else if (fading && !said) {
+    title = t('약효가 줄어드는 시간이에요. 지금 어때요?');
+    line = t('{time}에 먹었어요', { time: fmtTime(taken.at) });
+    body = <MoodPicker value={null} onPick={mood} />;
+  } else if (said) {
+    title = t("{time}에 '{m}'을 남겼어요", { time: fmtTime(said.at), m: t(moodById(said.mood).short) });
+    line = t("나의 변화의 '처지는 시간'에 모여요");
+  } else if (taken) {
+    title = t('{time}에 먹었어요', { time: fmtTime(taken.at) });
+    line = fw ? t('약 설명서 기준 {time}쯤부터 약효가 줄어요', { time: fmtTime(fw.from) }) : t(phaseNow(recs.filter((r) => r.type === 'med' && r.name === taken.name)));
+  } else {
+    // 약을 등록하지 않았거나 오늘 먹을 약이 없는 날: 기분 한 번
+    title = t('지금 기분 한 번 남기기');
+    body = <MoodPicker value={lastOf(recs, 'mood')?.mood || null} onPick={mood} />;
+  }
+  const open = () => set({ nav: [{ name: getState().account ? 'home' : 'start' }], dir: 'fade' });
+  return (
+    <div className="scr" style={{ background: '#1F2933', color: '#fff' }}>
+      <div className="col g16" style={{ padding: '24px 16px 0' }}>
+        <div className="col g12" style={{ background: '#fff', color: 'var(--ink)', borderRadius: 22, padding: 16 }}>
+          <span className="rowx g8 tiny" style={{ color: 'var(--ink3)' }}>
+            <span style={{ width: 20, height: 20, borderRadius: 5, background: 'var(--teal)', display: 'grid', placeItems: 'center' }}><Icon name="pillFill" size={12} color="#fff" /></span>
+            <span className="grow b">CURATIO</span>
+          </span>
+          <span className="col g4">
+            <span className="b" style={{ fontSize: 16, lineHeight: '24px', letterSpacing: '-0.02em' }}>{title}</span>
+            {line && <span className="small">{line}</span>}
+          </span>
+          {body}
+        </div>
+        {/* 다른 앱 아이콘 자리 (모양만) */}
+        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(4, 1fr)', gap: 20, padding: '8px 12px' }} aria-hidden="true">
+          {Array.from({ length: 8 }, (_, i) => <span key={i} style={{ aspectRatio: '1', borderRadius: 14, background: 'rgba(255,255,255,.12)' }} />)}
+        </div>
+      </div>
+      <span className="tiny center" style={{ marginTop: 'auto', color: 'rgba(255,255,255,.6)', padding: 12 }}>{t('위젯에서 바로 누르면 앱을 열지 않아도 기록돼요')}</span>
+      <div className="col g8" style={{ padding: '0 24px 16px' }}>
+        <button className="btn btn-sm" style={{ background: 'rgba(255,255,255,.15)', color: '#fff', alignSelf: 'center' }} onClick={() => (getState().nav.length > 1 ? back() : open())}>{t('앱 열기')}</button>
+      </div>
+    </div>
+  );
+}
+Widget.label = '홈 화면 위젯';
+Widget.statusBar = { bg: '#1F2933', fg: '#fff' };
+
+export default { medEdit: MedEdit, medFlow: MedFlow, lock: Lock, widget: Widget };

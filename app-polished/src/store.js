@@ -21,7 +21,7 @@ export const initialState = (locale = 'ko', os = 'ios') => ({
 
   // 온보딩 설문
   survey: {
-    concern: null, // CONCERNS id
+    concern: [], // CONCERNS id 여러 개
     goals: [],
     diagnosed: null, // 'yes' | 'no' | 'unsure'
     takingMed: null, // true | false
@@ -37,7 +37,7 @@ export const initialState = (locale = 'ko', os = 'ios') => ({
 
   consents: { terms: false, privacy: false, health: false, sensitive: false, age14: false, marketing: false, research: false },
   links: { testAndLogs: true, medAndMood: true },
-  alarms: { med: true, hideName: true, snooze: true, miss: true, dnaResult: true, clinicReport: true, weeklySummary: true, marketing: false },
+  alarms: { med: true, hideName: true, snooze: true, fade: true, miss: true, dnaResult: true, clinicReport: true, weeklySummary: true, marketing: false },
 
   med: null, // 주 약 = meds[0]. { name, dose, time: 'HH:MM', time2?: 'HH:MM'(하루 두 번일 때), days: [0..6] }  0=일
   meds: [], // 함께 먹는 약까지 (최대 3개). 바꿀 때는 setMeds 로 med 와 같이 맞춘다
@@ -81,7 +81,7 @@ export function set(patch) {
   state = { ...state, ...p };
   subs.forEach((f) => f());
 }
-// 한 단계 안쪽 객체 일부만 바꾸기: merge('survey', { concern: 'focus' })
+// 한 단계 안쪽 객체 일부만 바꾸기: merge('survey', { concern: ['focus'] })
 export const merge = (key, patch) => set((s) => ({ [key]: { ...s[key], ...(typeof patch === 'function' ? patch(s[key]) : patch) } }));
 
 // ---------- 화면 이동 ----------
@@ -92,7 +92,8 @@ let lastNav = 0;
 const navOk = () => { const n = Date.now(); if (n - lastNav < 300) return false; lastNav = n; return true; };
 const sameRoute = (a, b) => a && a.name === b.name && JSON.stringify(a.params || null) === JSON.stringify(b.params || null);
 // 화면이 바뀌면 그 화면에 붙은 '되돌리기·더 남기기' 같은 토스트 버튼은 거둔다 (글만 있는 성공 토스트는 남김)
-const keepToast = (s) => (s.toast?.action ? null : s.toast);
+// 되돌리기 토스트는 화면이 바뀌면 지운다. 단 지우기 되돌리기(keep)는 남은 시간 동안 따라간다: 지우고 바로 탭을 옮겨도 되살릴 수 있게
+const keepToast = (s) => (s.toast?.action && !s.toast.action.keep ? null : s.toast);
 export const go = (name, params) => {
   if (sameRoute(current(), { name, params }) || !navOk()) return;
   set((s) => ({ nav: [...s.nav, { name, params }], dir: 'push', toast: keepToast(s) }));
@@ -118,10 +119,22 @@ export const removeRecord = (id) => set((s) => ({ records: s.records.filter((r) 
 
 // ---------- 알림 토스트 ----------
 let toastTimer = null;
+// 지우기 되돌리기(keep) 위에 다른 토스트가 덮이면 잃지 않게 기억해 두었다가, 덮은 토스트가 끝나면 다시 4초 보여 준다
+let keptUndo = null;
+export const pendingDeleted = () => getState().toast?.action?.deleted || keptUndo?.action?.deleted || [];
 export function toast(msg, action, ms = 2800) {
   clearTimeout(toastTimer);
+  const cur = getState().toast;
+  if (action?.keep) keptUndo = null;
+  else if (cur?.action?.keep) keptUndo = cur;
   set({ toast: { msg, action, id: newId() } });
-  toastTimer = setTimeout(() => set({ toast: null }), ms);
+  toastTimer = setTimeout(() => {
+    if (!keptUndo) return set({ toast: null });
+    const k = keptUndo;
+    keptUndo = null;
+    set({ toast: { ...k, id: newId() } });
+    toastTimer = setTimeout(() => set({ toast: null }), 4000);
+  }, ms);
 }
 
 // ---------- 계정 ----------

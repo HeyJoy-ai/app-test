@@ -1,11 +1,11 @@
 // 시작 · 설문 · 설문 결과. 설문 15단계는 STEPS 데이터 하나로 그린다.
 // 약을 안 먹는다고 답하면 복약 시간 단계가 빠지고 전체 단계 수도 같이 줄어든다.
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { PreviewState, getState, go, initialState, merge, reset, set, toast, useStore } from '../store.js';
 import { demoState } from '../demo.js';
 import homeScreens from './home.jsx';
 import insightsScreens from './insights.jsx';
-import { fmtTime, t } from '../i18n.js';
+import { fmtTime, sep, t } from '../i18n.js';
 import { ASRS, CONCERNS, FREQ, GENDERS, GOALS, JOBS, answerTips, groupById, mmti } from '../logic.js';
 import { Btn, Dialog, Icon, Opt, Screen, Sheet, TimeWheel, TopBar, toggle } from '../ui.jsx';
 import { GoogleFlow, PROVIDERS } from './auth.jsx';
@@ -18,7 +18,7 @@ export const Rich = ({ text }) => text.split(/(\[[^\]]+\])/).map((p, i) => (p.st
 const yesNo = [{ v: 'yes', ko: '네, 받았어요' }, { v: 'no', ko: '아니요' }, { v: 'unsure', ko: '잘 모르겠어요' }];
 const STEPS = [
   { id: 'intro', kind: 'intro' }, // 질문 수 · 걸리는 시간 + '부족한 게 아니에요'를 한 화면에 (예전 'why' 화면을 합침)
-  { id: 'concern', kind: 'single', key: 'concern', q: '요즘 가장 [신경 쓰이는] 게\n무엇인가요?', sub: '하나만 골라 주세요. 홈 화면을 여기에 맞춰 드려요.', options: CONCERNS.map((c) => ({ v: c.id, ko: c.ko, icon: c.img })) },
+  { id: 'concern', kind: 'multi', key: 'concern', only: 'unsure', q: '요즘 가장 [신경 쓰이는] 게\n무엇인가요?', sub: '해당하는 것을 모두 골라 주세요. 홈 화면을 여기에 맞춰 드려요.', options: CONCERNS.map((c) => ({ v: c.id, ko: c.ko, icon: c.img })) },
   { id: 'goals', kind: 'multi', key: 'goals', q: '어떤 [도움]을\n받고 싶으세요?', sub: '해당하는 것을 모두 골라 주세요.', options: GOALS.map((g) => ({ v: g, ko: g })) },
   { id: 'diagnosed', kind: 'single', key: 'diagnosed', q: '[ADHD 진단]을\n받은 적이 있나요?', sub: '결과를 해석할 때 참고해요.', options: yesNo },
   { id: 'takingMed', kind: 'single', key: 'takingMed', q: '지금 [ADHD 약]을\n복용하고 계신가요?', sub: '복약 알림을 준비하는 데만 써요.', options: [{ v: true, ko: '네, 복용하고 있어요' }, { v: false, ko: '아니요' }] },
@@ -46,22 +46,42 @@ const answered = (st, sv) => {
 // ---------- 시작 ----------
 // 디자인 F01-start: 초록 배경 + 실제 홈 · 나의 변화 화면을 예시 데이터로 줄여 기울여 보여 준다.
 // 로그인 버튼은 두지 않는다. 로그인은 설문을 마친 뒤 가입 안내에서 한다 (디자인 설명 그대로).
+// 작은 폰 두 개는 390×560 한 장의 그림으로 두고, 기기 화면 폭 · 높이에 맞춰 통째로 줄이거나 키운다 (비율 유지)
+function useFitHero() {
+  const ref = useRef(null);
+  useLayoutEffect(() => {
+    const el = ref.current;
+    const ro = new ResizeObserver(([e]) => {
+      const { width: w, height: h } = e.contentRect;
+      el.style.setProperty('--k', Math.min(w / 390, h / 560, 1.15).toFixed(3));
+    });
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, []);
+  return ref;
+}
+
 function Start() {
   const s = useStore();
-  const demo = useMemo(() => ({ ...demoState(s.locale, s.os), suggestionsOff: true, sim: { ...initialState().sim } }), [s.locale, s.os]);
+  // 미리보기에는 체험 종료 배너를 띄우지 않는다 (첫 화면이 '결제' 배너를 광고하지 않게)
+  const demo = useMemo(() => ({ ...demoState(s.locale, s.os), plan: null, suggestionsOff: true, sim: { ...initialState().sim } }), [s.locale, s.os]);
   const Home = homeScreens.home;
   const Insights = insightsScreens.insights;
+  const fitHero = useFitHero();
   return (
     <div className="scr start">
       <div className="start-head">
         <span className="start-logo">CURATIO</span>
-        <h1 className="start-title">{['나를 이해하고,', '기록하고,', '변화를 확인해요'].map((x) => <span key={x}>{t(x)}</span>)}</h1>
+        <h1 className="start-title">{/* 앱이 하는 일 세 단계: 이해 → 기록 → 변화 확인 */}
+          {['나를 이해하고,', '기록하고,', '변화를 확인해요'].map((x) => <span key={x}>{t(x)}</span>)}</h1>
       </div>
-      <div className="start-hero" aria-hidden="true" inert="">
-        <PreviewState.Provider value={demo}>
-          <div className="start-phone left"><div className="start-screen"><Insights params={{}} /></div></div>
-          <div className="start-phone right"><div className="start-screen"><Home params={{}} /></div></div>
-        </PreviewState.Provider>
+      <div className="start-hero" aria-hidden="true" inert="" ref={fitHero}>
+        <div className="start-art">
+          <PreviewState.Provider value={demo}>
+            <div className="start-phone left"><div className="start-screen"><Insights params={{}} /></div></div>
+            <div className="start-phone right"><div className="start-screen"><Home params={{}} /></div></div>
+          </PreviewState.Provider>
+        </div>
       </div>
         {/* 설문을 이미 끝냈다면(가입은 아직) 15단계를 다시 넘기지 않고 결과로 바로 간다 */}
       <div className="start-cta">
@@ -86,11 +106,7 @@ function Survey({ params }) {
   const qn = questions.indexOf(st) + 1;
   const ok = answered(st, sv);
   const set = (v) => merge('survey', { [st.key]: v });
-  // 하나만 고르는 질문은 누르면 고른 표시를 잠깐 보여 주고 다음으로 (여러 개 · 시간 · 직업은 '계속' 버튼)
-  const auto = useRef(null);
-  useEffect(() => () => clearTimeout(auto.current), []);
-  const pickAndGo = (fn) => { fn(); clearTimeout(auto.current); auto.current = setTimeout(next, 260); };
-
+  // 고르기만 하고 넘어가지 않는다. 모든 질문은 '계속' 버튼으로 다음으로
   const next = () => {
     // 답을 바꿔 단계 목록이 달라졌을 수 있으니 지금 상태로 다시 계산
     const now = visibleSteps(getState().survey);
@@ -125,10 +141,12 @@ function Survey({ params }) {
       <h1 className={`h1 qtitle${st.kind === 'asrs' ? ' long' : ''}`}><Rich text={t(st.q)} /></h1>
       <p className="sub center" style={{ padding: '12px 8px 0' }}>{t(st.sub)}</p>
       <div className="col g12" style={{ paddingTop: 28, paddingBottom: 24 }}>
-        {st.kind === 'single' && st.options.map((o) => <Opt key={String(o.v)} on={sv[st.key] === o.v} icon={o.icon} onClick={() => pickAndGo(() => set(o.v))}>{t(o.ko)}</Opt>)}
-        {st.kind === 'multi' && st.options.map((o) => <Opt key={o.v} multi on={sv[st.key].includes(o.v)} onClick={() => set(toggle(sv[st.key], o.v))}>{t(o.ko)}</Opt>)}
+        {st.kind === 'single' && st.options.map((o) => <Opt key={String(o.v)} on={sv[st.key] === o.v} icon={o.icon} onClick={() => set(o.v)}>{t(o.ko)}</Opt>)}
+        {/* only: '잘 모르겠어요'처럼 다른 답과 같이 고를 수 없는 답. 고르면 나머지를 비우고, 다른 답을 고르면 이것을 뺀다 */}
+        {st.kind === 'multi' && st.options.map((o) => <Opt key={o.v} multi on={sv[st.key].includes(o.v)} icon={o.icon}
+          onClick={() => set(o.v === st.only ? toggle(sv[st.key].includes(o.v) ? [o.v] : [], o.v) : toggle(sv[st.key].filter((x) => x !== st.only), o.v))}>{t(o.ko)}</Opt>)}
         {st.kind === 'asrs' && FREQ.map((o) => (
-          <Opt key={o.v} icon={o.img} on={sv.asrs[st.i] === o.v} onClick={() => pickAndGo(() => merge('survey', (x) => ({ asrs: x.asrs.map((a, j) => (j === st.i ? o.v : a)) })))}>{t(o.ko)}</Opt>
+          <Opt key={o.v} icon={o.img} on={sv.asrs[st.i] === o.v} onClick={() => merge('survey', (x) => ({ asrs: x.asrs.map((a, j) => (j === st.i ? o.v : a)) }))}>{t(o.ko)}</Opt>
         ))}
         {st.kind === 'time' && <TimeWheel value={sv.medTime} onChange={set} />}
         {st.kind === 'job' && <JobPick value={sv.job} onChange={set} onEnter={() => ok && next()} />}
@@ -189,9 +207,10 @@ function SurveyResult() {
   const logins = profile(s.locale).logins.filter((id) => id !== 'apple' || s.os === 'ios');
   const takes = sv.takingMed !== false;
   const qCount = surveyAnswerCount(sv);
+  const concerns = sv.concern.map((c) => CONCERN_SHORT[c]).filter(Boolean).map((c) => t(c));
   const rows = [
     { t: '세부 분석', d: t('작동 유형을 더 자세히 풀어 드려요') },
-    { t: '나에게 맞는 기록 방법', d: CONCERN_SHORT[sv.concern] ? t("'{c}' 고민에 맞춘 홈 화면", { c: t(CONCERN_SHORT[sv.concern]) }) : t('나에게 맞춘 홈 화면') },
+    { t: '나에게 맞는 기록 방법', d: concerns.length ? t("'{c}' 고민에 맞춘 홈 화면", { c: concerns.join(sep()) }) : t('나에게 맞춘 홈 화면') },
     takes && { t: '복약 알림', d: t('{time}에 알려 드려요', { time: fmtTime(sv.medTime) }) },
   ].filter(Boolean);
 
