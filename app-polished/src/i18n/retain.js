@@ -25,9 +25,9 @@ export default {
   '{side}이 아직 {n}일이에요': { en: '{side}: only {n} so far', ja: '{side}はまだ{n}日です' },
   '{side} 기록이 아직 없어요': { en: '{side}: none yet', ja: '{side}の記録はまだありません' },
   // 6. 첫 화면 헤드라인
-  '약 먹고 처지는 때,': { en: 'Meds wearing off?', ja: '薬が切れる時を、' },
-  '내 기록으로': { en: 'Spot when,', ja: '自分の記録で' },
-  '알아차려요': { en: 'in your own logs', ja: '気づけます' },
+  '나를 이해하고,': { en: 'Understand yourself,', ja: '自分を知って、' },
+  '기록하고,': { en: 'keep a record,', ja: '記録して、' },
+  '변화를 확인해요': { en: 'see the change', ja: '変化を確かめよう' },
   // 7. 나의 변화 맨 위
   "약효가 줄어드는 때 홈에서 지금 기분을 한 번 물어볼게요. 그때 '지침' · '힘듦'을 누르면 걸린 시간이 보여요.": { en: "When your meds start wearing off, Home will ask how you are. Tap 'Drained' or 'Rough' then, and you'll see how long it took.", ja: '効き目が弱まるころ、ホームで今の気分を一度聞きます。そのとき「疲れ」「つらい」を押すと、かかった時間が見えます。' },
   // 8. 새 사용자 홈: 약 바로 고르기

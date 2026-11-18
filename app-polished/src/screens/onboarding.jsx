@@ -56,8 +56,8 @@ function Start() {
     <div className="scr start">
       <div className="start-head">
         <span className="start-logo">CURATIO</span>
-        <h1 className="start-title">{/* 어느 일기 앱에나 붙는 말 대신 이 앱만의 약속: 약 먹고 처지는 때를 내 기록으로 */}
-          {['약 먹고 처지는 때,', '내 기록으로', '알아차려요'].map((x) => <span key={x}>{t(x)}</span>)}</h1>
+        <h1 className="start-title">{/* 앱이 하는 일 세 단계: 이해 → 기록 → 변화 확인 */}
+          {['나를 이해하고,', '기록하고,', '변화를 확인해요'].map((x) => <span key={x}>{t(x)}</span>)}</h1>
       </div>
       <div className="start-hero" aria-hidden="true" inert="">
         <PreviewState.Provider value={demo}>
