@@ -197,7 +197,8 @@ function DevPanel({ open }) {
     <aside className={`dev${open ? ' show' : ''}`} aria-label="테스트 패널">
       <div className="dev-top">
         <button className="fbopen" onClick={() => window.dispatchEvent(new Event('curatio-feedback-open'))}>💬 의견 남기기</button>
-        <a className="flowlink" href="/flow/" target="_blank" rel="noopener">🗺 화면 흐름도 보기 ↗</a>
+        <a className="flowlink" href="/flowmap/" target="_blank" rel="noopener">🔀 화면 연결 흐름도 ↗</a>
+        <a className="flowlink" href="/flow/" target="_blank" rel="noopener">🗺 화면 사진 흐름도 ↗</a>
       </div>
       <div className="dev-pal">
         <Seg label="색 시안" value={pal} onPick={(k) => pick(k, '')} opts={[['now', '청록', '지금 색'], ...PALETTES.map((x) => [x.id, short(x.name), x.name])]} />

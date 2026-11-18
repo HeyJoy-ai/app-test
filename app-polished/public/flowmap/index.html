@@ -1,0 +1,473 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CURATIO 화면 연결</title>
+<link rel="icon" href="/favicon.ico">
+<style>
+@font-face { font-family: Pretendard; src: url(/assets/Pretendard.woff2) format('woff2'); font-weight: 45 920; font-display: swap; }
+:root {
+  --bg: #F4F6F7; --card: #FFFFFF; --ink: #191F28; --ink2: #333D4B; --muted: #6B7684; --line: #E5E8EB; --fill: #F2F4F6;
+  --teal: #0B7F70; --teal-ink: #0A6B5E; --teal-soft: #E0F6F1; --in: #C2410C; --in-soft: #FFEDD5; --bad: #C62828; --bad-soft: #FDECEC; --ok: #0B7F70;
+  --shadow: 0 1px 2px rgba(0,0,0,.04), 0 6px 18px rgba(0,0,0,.06);
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) { --bg: #12161B; --card: #1B2027; --ink: #EEF1F4; --ink2: #CDD3DA; --muted: #98A2AE; --line: #2C333C; --fill: #242A32; --teal: #3DBFA8; --teal-ink: #6FD8C4; --teal-soft: #173A35; --in: #FB923C; --in-soft: #3B2414; --bad: #F87171; --bad-soft: #3A1A1A; --ok: #3DBFA8; --shadow: 0 1px 2px rgba(0,0,0,.3), 0 6px 18px rgba(0,0,0,.3); }
+}
+:root[data-theme="dark"] { --bg: #12161B; --card: #1B2027; --ink: #EEF1F4; --ink2: #CDD3DA; --muted: #98A2AE; --line: #2C333C; --fill: #242A32; --teal: #3DBFA8; --teal-ink: #6FD8C4; --teal-soft: #173A35; --in: #FB923C; --in-soft: #3B2414; --bad: #F87171; --bad-soft: #3A1A1A; --ok: #3DBFA8; --shadow: 0 1px 2px rgba(0,0,0,.3), 0 6px 18px rgba(0,0,0,.3); }
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--ink); font-family: Pretendard, 'Apple SD Gothic Neo', 'Noto Sans KR', sans-serif; letter-spacing: -0.02em; word-break: keep-all; -webkit-font-smoothing: antialiased; }
+a { color: inherit; }
+button { font: inherit; color: inherit; }
+.wrap { max-width: 1320px; margin: 0 auto; padding: 0 24px; }
+code, .mono { font-family: ui-monospace, Menlo, monospace; font-size: 12px; letter-spacing: 0; }
+
+header.top { position: sticky; top: 0; z-index: 20; background: color-mix(in srgb, var(--bg) 88%, transparent); backdrop-filter: blur(10px); border-bottom: 1px solid var(--line); }
+header.top .wrap { display: flex; align-items: center; gap: 12px; height: 60px; }
+.brand { font-weight: 800; letter-spacing: .08em; color: var(--teal); font-size: 15px; }
+.tabs { min-width: 0; display: flex; gap: 2px; overflow-x: auto; scrollbar-width: none; flex: 1; }
+.tabs button { flex: none; border: 0; background: none; cursor: pointer; font-size: 14px; font-weight: 500; color: var(--muted); padding: 8px 12px; border-radius: 8px; }
+.tabs button:hover { background: var(--fill); color: var(--ink); }
+.tabs button[aria-selected="true"] { background: var(--teal-soft); color: var(--teal-ink); font-weight: 700; }
+.toplinks { display: flex; gap: 6px; flex: none; }
+.toplinks a { text-decoration: none; font-size: 13px; font-weight: 600; padding: 8px 12px; border-radius: 10px; background: var(--fill); color: var(--ink2); }
+.toplinks a.main { background: var(--teal); color: #fff; }
+
+.hero { padding: 36px 0 20px; }
+.hero h1 { margin: 0 0 8px; font-size: 30px; line-height: 40px; font-weight: 800; letter-spacing: -0.03em; }
+.hero p { margin: 0; font-size: 15px; line-height: 25px; color: var(--muted); max-width: 820px; }
+.stats { margin-top: 18px; display: flex; flex-wrap: wrap; gap: 8px; }
+.stat { display: inline-flex; align-items: center; gap: 6px; padding: 7px 12px; border-radius: 999px; background: var(--card); border: 1px solid var(--line); font-size: 13px; color: var(--ink2); }
+.stat b { font-weight: 700; }
+.stat.ok { border-color: color-mix(in srgb, var(--ok) 40%, var(--line)); }
+.stat.ok::before { content: '✓'; color: var(--ok); font-weight: 800; }
+.stat.bad { border-color: var(--bad); background: var(--bad-soft); }
+.stat.bad::before { content: '!'; color: var(--bad); font-weight: 800; }
+.stat.info::before { content: 'i'; color: var(--muted); font-weight: 800; font-style: italic; }
+
+section.view { display: none; padding-bottom: 80px; }
+section.view.on { display: block; }
+.lead { margin: 0 0 18px; font-size: 14px; line-height: 22px; color: var(--muted); max-width: 860px; }
+.card { background: var(--card); border: 1px solid var(--line); border-radius: 16px; box-shadow: var(--shadow); }
+.scr { display: inline-flex; align-items: center; gap: 4px; padding: 3px 9px; border-radius: 8px; background: var(--fill); font-size: 13px; font-weight: 600; color: var(--ink); text-decoration: none; border: 0; cursor: pointer; white-space: nowrap; }
+.scr:hover { background: var(--teal-soft); color: var(--teal-ink); }
+.act { font-size: 13px; color: var(--teal-ink); font-weight: 600; }
+.cond { display: inline-block; margin-top: 3px; color: var(--muted); }
+.cond code { background: var(--fill); padding: 1px 5px; border-radius: 5px; color: var(--ink2); }
+.kind { display: inline-block; font-size: 11px; font-weight: 600; padding: 1px 6px; border-radius: 5px; background: var(--fill); color: var(--muted); white-space: nowrap; }
+.kind.reset, .kind.stack { background: var(--in-soft); color: var(--in); }
+.kind.tab { background: var(--teal-soft); color: var(--teal-ink); }
+
+/* 핵심 흐름 */
+.journeys { display: grid; grid-template-columns: repeat(auto-fill, minmax(380px, 1fr)); gap: 16px; }
+.jr { padding: 18px 18px 16px; display: flex; flex-direction: column; gap: 12px; }
+.jr h3 { margin: 0; font-size: 16px; display: flex; align-items: center; gap: 8px; }
+.jr h3 .st { margin-left: auto; font-size: 12px; font-weight: 700; padding: 3px 8px; border-radius: 999px; background: var(--teal-soft); color: var(--teal-ink); white-space: nowrap; }
+.jr h3 .st.bad { background: var(--bad-soft); color: var(--bad); }
+.jr .why { margin: -6px 0 0; font-size: 13px; color: var(--muted); line-height: 20px; }
+.steps { display: flex; flex-direction: column; gap: 0; }
+.step { display: grid; grid-template-columns: 22px 1fr; column-gap: 10px; }
+.step .dot { width: 22px; display: flex; flex-direction: column; align-items: center; }
+.step .dot i { width: 10px; height: 10px; border-radius: 50%; background: var(--teal); margin-top: 7px; flex: none; }
+.step .dot s { width: 2px; flex: 1; background: color-mix(in srgb, var(--teal) 35%, transparent); text-decoration: none; }
+.step .body { padding-bottom: 10px; display: flex; flex-direction: column; gap: 4px; align-items: flex-start; }
+.step .how { font-size: 13px; line-height: 19px; color: var(--ink2); }
+.step .how .alt { color: var(--muted); font-size: 12px; }
+.step.broken .dot i { background: var(--bad); }
+.step.broken .how { color: var(--bad); font-weight: 600; }
+
+/* 연결 지도 */
+.mapbar { display: flex; flex-wrap: wrap; gap: 8px 16px; align-items: center; margin-bottom: 12px; font-size: 13px; color: var(--muted); }
+.mapbar label { display: inline-flex; align-items: center; gap: 6px; cursor: pointer; }
+.legend { display: inline-flex; align-items: center; gap: 6px; }
+.legend i { width: 22px; height: 3px; border-radius: 2px; display: inline-block; }
+.maplayout { display: grid; grid-template-columns: minmax(0, 1fr) 360px; gap: 16px; align-items: start; }
+.mapbox { overflow: auto; max-height: calc(100vh - 150px); padding: 8px; }
+svg.map { display: block; }
+svg.map .col-h { font-size: 13px; font-weight: 700; fill: var(--muted); }
+svg.map .col-bg { fill: var(--fill); opacity: .55; }
+svg.map .node rect { fill: var(--card); stroke: var(--line); stroke-width: 1.2; }
+svg.map .node { cursor: pointer; }
+svg.map .node text.l { font-size: 13px; font-weight: 600; fill: var(--ink); }
+svg.map .node text.c { font-size: 10.5px; fill: var(--muted); font-family: ui-monospace, Menlo, monospace; letter-spacing: 0; }
+svg.map .node:hover rect { stroke: var(--teal); }
+svg.map .node.entry rect { stroke: var(--teal); stroke-width: 2; }
+svg.map .node.sel rect { fill: var(--teal); stroke: var(--teal); }
+svg.map .node.sel text { fill: #fff; }
+svg.map .node.out rect { stroke: var(--teal); stroke-width: 2; fill: var(--teal-soft); }
+svg.map .node.in rect { stroke: var(--in); stroke-width: 2; fill: var(--in-soft); }
+svg.map .node.dim { opacity: .28; }
+svg.map path.e { fill: none; stroke: var(--muted); stroke-width: 1.1; opacity: .16; }
+svg.map path.e.tab { stroke-dasharray: 3 4; }
+svg.map path.e.out { stroke: var(--teal); opacity: .95; stroke-width: 2; }
+svg.map path.e.in { stroke: var(--in); opacity: .9; stroke-width: 2; }
+svg.map path.e.hide { display: none; }
+svg.map:not(.focus) path.e:hover { opacity: .9; stroke: var(--teal); stroke-width: 2; }
+.side { position: sticky; top: 76px; max-height: calc(100vh - 92px); overflow: auto; padding: 16px; }
+.side h3 { margin: 0 0 2px; font-size: 18px; }
+.side .meta { font-size: 12px; color: var(--muted); margin-bottom: 12px; }
+.side h4 { margin: 16px 0 6px; font-size: 13px; color: var(--muted); font-weight: 700; display: flex; gap: 6px; align-items: center; }
+.side h4 i { width: 10px; height: 10px; border-radius: 3px; display: inline-block; }
+.side .empty { font-size: 13px; color: var(--muted); }
+.elist { display: flex; flex-direction: column; gap: 2px; margin: 0; padding: 0; list-style: none; }
+.elist li { padding: 8px 10px; border-radius: 10px; font-size: 13px; line-height: 19px; display: flex; flex-direction: column; gap: 2px; }
+.elist li:hover { background: var(--fill); }
+.elist .row1 { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+.btnrow { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 10px; }
+.btnrow a, .btnrow button { text-decoration: none; font-size: 13px; font-weight: 600; padding: 7px 11px; border-radius: 9px; background: var(--fill); color: var(--ink2); border: 0; cursor: pointer; }
+.btnrow a.main { background: var(--teal); color: #fff; }
+
+/* 화면별 */
+.grp { margin-top: 28px; }
+.grp > h2 { margin: 0 0 12px; font-size: 20px; }
+.scards { display: grid; grid-template-columns: repeat(auto-fill, minmax(380px, 1fr)); gap: 14px; }
+.sc { padding: 16px; scroll-margin-top: 80px; }
+.sc:target { outline: 3px solid var(--teal); }
+.sc h3 { margin: 0; font-size: 16px; display: flex; align-items: baseline; gap: 8px; flex-wrap: wrap; }
+.sc h3 code { color: var(--muted); font-weight: 400; }
+.sc .tags { display: flex; gap: 6px; margin-top: 6px; flex-wrap: wrap; }
+.sc .tags span { font-size: 11px; font-weight: 600; padding: 2px 7px; border-radius: 6px; background: var(--fill); color: var(--muted); }
+.sc details { margin-top: 10px; }
+.sc summary { cursor: pointer; font-size: 13px; font-weight: 700; color: var(--ink2); }
+
+/* 행위별 */
+.filters { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 12px; align-items: center; }
+.filters input[type=search], .filters select { height: 40px; border-radius: 10px; border: 1px solid var(--line); background: var(--card); color: var(--ink); padding: 0 12px; font: inherit; font-size: 14px; }
+.filters input[type=search] { flex: 1 1 260px; min-width: 0; }
+.filters label { font-size: 13px; color: var(--muted); display: inline-flex; gap: 6px; align-items: center; }
+.tbox { overflow: auto; }
+table { width: 100%; border-collapse: collapse; font-size: 13px; }
+th, td { text-align: left; padding: 10px 12px; border-bottom: 1px solid var(--line); vertical-align: top; }
+th { position: sticky; top: 0; background: var(--card); font-size: 12px; color: var(--muted); font-weight: 700; z-index: 1; }
+td.act { min-width: 200px; }
+.count { font-size: 13px; color: var(--muted); margin-left: auto; }
+
+/* 점검 */
+.checks { display: flex; flex-direction: column; gap: 14px; }
+.ck { padding: 16px 18px; }
+.ck h3 { margin: 0 0 4px; font-size: 16px; display: flex; gap: 8px; align-items: center; }
+.ck h3 .n { font-size: 12px; padding: 2px 8px; border-radius: 999px; background: var(--teal-soft); color: var(--teal-ink); }
+.ck h3 .n.bad { background: var(--bad-soft); color: var(--bad); }
+.ck h3 .n.info { background: var(--fill); color: var(--muted); }
+.ck p { margin: 0 0 8px; font-size: 13px; color: var(--muted); line-height: 20px; }
+.ck ul { margin: 0; padding-left: 18px; font-size: 13px; line-height: 22px; }
+.finder { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin: 6px 0 12px; }
+.finder select { height: 40px; border-radius: 10px; border: 1px solid var(--line); background: var(--card); color: var(--ink); padding: 0 10px; font: inherit; font-size: 14px; max-width: 100%; }
+
+.err { padding: 40px 0; color: var(--bad); }
+@media (max-width: 1000px) {
+  .maplayout { grid-template-columns: minmax(0, 1fr); }
+  .side { position: static; max-height: none; }
+  .mapbox { max-height: 70vh; }
+}
+@media (max-width: 640px) {
+  .wrap { padding: 0 16px; }
+  .toplinks a:not(.main) { display: none; }
+  .hero h1 { font-size: 24px; line-height: 32px; }
+  .journeys, .scards { grid-template-columns: 1fr; }
+}
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="wrap">
+    <span class="brand">CURATIO</span>
+    <nav class="tabs" role="tablist" aria-label="보기">
+      <button role="tab" data-v="journeys">핵심 흐름</button>
+      <button role="tab" data-v="map">연결 지도</button>
+      <button role="tab" data-v="screens">화면별</button>
+      <button role="tab" data-v="actions">행위별</button>
+      <button role="tab" data-v="checks">점검</button>
+    </nav>
+    <div class="toplinks">
+      <a href="/flow/">화면 사진 보기</a>
+      <a class="main" href="/" target="_blank" rel="noopener">앱 열기 ↗</a>
+    </div>
+  </div>
+</header>
+
+<main class="wrap">
+  <div class="hero">
+    <h1>화면 연결 흐름도</h1>
+    <p>앱 코드에서 바로 뽑은 연결 지도예요. 어느 화면에서 어떤 버튼을 누르면 어디로 가는지, 그 버튼이 언제 보이는지(조건)까지 담았어요.
+      손으로 그린 그림이 아니라서 지금 앱과 같아요. 모든 화면에 있는 '뒤로 가기'는 빼고 그렸어요.</p>
+    <div class="stats" id="stats"></div>
+  </div>
+
+  <section class="view" id="v-journeys">
+    <p class="lead">사용자가 실제로 지나가는 주요 길이에요. 각 단계에서 누르는 버튼을 코드에서 찾아 이어 붙였어요. 이어지지 않는 구간이 있으면 빨간색으로 표시돼요.</p>
+    <div class="journeys" id="jlist"></div>
+  </section>
+
+  <section class="view" id="v-map">
+    <div class="mapbar">
+      <span>화면을 누르면 그 화면에서 <b style="color:var(--teal)">나가는 길</b>과 <b style="color:var(--in)">들어오는 길</b>만 보여요.</span>
+      <label><input type="checkbox" id="showTab"> 하단 탭 이동도 보기</label>
+      <span class="legend"><i style="background:var(--teal)"></i>나가는 길</span>
+      <span class="legend"><i style="background:var(--in)"></i>들어오는 길</span>
+    </div>
+    <div class="maplayout">
+      <div class="card mapbox"><svg class="map" id="mapsvg" role="img" aria-label="화면 연결 지도"></svg></div>
+      <aside class="card side" id="side" aria-live="polite"></aside>
+    </div>
+  </section>
+
+  <section class="view" id="v-screens"><p class="lead">화면마다 들어오는 길과 나가는 길이에요. 화면 이름을 누르면 그 화면 카드로 가요.</p><div id="slist"></div></section>
+
+  <section class="view" id="v-actions">
+    <div class="filters">
+      <input type="search" id="q" placeholder="버튼 이름 · 화면 이름으로 찾기 (예: 저장, 키트, home)" aria-label="찾기">
+      <select id="fArea" aria-label="출발 화면 묶음"></select>
+      <label><input type="checkbox" id="fTab"> 하단 탭 포함</label>
+      <span class="count" id="cnt"></span>
+    </div>
+    <div class="card tbox"><table><thead><tr><th>출발 화면</th><th>행위 (누르는 것)</th><th>도착 화면</th><th>이동 방식</th><th>언제 (조건 · 코드)</th><th>코드 위치</th></tr></thead><tbody id="rows"></tbody></table></div>
+  </section>
+
+  <section class="view" id="v-checks"><div class="checks" id="cklist"></div></section>
+</main>
+
+<script>
+(async function () {
+  let D;
+  try { D = await (await fetch('/flowmap/data.json', { cache: 'no-cache' })).json(); }
+  catch (e) { document.querySelector('main').insertAdjacentHTML('beforeend', '<p class="err">흐름 데이터를 불러오지 못했어요. (public/flowmap/data.json)</p>'); return; }
+
+  const S = D.screens, E = D.edges;
+  const AREA = Object.fromEntries(D.areas);
+  const esc = (s) => String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+  const lbl = (s) => esc(String(s || '').replace(/\{[^}]+\}/g, '○'));
+  const name = (id) => S[id]?.label || id;
+  const KIND = { go: '열기', replace: '바꿔 열기', reset: '처음부터', stack: '앱 열기', tab: '하단 탭' };
+  const KIND_T = { go: '새 화면을 열어요. 뒤로 가면 돌아와요', replace: '지금 화면을 바꿔요. 뒤로 가면 그 전 화면으로', reset: '쌓인 화면을 비우고 새로 시작해요. 뒤로 갈 곳이 없어요', stack: '앱 밖(알림 · 위젯)에서 앱을 이 화면으로 열어요', tab: '하단 탭으로 옮겨요' };
+  const kind = (k) => `<span class="kind ${k}" title="${KIND_T[k]}">${KIND[k]}</span>`;
+  const cond = (c) => c?.length ? `<span class="cond">이럴 때: ${c.map((x) => `<code>${esc(x)}</code>`).join(' 그리고 ')}</span>` : '';
+  const where = (e) => e.kind === 'tab' ? 'ui.jsx · 하단 탭' : `${e.file.split('/').pop()}:${e.lines.join(',')}`;
+  const NOUSER = ['start', 'survey', 'surveyResult', 'login', 'idLogin', 'signupInfo', 'signupConsent'];
+  const appUrl = (id) => `/?screen=${id}${NOUSER.includes(id) ? '' : '&user=seoyeon'}`;
+  const scrBtn = (id) => `<button type="button" class="scr" data-go="${id}" title="${esc(id)}">${esc(name(id))}</button>`;
+  const real = E.filter((e) => e.from !== e.to);
+
+  // ---------- 요약 ----------
+  const C = D.checks;
+  const when = new Date(D.generatedAt).toLocaleString('ko-KR', { dateStyle: 'medium', timeStyle: 'short' });
+  document.getElementById('stats').innerHTML = [
+    `<span class="stat">화면 <b>${Object.keys(S).length}</b>개</span>`,
+    `<span class="stat">이동 <b>${real.filter((e) => e.kind !== 'tab').length}</b>가지 <span style="color:var(--muted)">(하단 탭 빼고)</span></span>`,
+    `<span class="stat ${C.broken.length ? 'bad' : 'ok'}">없는 화면으로 가는 버튼 <b>${C.broken.length}</b></span>`,
+    `<span class="stat ${C.unreachable.length ? 'bad' : 'ok'}">갈 수 없는 화면 <b>${C.unreachable.length}</b></span>`,
+    `<span class="stat ${C.noIn.length ? 'bad' : 'ok'}">들어오는 길 없는 화면 <b>${C.noIn.length}</b></span>`,
+    `<span class="stat info">기준: ${esc(when)}${D.commit ? ` · 커밋 ${esc(D.commit)}` : ''}</span>`,
+  ].join('');
+
+  // ---------- 길 찾기 (가장 적게 누르는 길) ----------
+  function path(a, b) {
+    if (a === b) return [];
+    const prev = { [a]: null }, q = [a];
+    while (q.length) {
+      const n = q.shift();
+      for (const e of real) if (e.from === n && prev[e.to] === undefined && S[e.to]) { prev[e.to] = n; if (e.to === b) { const hops = []; for (let x = b; prev[x] !== null; x = prev[x]) hops.unshift([prev[x], x]); return hops; } q.push(e.to); }
+    }
+    return null;
+  }
+  const hopEdges = (a, b) => real.filter((e) => e.from === a && e.to === b).sort((x, y) => (x.kind === 'tab') - (y.kind === 'tab') || x.cond.length - y.cond.length);
+  function stepsHtml(points) {
+    let html = '', ok = true;
+    for (let i = 0; i < points.length - 1; i++) {
+      const hops = path(points[i], points[i + 1]);
+      if (!hops) { ok = false; html += `<div class="step"><div class="dot"><i></i><s></s></div><div class="body">${scrBtn(points[i])}</div></div><div class="step broken"><div class="dot"><i></i><s></s></div><div class="body"><span class="how">${esc(name(points[i + 1]))}(으)로 가는 버튼을 찾지 못했어요</span></div></div>`; continue; }
+      for (const [x, y] of hops) {
+        const es = hopEdges(x, y), e = es[0];
+        html += `<div class="step"><div class="dot"><i></i><s></s></div><div class="body">${scrBtn(x)}<span class="how"><span class="act">「${lbl(e.label)}」</span> ${kind(e.kind)}${es.length > 1 ? ` <span class="alt">외 ${es.length - 1}가지 길</span>` : ''}${e.cond.length ? `<br>${cond(e.cond)}` : ''}</span></div></div>`;
+      }
+    }
+    const last = points.at(-1);
+    html += `<div class="step"><div class="dot"><i></i></div><div class="body">${scrBtn(last)}</div></div>`;
+    return { html, ok };
+  }
+
+  // ---------- 핵심 흐름 ----------
+  const JOURNEYS = [
+    ['처음 설치 → 설문 → 아이디로 가입', '앱을 처음 연 사람이 설문을 마치고 가입해 홈에 오기까지', ['start', 'survey', 'surveyResult', 'signupInfo', 'home']],
+    ['설문 결과에서 간편 로그인으로 가입', 'Google 등 간편 로그인으로 가입하는 길', ['surveyResult', 'signupConsent', 'home']],
+    ['이미 계정이 있어요 → 로그인', '다시 설치했거나 다른 기기에서 여는 사람', ['start', 'login', 'home']],
+    ['오늘 기분 남기기', '홈에서 기분을 고르고 저장', ['home', 'moodFlow']],
+    ['약 등록하기', '처음 약을 등록', ['home', 'medEdit']],
+    ['약 먹고 약효 흐름 보기', '먹었어요를 누른 뒤 약효 그래프', ['home', 'medFlow']],
+    ['말로 남기기 → 대화 요약', '기록 대화 후 요약 · 저장', ['home', 'talk', 'aiSummary']],
+    ['글로 쓰기', '홈에서 일기 쓰기', ['home', 'diary']],
+    ['지난 기록 보고 고치기', '기록 탭에서 기분 기록 고치기', ['home', 'records', 'moodFlow']],
+    ['AI에게 물어보기', 'AI 탭에서 질문', ['home', 'ai', 'aiAsk']],
+    ['진료 준비 리포트 보기', '진료 전에 리포트 열기', ['home', 'visitReport']],
+    ['MMTI 결과 자세히 보기', '설문 결과 → 세부 분석', ['home', 'mmtiResult', 'mmtiDetail']],
+    ['플랜 시작하기', '멤버십에서 무료 체험 · 플랜', ['membership', 'plans']],
+    ['키트 받고 유전자 결과 보기', '키트 안내 → 등록 → 분석 → 결과', ['membership', 'kitGet', 'kitRegister', 'reportProgress', 'geneIntro']],
+    ['잠금 화면 알림 → 앱에서 기분 남기기', '알림에서 바로 앱으로', ['lock', 'moodFlow']],
+    ['알림 시간 바꾸기', 'MY에서 복약 알림 시간', ['my', 'alarms', 'alarmTime']],
+    ['회원 탈퇴', 'MY → 계정 → 탈퇴 → 로그인 화면', ['my', 'account', 'withdraw', 'login']],
+  ];
+  const jOut = JOURNEYS.map(([t, why, pts]) => { const r = stepsHtml(pts.filter((p) => S[p])); return { t, why, ...r }; });
+  document.getElementById('jlist').innerHTML = jOut.map((j) => `<div class="card jr"><h3>${esc(j.t)}<span class="st${j.ok ? '' : ' bad'}">${j.ok ? '이어져요' : '끊김'}</span></h3><p class="why">${esc(j.why)}</p><div class="steps">${j.html}</div></div>`).join('');
+  const brokenJ = jOut.filter((j) => !j.ok).length;
+  document.getElementById('stats').insertAdjacentHTML('beforeend', `<span class="stat ${brokenJ ? 'bad' : 'ok'}">핵심 흐름 ${JOURNEYS.length}개 중 끊긴 곳 <b>${brokenJ}</b></span>`);
+
+  // ---------- 연결 지도 ----------
+  const svg = document.getElementById('mapsvg');
+  const NW = 176, NH = 46, GX = 84, GY = 14, TOP = 44, PADX = 12;
+  const cols = D.areas.map(([id]) => id).filter((a) => Object.values(S).some((s) => s.area === a));
+  const pos = {};
+  let H = 0;
+  cols.forEach((a, ci) => {
+    const ids = Object.keys(S).filter((id) => S[id].area === a).sort((x, y) => S[x].depth - S[y].depth || name(x).localeCompare(name(y), 'ko'));
+    ids.forEach((id, i) => { pos[id] = { x: PADX + ci * (NW + GX), y: TOP + i * (NH + GY) }; });
+    H = Math.max(H, TOP + ids.length * (NH + GY));
+  });
+  const W = PADX * 2 + cols.length * NW + (cols.length - 1) * GX;
+  svg.setAttribute('width', W); svg.setAttribute('height', H + 10); svg.setAttribute('viewBox', `0 0 ${W} ${H + 10}`);
+  const ns = 'http://www.w3.org/2000/svg';
+  const el = (tag, at, parent = svg) => { const n = document.createElementNS(ns, tag); for (const k in at) n.setAttribute(k, at[k]); parent.appendChild(n); return n; };
+  const defs = el('defs', {});
+  for (const [id, c] of [['aOut', 'var(--teal)'], ['aIn', 'var(--in)'], ['aDim', 'var(--muted)']]) { const m = el('marker', { id, viewBox: '0 0 10 10', refX: 9, refY: 5, markerWidth: 7, markerHeight: 7, orient: 'auto-start-reverse' }, defs); el('path', { d: 'M0,0 L10,5 L0,10 z', fill: c }, m); }
+  cols.forEach((a, ci) => {
+    const x = PADX + ci * (NW + GX);
+    el('rect', { class: 'col-bg', x: x - 8, y: 4, width: NW + 16, height: H, rx: 14 });
+    el('text', { class: 'col-h', x: x + 2, y: 26 }).textContent = AREA[a];
+  });
+  // 같은 두 화면 사이 여러 이동은 선 하나로
+  const pairs = new Map();
+  for (const e of real) { const k = `${e.from}>${e.to}`; if (!pairs.has(k)) pairs.set(k, []); pairs.get(k).push(e); }
+  const gE = el('g', {}), gN = el('g', {});
+  const lines = [];
+  for (const [k, es] of pairs) {
+    const [a, b] = k.split('>'); const p = pos[a], q = pos[b]; if (!p || !q) continue;
+    const onlyTab = es.every((e) => e.kind === 'tab');
+    let d;
+    if (q.x > p.x) { const x1 = p.x + NW, y1 = p.y + NH / 2, x2 = q.x, y2 = q.y + NH / 2, m = (x2 - x1) / 2; d = `M${x1},${y1} C${x1 + m},${y1} ${x2 - m},${y2} ${x2},${y2}`; }
+    else if (q.x < p.x) { const x1 = p.x, y1 = p.y + NH / 2, x2 = q.x + NW, y2 = q.y + NH / 2, m = (x1 - x2) / 2; d = `M${x1},${y1} C${x1 - m},${y1} ${x2 + m},${y2} ${x2},${y2}`; }
+    else { const x1 = p.x + NW, y1 = p.y + NH / 2, y2 = q.y + NH / 2, bend = 26 + Math.min(40, Math.abs(y2 - y1) / 6); d = `M${x1},${y1} C${x1 + bend},${y1} ${x1 + bend},${y2} ${x1 + 2},${y2}`; }
+    const path = el('path', { class: `e${onlyTab ? ' tab hide' : ''}`, d, 'marker-end': 'url(#aDim)' }, gE);
+    const t = document.createElementNS(ns, 'title'); t.textContent = `${name(a)} → ${name(b)}\n${es.map((e) => `「${String(e.label).replace(/\{[^}]+\}/g, '○')}」`).join('\n')}`; path.appendChild(t);
+    lines.push({ a, b, path, onlyTab });
+  }
+  const nodes = {};
+  for (const id of Object.keys(S)) {
+    const p = pos[id];
+    const g = el('g', { class: `node${D.entries.includes(id) ? ' entry' : ''}`, transform: `translate(${p.x},${p.y})`, tabindex: 0, role: 'button', 'aria-label': name(id) }, gN);
+    el('rect', { width: NW, height: NH, rx: 10 }, g);
+    const l = el('text', { class: 'l', x: 10, y: 20 }, g); l.textContent = name(id).length > 13 ? name(id).slice(0, 12) + '…' : name(id);
+    const c = el('text', { class: 'c', x: 10, y: 36 }, g); c.textContent = id + (D.entries.includes(id) ? ' · 시작점' : '');
+    const tt = document.createElementNS(ns, 'title'); tt.textContent = name(id); g.appendChild(tt);
+    g.addEventListener('click', () => select(id));
+    g.addEventListener('keydown', (ev) => { if (ev.key === 'Enter' || ev.key === ' ') { ev.preventDefault(); select(id); } });
+    nodes[id] = g;
+  }
+  const showTab = document.getElementById('showTab');
+  let sel = null;
+  function paint() {
+    const tab = showTab.checked;
+    svg.classList.toggle('focus', !!sel);
+    const outN = new Set(), inN = new Set();
+    for (const L of lines) {
+      const hidden = L.onlyTab && !tab;
+      const isOut = sel && L.a === sel, isIn = sel && L.b === sel;
+      L.path.setAttribute('class', `e${L.onlyTab ? ' tab' : ''}${hidden ? ' hide' : ''}${isOut ? ' out' : isIn ? ' in' : ''}${sel && !isOut && !isIn ? ' hide' : ''}`);
+      L.path.setAttribute('marker-end', isOut ? 'url(#aOut)' : isIn ? 'url(#aIn)' : 'url(#aDim)');
+      if (!hidden && isOut) outN.add(L.b); if (!hidden && isIn) inN.add(L.a);
+      if (isOut || isIn) gE.appendChild(L.path); // 위로 올려 그린다
+    }
+    for (const [id, g] of Object.entries(nodes)) {
+      const cls = ['node']; if (D.entries.includes(id)) cls.push('entry');
+      if (sel) { if (id === sel) cls.push('sel'); else if (outN.has(id)) cls.push('out'); else if (inN.has(id)) cls.push('in'); else cls.push('dim'); }
+      g.setAttribute('class', cls.join(' '));
+    }
+    side();
+  }
+  const edgeLi = (e, dir) => `<li><span class="row1">${dir === 'out' ? `<span class="act">「${lbl(e.label)}」</span> → ${scrBtn(e.to)}` : `${scrBtn(e.from)} 에서 <span class="act">「${lbl(e.label)}」</span>`} ${kind(e.kind)}</span>${cond(e.cond)}${e.note ? `<span class="cond">${esc(e.note)}</span>` : ''}<span class="mono" style="color:var(--muted)">${esc(where(e))}${e.via && e.via !== 'TabBar' ? ` · ${esc(e.via)}` : ''}</span></li>`;
+  function side() {
+    const box = document.getElementById('side');
+    if (!sel) { box.innerHTML = `<h3>화면을 골라 주세요</h3><p class="empty">왼쪽 지도에서 화면을 누르면 그 화면에서 어떤 버튼으로 어디에 가는지, 어디서 들어오는지가 여기에 나와요.</p><p class="empty">테두리가 굵은 화면은 시작점(앱 아이콘 · 알림 · 위젯)이에요.</p>`; return; }
+    const tab = showTab.checked;
+    const out = real.filter((e) => e.from === sel && (tab || e.kind !== 'tab'));
+    const inn = real.filter((e) => e.to === sel && (tab || e.kind !== 'tab'));
+    box.innerHTML = `<h3>${esc(name(sel))}</h3><div class="meta"><code>${esc(sel)}</code> · ${esc(S[sel].file)}${S[sel].tab ? ' · 하단 탭 있음' : ''}</div>
+      <div class="btnrow"><a class="main" href="${appUrl(sel)}" target="_blank" rel="noopener">앱에서 열기 ↗</a><button type="button" data-card="${sel}">화면별 카드</button><button type="button" id="clear">선택 풀기</button></div>
+      <h4><i style="background:var(--teal)"></i>나가는 길 ${out.length}</h4>${out.length ? `<ul class="elist">${out.map((e) => edgeLi(e, 'out')).join('')}</ul>` : '<p class="empty">뒤로 가기로만 나가요.</p>'}
+      <h4><i style="background:var(--in)"></i>들어오는 길 ${inn.length}</h4>${inn.length ? `<ul class="elist">${inn.map((e) => edgeLi(e, 'in')).join('')}</ul>` : '<p class="empty">앱 밖(알림 · 위젯 · 앱 아이콘)에서 열려요.</p>'}`;
+    box.querySelector('#clear').onclick = () => select(null);
+  }
+  function select(id) { sel = id === sel ? null : id; paint(); if (id && window.innerWidth > 1000) { const p = pos[id]; const mb = svg.parentElement; if (p.x < mb.scrollLeft || p.x + NW > mb.scrollLeft + mb.clientWidth) mb.scrollTo({ left: p.x - 40, behavior: 'smooth' }); } }
+  showTab.onchange = paint;
+  paint();
+
+  // ---------- 화면별 ----------
+  document.getElementById('slist').innerHTML = cols.map((a) => {
+    const ids = Object.keys(S).filter((id) => S[id].area === a).sort((x, y) => S[x].depth - S[y].depth);
+    return `<div class="grp"><h2>${esc(AREA[a])}</h2><div class="scards">${ids.map((id) => {
+      const out = real.filter((e) => e.from === id && e.kind !== 'tab'), inn = real.filter((e) => e.to === id && e.kind !== 'tab');
+      return `<div class="card sc" id="s-${id}"><h3>${esc(name(id))} <code>${esc(id)}</code></h3>
+        <div class="tags">${D.entries.includes(id) ? '<span>시작점</span>' : ''}${S[id].tab ? '<span>하단 탭 있음</span>' : ''}<span>${esc(S[id].file)}</span></div>
+        <details open><summary>나가는 길 ${out.length}${S[id].tab ? ' + 하단 탭' : ''}</summary>${out.length ? `<ul class="elist">${out.map((e) => edgeLi(e, 'out')).join('')}</ul>` : '<p class="empty" style="font-size:13px;color:var(--muted)">뒤로 가기로만 나가요.</p>'}</details>
+        <details><summary>들어오는 길 ${inn.length}</summary>${inn.length ? `<ul class="elist">${inn.map((e) => edgeLi(e, 'in')).join('')}</ul>` : '<p class="empty" style="font-size:13px;color:var(--muted)">앱 밖(알림 · 위젯 · 앱 아이콘)에서 열려요.</p>'}</details>
+        <div class="btnrow"><a href="${appUrl(id)}" target="_blank" rel="noopener">앱에서 열기 ↗</a><button type="button" data-mapsel="${id}">지도에서 보기</button></div></div>`;
+    }).join('')}</div></div>`;
+  }).join('');
+
+  // ---------- 행위별 ----------
+  const fArea = document.getElementById('fArea');
+  fArea.innerHTML = `<option value="">모든 화면 묶음</option>` + cols.map((a) => `<option value="${a}">${esc(AREA[a])}</option>`).join('');
+  const q = document.getElementById('q'), fTab = document.getElementById('fTab');
+  function rows() {
+    const s = q.value.trim().toLowerCase();
+    const list = real.filter((e) => (fTab.checked || e.kind !== 'tab') && (!fArea.value || S[e.from].area === fArea.value) &&
+      (!s || [e.label, e.from, e.to, name(e.from), name(e.to), e.cond.join(' ')].join(' ').toLowerCase().includes(s)));
+    document.getElementById('cnt').textContent = `${list.length}개`;
+    document.getElementById('rows').innerHTML = list.map((e) => `<tr><td>${scrBtn(e.from)}</td><td class="act">「${lbl(e.label)}」${e.note ? `<br><span class="cond">${esc(e.note)}</span>` : ''}</td><td>${scrBtn(e.to)}</td><td>${kind(e.kind)}</td><td>${e.cond.length ? e.cond.map((x) => `<code class="mono">${esc(x)}</code>`).join('<br>') : '<span style="color:var(--muted)">늘</span>'}</td><td class="mono" style="color:var(--muted);white-space:nowrap">${esc(where(e))}</td></tr>`).join('');
+  }
+  q.oninput = fArea.onchange = fTab.onchange = rows;
+  rows();
+
+  // ---------- 점검 ----------
+  const opts = Object.keys(S).map((id) => `<option value="${id}">${esc(name(id))} · ${id}</option>`).join('');
+  const ck = (title, n, kindCls, desc, body) => `<div class="card ck"><h3>${title} <span class="n ${kindCls}">${n}</span></h3><p>${desc}</p>${body || ''}</div>`;
+  const ul = (xs) => xs.length ? `<ul>${xs.join('')}</ul>` : '';
+  document.getElementById('cklist').innerHTML = [
+    `<div class="card ck"><h3>길 찾기</h3><p>두 화면을 고르면 가장 적게 눌러서 가는 길을 보여 줘요. 길이 없으면 빨간색으로 나와요.</p>
+      <div class="finder"><select id="pa" aria-label="출발 화면">${opts}</select><span>→</span><select id="pb" aria-label="도착 화면">${opts}</select></div><div class="steps" id="pr"></div></div>`,
+    ck('없는 화면으로 가는 버튼', C.broken.length, C.broken.length ? 'bad' : '', '버튼이 등록되지 않은 화면 이름으로 이동하려는 곳이에요. 누르면 "준비 중인 화면"이 떠요.', ul(C.broken.map((e) => `<li>${scrBtn(e.from)} 「${lbl(e.label)}」 → <code>${esc(e.to)}</code> <span class="mono">${esc(where(e))}</span></li>`))),
+    ck('시작점에서 갈 수 없는 화면', C.unreachable.length, C.unreachable.length ? 'bad' : '', '앱 아이콘 · 알림 · 위젯 어디에서 출발해도 버튼으로는 닿지 않는 화면이에요.', ul(C.unreachable.map((id) => `<li>${scrBtn(id)}</li>`))),
+    ck('들어오는 버튼이 없는 화면', C.noIn.length, C.noIn.length ? 'bad' : '', '다른 화면에서 이 화면을 여는 버튼이 하나도 없어요.', ul(C.noIn.map((id) => `<li>${scrBtn(id)}</li>`))),
+    ck('이동할 곳을 코드가 그때그때 정하는 곳', C.dynamic.length, C.dynamic.length ? 'info' : '', '이런 곳은 흐름도에 선이 안 그려질 수 있어요. 0이면 모든 이동이 지도에 있어요.', ul(C.dynamic.map((e) => `<li>${scrBtn(e.from)} 「${lbl(e.label)}」 <code>${esc(e.dyn)}</code> <span class="mono">${esc(e.file)}:${e.line}</span></li>`))),
+    ck('뒤로 가기로만 나가는 화면', C.outOnlyBack.length, 'info', '문제는 아니에요. 저장하면 이전 화면으로 돌아가는 입력 화면들이에요. 의도와 다르면 확인해 보세요.', ul(C.outOnlyBack.map((id) => `<li>${scrBtn(id)}</li>`))),
+    `<div class="card ck"><h3>이 흐름도가 만들어지는 방법</h3><p>개발 폴더에서 <code>npm run flowmap</code>을 돌리면 앱 코드(src/screens · ui.jsx · store.js)를 읽어 <code>public/flowmap/data.json</code>을 새로 만들어요. 화면을 고친 뒤에 다시 돌리면 흐름도도 맞춰져요.
+      '이럴 때' 조건은 코드 그대로 적었어요. 예를 들어 <code>s.med</code>는 '약을 등록했을 때', <code>!s.med</code>는 '약을 아직 등록하지 않았을 때'예요.</p></div>`,
+  ].join('');
+  const pa = document.getElementById('pa'), pb = document.getElementById('pb');
+  pa.value = 'start'; pb.value = 'mmtiDetail';
+  const findPath = () => { const r = stepsHtml([pa.value, pb.value]); document.getElementById('pr').innerHTML = pa.value === pb.value ? '' : r.html; };
+  pa.onchange = pb.onchange = findPath; findPath();
+
+  // ---------- 탭 · 화면 이동 ----------
+  const tabs = [...document.querySelectorAll('.tabs button')];
+  function show(v, push = true) {
+    if (!document.getElementById(`v-${v}`)) v = 'journeys';
+    tabs.forEach((b) => b.setAttribute('aria-selected', b.dataset.v === v));
+    document.querySelectorAll('section.view').forEach((s) => s.classList.toggle('on', s.id === `v-${v}`));
+    if (push) history.replaceState(null, '', `#${v}`);
+  }
+  tabs.forEach((b) => (b.onclick = () => show(b.dataset.v)));
+  document.addEventListener('click', (ev) => {
+    const go = ev.target.closest('[data-go]'), card = ev.target.closest('[data-card]'), ms = ev.target.closest('[data-mapsel]');
+    if (go && document.getElementById('v-map').classList.contains('on')) { sel = null; select(go.dataset.go); return; }
+    if (go || card) { const id = (go || card).dataset.go || card.dataset.card; show('screens'); const c = document.getElementById(`s-${id}`); if (c) { location.hash = `s-${id}`; c.scrollIntoView({ behavior: 'smooth', block: 'start' }); } }
+    if (ms) { show('map'); sel = null; select(ms.dataset.mapsel); window.scrollTo({ top: 0, behavior: 'smooth' }); }
+  });
+  const h = location.hash.slice(1);
+  // ?s=home : 지도에서 그 화면을 골라 둔 채로 연다 (링크 공유용)
+  const pre = new URLSearchParams(location.search).get('s');
+  if (pre && S[pre]) { show('map', false); select(pre); }
+  else if (h.startsWith('s-')) { show('screens', false); setTimeout(() => document.getElementById(h)?.scrollIntoView(), 50); } else show(h || 'journeys', false);
+})();
+</script>
+</body>
+</html>

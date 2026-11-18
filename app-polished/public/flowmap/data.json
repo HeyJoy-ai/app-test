@@ -1,0 +1,3219 @@
+{
+ "generatedAt": "2026-11-18T05:55:00.533Z",
+ "commit": "e545e3f",
+ "areas": [
+  [
+   "start",
+   "시작 · 설문 · 가입"
+  ],
+  [
+   "home",
+   "홈"
+  ],
+  [
+   "record",
+   "기록 · 복약"
+  ],
+  [
+   "ai",
+   "AI 상담"
+  ],
+  [
+   "insights",
+   "나의 변화"
+  ],
+  [
+   "membership",
+   "멤버십 · 검사"
+  ],
+  [
+   "my",
+   "MY · 설정"
+  ],
+  [
+   "outside",
+   "앱 밖 (알림 · 위젯)"
+  ]
+ ],
+ "entries": [
+  "start",
+  "lock",
+  "widget"
+ ],
+ "screens": {
+  "ai": {
+   "label": "AI · 상담 홈",
+   "file": "screens/ai.jsx",
+   "area": "ai",
+   "tab": true,
+   "depth": 99
+  },
+  "aiAsk": {
+   "label": "AI · 물어보기",
+   "file": "screens/ai.jsx",
+   "area": "ai",
+   "tab": false,
+   "depth": 3
+  },
+  "aiSummary": {
+   "label": "AI · 대화 요약",
+   "file": "screens/ai.jsx",
+   "area": "ai",
+   "tab": false,
+   "depth": 4
+  },
+  "login": {
+   "label": "로그인",
+   "file": "screens/auth.jsx",
+   "area": "start",
+   "tab": false,
+   "depth": 1
+  },
+  "idLogin": {
+   "label": "아이디 로그인",
+   "file": "screens/auth.jsx",
+   "area": "start",
+   "tab": false,
+   "depth": 2
+  },
+  "signupConsent": {
+   "label": "가입 · 닉네임 · 약관",
+   "file": "screens/auth.jsx",
+   "area": "start",
+   "tab": false,
+   "depth": 2
+  },
+  "signupInfo": {
+   "label": "아이디 가입 · 정보 입력",
+   "file": "screens/auth.jsx",
+   "area": "start",
+   "tab": false,
+   "depth": 2
+  },
+  "home": {
+   "label": "홈",
+   "file": "screens/home.jsx",
+   "area": "home",
+   "tab": true,
+   "depth": 2
+  },
+  "insights": {
+   "label": "기록 · 나의 변화",
+   "file": "screens/insights.jsx",
+   "area": "insights",
+   "tab": true,
+   "depth": 3
+  },
+  "visitReport": {
+   "label": "진료 준비 리포트",
+   "file": "screens/insights.jsx",
+   "area": "insights",
+   "tab": false,
+   "depth": 4
+  },
+  "medEdit": {
+   "label": "복약 등록 · 내 약 관리",
+   "file": "screens/med.jsx",
+   "area": "record",
+   "tab": false,
+   "depth": 3
+  },
+  "medFlow": {
+   "label": "약효 흐름",
+   "file": "screens/med.jsx",
+   "area": "record",
+   "tab": false,
+   "depth": 3
+  },
+  "lock": {
+   "label": "잠금 화면 알림",
+   "file": "screens/med.jsx",
+   "area": "outside",
+   "tab": false,
+   "depth": 99
+  },
+  "widget": {
+   "label": "홈 화면 위젯",
+   "file": "screens/med.jsx",
+   "area": "outside",
+   "tab": false,
+   "depth": 4
+  },
+  "membership": {
+   "label": "멤버십",
+   "file": "screens/membership.jsx",
+   "area": "membership",
+   "tab": true,
+   "depth": 4
+  },
+  "testHistory": {
+   "label": "검사 이력",
+   "file": "screens/membership.jsx",
+   "area": "membership",
+   "tab": false,
+   "depth": 99
+  },
+  "plans": {
+   "label": "플랜 고르기",
+   "file": "screens/membership.jsx",
+   "area": "membership",
+   "tab": false,
+   "depth": 3
+  },
+  "kitRegister": {
+   "label": "키트 등록",
+   "file": "screens/membership.jsx",
+   "area": "membership",
+   "tab": false,
+   "depth": 4
+  },
+  "reportProgress": {
+   "label": "분석 진행",
+   "file": "screens/membership.jsx",
+   "area": "membership",
+   "tab": false,
+   "depth": 3
+  },
+  "mmtiResult": {
+   "label": "MMTI 결과",
+   "file": "screens/membership.jsx",
+   "area": "membership",
+   "tab": false,
+   "depth": 2
+  },
+  "mmtiDetail": {
+   "label": "세부 분석",
+   "file": "screens/membership.jsx",
+   "area": "membership",
+   "tab": false,
+   "depth": 3
+  },
+  "mmtiGroups": {
+   "label": "MMTI 작동 유형",
+   "file": "screens/membership.jsx",
+   "area": "membership",
+   "tab": false,
+   "depth": 3
+  },
+  "kitGet": {
+   "label": "키트 받는 방법",
+   "file": "screens/membership.jsx",
+   "area": "membership",
+   "tab": false,
+   "depth": 3
+  },
+  "geneIntro": {
+   "label": "유전자 결과 · 처음 안내",
+   "file": "screens/membership.jsx",
+   "area": "membership",
+   "tab": false,
+   "depth": 3
+  },
+  "childGene": {
+   "label": "자녀 유전자 결과",
+   "file": "screens/membership.jsx",
+   "area": "membership",
+   "tab": false,
+   "depth": 3
+  },
+  "my": {
+   "label": "MY",
+   "file": "screens/my.jsx",
+   "area": "my",
+   "tab": true,
+   "depth": 99
+  },
+  "visit": {
+   "label": "다음 진료일",
+   "file": "screens/my.jsx",
+   "area": "my",
+   "tab": false,
+   "depth": 99
+  },
+  "reports": {
+   "label": "리포트 보관함",
+   "file": "screens/my.jsx",
+   "area": "my",
+   "tab": false,
+   "depth": 99
+  },
+  "report": {
+   "label": "월간 리포트",
+   "file": "screens/my.jsx",
+   "area": "my",
+   "tab": false,
+   "depth": 99
+  },
+  "alarms": {
+   "label": "알림 설정",
+   "file": "screens/my.jsx",
+   "area": "my",
+   "tab": false,
+   "depth": 3
+  },
+  "alarmTime": {
+   "label": "복약 알림 시간",
+   "file": "screens/my.jsx",
+   "area": "my",
+   "tab": false,
+   "depth": 4
+  },
+  "dataConsent": {
+   "label": "개인 데이터 · 동의",
+   "file": "screens/my.jsx",
+   "area": "my",
+   "tab": false,
+   "depth": 3
+  },
+  "withdraw": {
+   "label": "회원 탈퇴",
+   "file": "screens/my.jsx",
+   "area": "my",
+   "tab": false,
+   "depth": 4
+  },
+  "account": {
+   "label": "계정 정보",
+   "file": "screens/my.jsx",
+   "area": "my",
+   "tab": false,
+   "depth": 99
+  },
+  "nickname": {
+   "label": "닉네임",
+   "file": "screens/my.jsx",
+   "area": "my",
+   "tab": false,
+   "depth": 99
+  },
+  "email": {
+   "label": "이메일 변경",
+   "file": "screens/my.jsx",
+   "area": "my",
+   "tab": false,
+   "depth": 99
+  },
+  "start": {
+   "label": "시작 화면",
+   "file": "screens/onboarding.jsx",
+   "area": "start",
+   "tab": false,
+   "depth": 0
+  },
+  "survey": {
+   "label": "설문 (단계별)",
+   "file": "screens/onboarding.jsx",
+   "area": "start",
+   "tab": false,
+   "depth": 1
+  },
+  "surveyResult": {
+   "label": "설문 결과 미리보기",
+   "file": "screens/onboarding.jsx",
+   "area": "start",
+   "tab": false,
+   "depth": 1
+  },
+  "moodFlow": {
+   "label": "마음 기록 (기분 · 상태 · 확인)",
+   "file": "screens/record.jsx",
+   "area": "record",
+   "tab": false,
+   "depth": 3
+  },
+  "talk": {
+   "label": "기록 대화",
+   "file": "screens/record.jsx",
+   "area": "record",
+   "tab": false,
+   "depth": 3
+  },
+  "diary": {
+   "label": "글로 쓰기",
+   "file": "screens/record.jsx",
+   "area": "record",
+   "tab": false,
+   "depth": 3
+  },
+  "records": {
+   "label": "기록 탭",
+   "file": "screens/record.jsx",
+   "area": "record",
+   "tab": true,
+   "depth": 3
+  }
+ },
+ "edges": [
+  {
+   "from": "ai",
+   "to": "aiAsk",
+   "kind": "go",
+   "label": "기록 {n}일을 이어서 답을 찾아 뒀어요",
+   "cond": [
+    "found.length"
+   ],
+   "via": null,
+   "file": "screens/ai.jsx",
+   "lines": [
+    61
+   ]
+  },
+  {
+   "from": "ai",
+   "to": "aiSummary",
+   "kind": "go",
+   "label": "기록 대화 리포트에 붙임 / 기록으로 저장됨",
+   "cond": [
+    "recent.length"
+   ],
+   "via": null,
+   "file": "screens/ai.jsx",
+   "lines": [
+    87
+   ]
+  },
+  {
+   "from": "ai",
+   "to": "visitReport",
+   "kind": "go",
+   "label": "리포트 보기",
+   "cond": [
+    "id === 'visit'"
+   ],
+   "via": "recordAnswer",
+   "file": "screens/ai.jsx",
+   "lines": [
+    128
+   ]
+  },
+  {
+   "from": "ai",
+   "to": "medEdit",
+   "kind": "go",
+   "label": "약 등록하기",
+   "cond": [
+    "(id === 'crash' || id === 'med') && !s.med"
+   ],
+   "via": "recordAnswer",
+   "file": "screens/ai.jsx",
+   "lines": [
+    130
+   ]
+  },
+  {
+   "from": "ai",
+   "to": "alarms",
+   "kind": "go",
+   "label": "알림",
+   "cond": [],
+   "via": "AppHeader",
+   "file": "ui.jsx",
+   "lines": [
+    123
+   ]
+  },
+  {
+   "from": "aiAsk",
+   "to": "survey",
+   "kind": "go",
+   "label": "설문 이어서 하기",
+   "cond": [
+    "!ready"
+   ],
+   "via": null,
+   "file": "screens/ai.jsx",
+   "lines": [
+    200
+   ]
+  },
+  {
+   "from": "aiAsk",
+   "to": "records",
+   "kind": "go",
+   "label": "목록에서 하나 누르기",
+   "cond": [
+    "아님: !ready"
+   ],
+   "via": null,
+   "file": "screens/ai.jsx",
+   "lines": [
+    214
+   ]
+  },
+  {
+   "from": "aiAsk",
+   "to": "mmtiResult",
+   "kind": "go",
+   "label": "MMTI 결과 보기",
+   "cond": [
+    "id === 'group'"
+   ],
+   "via": "mmtiAnswer",
+   "file": "screens/ai.jsx",
+   "lines": [
+    158
+   ]
+  },
+  {
+   "from": "aiAsk",
+   "to": "mmtiDetail",
+   "kind": "go",
+   "label": "유전 지표 보기",
+   "cond": [
+    "id === 'gene'"
+   ],
+   "via": "mmtiAnswer",
+   "file": "screens/ai.jsx",
+   "lines": [
+    168
+   ]
+  },
+  {
+   "from": "aiAsk",
+   "to": "mmtiGroups",
+   "kind": "go",
+   "label": "6개 작동 유형 둘러보기",
+   "cond": [],
+   "via": "mmtiAnswer",
+   "file": "screens/ai.jsx",
+   "lines": [
+    170
+   ]
+  },
+  {
+   "from": "aiAsk",
+   "to": "visitReport",
+   "kind": "go",
+   "label": "리포트 보기",
+   "cond": [
+    "id === 'visit'"
+   ],
+   "via": "recordAnswer",
+   "file": "screens/ai.jsx",
+   "lines": [
+    128
+   ]
+  },
+  {
+   "from": "aiAsk",
+   "to": "medEdit",
+   "kind": "go",
+   "label": "약 등록하기",
+   "cond": [
+    "(id === 'crash' || id === 'med') && !s.med"
+   ],
+   "via": "recordAnswer",
+   "file": "screens/ai.jsx",
+   "lines": [
+    130
+   ]
+  },
+  {
+   "from": "aiSummary",
+   "to": "home",
+   "kind": "reset",
+   "label": "확인",
+   "cond": [
+    "아님: getState().nav.length > 1"
+   ],
+   "via": null,
+   "file": "screens/ai.jsx",
+   "lines": [
+    253
+   ]
+  },
+  {
+   "from": "aiSummary",
+   "to": "records",
+   "kind": "go",
+   "label": "{d} 기록에 저장됨 보기",
+   "cond": [],
+   "via": null,
+   "file": "screens/ai.jsx",
+   "lines": [
+    266
+   ]
+  },
+  {
+   "from": "login",
+   "to": "idLogin",
+   "kind": "go",
+   "label": "아이디로 로그인",
+   "cond": [],
+   "via": null,
+   "file": "screens/auth.jsx",
+   "lines": [
+    179
+   ]
+  },
+  {
+   "from": "login",
+   "to": "signupInfo",
+   "kind": "go",
+   "label": "회원가입",
+   "cond": [],
+   "via": null,
+   "file": "screens/auth.jsx",
+   "lines": [
+    181
+   ]
+  },
+  {
+   "from": "login",
+   "to": "signupConsent",
+   "kind": "go",
+   "label": "간편 로그인 계정 고르기",
+   "cond": [],
+   "via": "GoogleFlow",
+   "file": "screens/auth.jsx",
+   "lines": [
+    85
+   ]
+  },
+  {
+   "from": "login",
+   "to": "home",
+   "kind": "reset",
+   "label": "간편 로그인 계정 고르기",
+   "cond": [],
+   "via": "GoogleFlow",
+   "file": "store.js",
+   "lines": [
+    160
+   ]
+  },
+  {
+   "from": "login",
+   "to": "mmtiResult",
+   "kind": "go",
+   "label": "간편 로그인 계정 고르기",
+   "cond": [
+    "next"
+   ],
+   "via": "GoogleFlow",
+   "file": "store.js",
+   "note": "설문 결과에서 「가입하고 전체 결과 보기」로 가입했을 때만, 홈 위에 전체 결과를 연다",
+   "lines": [
+    161
+   ]
+  },
+  {
+   "from": "idLogin",
+   "to": "signupInfo",
+   "kind": "go",
+   "label": "회원가입",
+   "cond": [],
+   "via": null,
+   "file": "screens/auth.jsx",
+   "lines": [
+    215
+   ]
+  },
+  {
+   "from": "idLogin",
+   "to": "home",
+   "kind": "reset",
+   "label": "로그인",
+   "cond": [],
+   "via": "login",
+   "file": "store.js",
+   "lines": [
+    160
+   ]
+  },
+  {
+   "from": "idLogin",
+   "to": "mmtiResult",
+   "kind": "go",
+   "label": "로그인",
+   "cond": [
+    "next"
+   ],
+   "via": "login",
+   "file": "store.js",
+   "note": "설문 결과에서 「가입하고 전체 결과 보기」로 가입했을 때만, 홈 위에 전체 결과를 연다",
+   "lines": [
+    161
+   ]
+  },
+  {
+   "from": "signupConsent",
+   "to": "home",
+   "kind": "reset",
+   "label": "동의하고 시작하기",
+   "cond": [],
+   "via": "createUser",
+   "file": "store.js",
+   "lines": [
+    160
+   ]
+  },
+  {
+   "from": "signupConsent",
+   "to": "mmtiResult",
+   "kind": "go",
+   "label": "동의하고 시작하기",
+   "cond": [
+    "next"
+   ],
+   "via": "createUser",
+   "file": "store.js",
+   "note": "설문 결과에서 「가입하고 전체 결과 보기」로 가입했을 때만, 홈 위에 전체 결과를 연다",
+   "lines": [
+    161
+   ]
+  },
+  {
+   "from": "signupInfo",
+   "to": "home",
+   "kind": "reset",
+   "label": "시작하기",
+   "cond": [],
+   "via": "createUser",
+   "file": "store.js",
+   "lines": [
+    160
+   ]
+  },
+  {
+   "from": "signupInfo",
+   "to": "mmtiResult",
+   "kind": "go",
+   "label": "시작하기",
+   "cond": [
+    "next"
+   ],
+   "via": "createUser",
+   "file": "store.js",
+   "note": "설문 결과에서 「가입하고 전체 결과 보기」로 가입했을 때만, 홈 위에 전체 결과를 연다",
+   "lines": [
+    161
+   ]
+  },
+  {
+   "from": "home",
+   "to": "alarms",
+   "kind": "go",
+   "label": "알림 설정",
+   "cond": [],
+   "via": null,
+   "file": "screens/home.jsx",
+   "lines": [
+    151
+   ]
+  },
+  {
+   "from": "home",
+   "to": "plans",
+   "kind": "go",
+   "label": "오늘 무료 체험이 끝나요",
+   "cond": [
+    "!s.sim.offline && trialLastDay(s) && !(hasAny && gap >= 2 && !recs.length)"
+   ],
+   "via": null,
+   "file": "screens/home.jsx",
+   "lines": [
+    156
+   ]
+  },
+  {
+   "from": "home",
+   "to": "alarms",
+   "kind": "go",
+   "label": "복약 알림이 꺼져 있어요",
+   "cond": [
+    "!s.sim.offline && showNotif && s.med"
+   ],
+   "via": null,
+   "file": "screens/home.jsx",
+   "lines": [
+    159
+   ]
+  },
+  {
+   "from": "home",
+   "to": "records",
+   "kind": "go",
+   "label": "주간 줄에서 날짜 누르기",
+   "cond": [],
+   "via": null,
+   "file": "screens/home.jsx",
+   "lines": [
+    163
+   ]
+  },
+  {
+   "from": "home",
+   "to": "mmtiResult",
+   "kind": "go",
+   "label": "설문 완료 나의 작동 유형 결과 보기",
+   "cond": [
+    "아님: loading",
+    "!hasAny && s.survey.done"
+   ],
+   "via": null,
+   "file": "screens/home.jsx",
+   "lines": [
+    200
+   ]
+  },
+  {
+   "from": "home",
+   "to": "records",
+   "kind": "go",
+   "label": "오늘 {n}번 남겼어요 / 기록을 남겼어요 상세 보기",
+   "cond": [
+    "notes.length"
+   ],
+   "via": "MoodCard",
+   "file": "screens/home.jsx",
+   "lines": [
+    256
+   ]
+  },
+  {
+   "from": "home",
+   "to": "records",
+   "kind": "go",
+   "label": "{time}에 남긴 기분 · 시각 고치기",
+   "cond": [
+    "notes.length",
+    "mood"
+   ],
+   "via": "MoodCard",
+   "file": "screens/home.jsx",
+   "lines": [
+    262
+   ]
+  },
+  {
+   "from": "home",
+   "to": "diary",
+   "kind": "go",
+   "label": "목록에서 하나 누르기",
+   "cond": [
+    "아님: notes.length",
+    "hasAny"
+   ],
+   "via": "MoodCard",
+   "file": "screens/home.jsx",
+   "lines": [
+    267
+   ]
+  },
+  {
+   "from": "home",
+   "to": "talk",
+   "kind": "go",
+   "label": "말로 남기기",
+   "cond": [],
+   "via": "MoodCard",
+   "file": "screens/home.jsx",
+   "lines": [
+    272
+   ]
+  },
+  {
+   "from": "home",
+   "to": "diary",
+   "kind": "go",
+   "label": "글로 쓰기",
+   "cond": [],
+   "via": "MoodCard",
+   "file": "screens/home.jsx",
+   "lines": [
+    273
+   ]
+  },
+  {
+   "from": "home",
+   "to": "moodFlow",
+   "kind": "go",
+   "label": "마음 기록",
+   "cond": [],
+   "via": "QuickMenu",
+   "file": "screens/home.jsx",
+   "lines": [
+    478
+   ]
+  },
+  {
+   "from": "home",
+   "to": "medFlow",
+   "kind": "go",
+   "label": "복약 기록",
+   "cond": [
+    "s.med"
+   ],
+   "via": "QuickMenu",
+   "file": "screens/home.jsx",
+   "lines": [
+    479
+   ]
+  },
+  {
+   "from": "home",
+   "to": "medEdit",
+   "kind": "go",
+   "label": "복약 기록",
+   "cond": [
+    "아님: s.med"
+   ],
+   "via": "QuickMenu",
+   "file": "screens/home.jsx",
+   "lines": [
+    479
+   ]
+  },
+  {
+   "from": "home",
+   "to": "medEdit",
+   "kind": "go",
+   "label": "목록에서 하나 누르기",
+   "cond": [
+    "!m"
+   ],
+   "via": "MedCard",
+   "file": "screens/home.jsx",
+   "lines": [
+    303
+   ]
+  },
+  {
+   "from": "home",
+   "to": "medEdit",
+   "kind": "go",
+   "label": "다른 약",
+   "cond": [
+    "!m"
+   ],
+   "via": "MedCard",
+   "file": "screens/home.jsx",
+   "lines": [
+    304
+   ]
+  },
+  {
+   "from": "home",
+   "to": "medFlow",
+   "kind": "go",
+   "label": "{time}에 먹었어요",
+   "cond": [
+    "med && !second"
+   ],
+   "via": "MedCard",
+   "file": "screens/home.jsx",
+   "lines": [
+    331
+   ]
+  },
+  {
+   "from": "home",
+   "to": "records",
+   "kind": "go",
+   "label": "시각 고치기",
+   "cond": [
+    "med && !second"
+   ],
+   "via": "MedCard",
+   "file": "screens/home.jsx",
+   "lines": [
+    338
+   ]
+  },
+  {
+   "from": "home",
+   "to": "medFlow",
+   "kind": "go",
+   "label": "약효 흐름 보기",
+   "cond": [
+    "med && !second",
+    "아님: h < 2"
+   ],
+   "via": "MedCard",
+   "file": "screens/home.jsx",
+   "lines": [
+    343
+   ]
+  },
+  {
+   "from": "home",
+   "to": "moodFlow",
+   "kind": "go",
+   "label": "해 봤어요 · 도움이 됐어요 / 해 봤는데 그저 그랬어요 / 못 해 봤어요",
+   "cond": [],
+   "via": "NextDayCheck",
+   "file": "screens/home.jsx",
+   "lines": [
+    450
+   ]
+  },
+  {
+   "from": "home",
+   "to": "geneIntro",
+   "kind": "go",
+   "label": "분석 리포트 / 결과 도착 / {name} 결과 보기",
+   "cond": [
+    "!s.geneSeen"
+   ],
+   "via": "GeneArrived",
+   "file": "screens/membership.jsx",
+   "lines": [
+    85
+   ]
+  },
+  {
+   "from": "home",
+   "to": "childGene",
+   "kind": "go",
+   "label": "분석 리포트 / 결과 도착 / {name} 결과 보기",
+   "cond": [
+    "아님: !s.geneSeen",
+    "isChildKit(s)"
+   ],
+   "via": "GeneArrived",
+   "file": "screens/membership.jsx",
+   "lines": [
+    85
+   ]
+  },
+  {
+   "from": "home",
+   "to": "mmtiDetail",
+   "kind": "go",
+   "label": "분석 리포트 / 결과 도착 / {name} 결과 보기",
+   "cond": [
+    "아님: !s.geneSeen",
+    "아님: isChildKit(s)"
+   ],
+   "via": "GeneArrived",
+   "file": "screens/membership.jsx",
+   "lines": [
+    85
+   ]
+  },
+  {
+   "from": "insights",
+   "to": "records",
+   "kind": "reset",
+   "label": "기록",
+   "cond": [],
+   "via": null,
+   "file": "screens/insights.jsx",
+   "lines": [
+    82
+   ]
+  },
+  {
+   "from": "insights",
+   "to": "moodFlow",
+   "kind": "go",
+   "label": "지금 기분 남기기",
+   "cond": [
+    "!a.enough",
+    "아님: a.dayKeys.includes(dayKey())"
+   ],
+   "via": null,
+   "file": "screens/insights.jsx",
+   "lines": [
+    108
+   ]
+  },
+  {
+   "from": "insights",
+   "to": "visitReport",
+   "kind": "go",
+   "label": "목록에서 하나 누르기",
+   "cond": [
+    "soon != null"
+   ],
+   "via": null,
+   "file": "screens/insights.jsx",
+   "lines": [
+    143
+   ]
+  },
+  {
+   "from": "insights",
+   "to": "alarms",
+   "kind": "go",
+   "label": "알림",
+   "cond": [],
+   "via": "AppHeader",
+   "file": "ui.jsx",
+   "lines": [
+    123
+   ]
+  },
+  {
+   "from": "insights",
+   "to": "plans",
+   "kind": "go",
+   "label": "플랜 보기",
+   "cond": [],
+   "via": "HistoryLock",
+   "file": "screens/membership.jsx",
+   "lines": [
+    58
+   ]
+  },
+  {
+   "from": "insights",
+   "to": "records",
+   "kind": "go",
+   "label": "목록에서 하나 누르기",
+   "cond": [
+    "a.lateDips?.length > 0"
+   ],
+   "via": "CrashCard",
+   "file": "screens/insights.jsx",
+   "lines": [
+    331
+   ]
+  },
+  {
+   "from": "insights",
+   "to": "records",
+   "kind": "go",
+   "label": "… …",
+   "cond": [],
+   "via": "MonthCard",
+   "file": "screens/insights.jsx",
+   "lines": [
+    606
+   ]
+  },
+  {
+   "from": "visitReport",
+   "to": "aiSummary",
+   "kind": "go",
+   "label": "목록에서 하나 누르기",
+   "cond": [
+    "아님: a.dayKeys.length < 3",
+    "talks.length > 0"
+   ],
+   "via": null,
+   "file": "screens/insights.jsx",
+   "lines": [
+    260
+   ]
+  },
+  {
+   "from": "medEdit",
+   "to": "medEdit",
+   "kind": "replace",
+   "label": "목록에서 하나 누르기 / + 추가",
+   "cond": [
+    "아님: dirty"
+   ],
+   "via": null,
+   "file": "screens/med.jsx",
+   "lines": [
+    27
+   ]
+  },
+  {
+   "from": "medEdit",
+   "to": "medEdit",
+   "kind": "replace",
+   "label": "저장 안 함 / 저장",
+   "cond": [
+    "아님: leave?.back"
+   ],
+   "via": null,
+   "file": "screens/med.jsx",
+   "lines": [
+    28
+   ]
+  },
+  {
+   "from": "medEdit",
+   "to": "medEdit",
+   "kind": "go",
+   "label": "+ 함께 먹는 약 추가",
+   "cond": [
+    "editing && list.length === 1"
+   ],
+   "via": null,
+   "file": "screens/med.jsx",
+   "lines": [
+    172
+   ]
+  },
+  {
+   "from": "medFlow",
+   "to": "medEdit",
+   "kind": "go",
+   "label": "약 등록하기",
+   "cond": [
+    "!med",
+    "!s.med"
+   ],
+   "via": null,
+   "file": "screens/med.jsx",
+   "lines": [
+    217
+   ]
+  },
+  {
+   "from": "medFlow",
+   "to": "moodFlow",
+   "kind": "go",
+   "label": "기분 추가 기록 {n}번 / 곡선 위에 표시",
+   "cond": [
+    "아님: !med"
+   ],
+   "via": null,
+   "file": "screens/med.jsx",
+   "lines": [
+    250
+   ]
+  },
+  {
+   "from": "lock",
+   "to": "medFlow",
+   "kind": "stack",
+   "label": "느낀 게 있어요",
+   "cond": [
+    "kind === 'reaction'",
+    "아님: done"
+   ],
+   "via": null,
+   "file": "screens/med.jsx",
+   "note": "앱을 열고 home 위에 띄운다 (뒤로 가면 home)",
+   "lines": [
+    548
+   ]
+  },
+  {
+   "from": "lock",
+   "to": "moodFlow",
+   "kind": "stack",
+   "label": "앱에서 더 남기기",
+   "cond": [
+    "kind === 'miss'",
+    "done"
+   ],
+   "via": null,
+   "file": "screens/med.jsx",
+   "note": "앱을 열고 home 위에 띄운다 (뒤로 가면 home)",
+   "lines": [
+    565
+   ]
+  },
+  {
+   "from": "lock",
+   "to": "home",
+   "kind": "stack",
+   "label": "잠금 해제",
+   "cond": [
+    "아님: getState().nav.length > 1"
+   ],
+   "via": null,
+   "file": "screens/med.jsx",
+   "note": "앱을 이 화면으로 연다",
+   "lines": [
+    586
+   ]
+  },
+  {
+   "from": "lock",
+   "to": "start",
+   "kind": "stack",
+   "label": "잠금 해제",
+   "cond": [
+    "아님: getState().nav.length > 1"
+   ],
+   "via": null,
+   "file": "screens/med.jsx",
+   "note": "앱을 이 화면으로 연다",
+   "lines": [
+    586
+   ]
+  },
+  {
+   "from": "widget",
+   "to": "home",
+   "kind": "stack",
+   "label": "앱 열기",
+   "cond": [],
+   "via": null,
+   "file": "screens/med.jsx",
+   "note": "앱을 이 화면으로 연다",
+   "lines": [
+    646
+   ]
+  },
+  {
+   "from": "widget",
+   "to": "start",
+   "kind": "stack",
+   "label": "앱 열기",
+   "cond": [],
+   "via": null,
+   "file": "screens/med.jsx",
+   "note": "앱을 이 화면으로 연다",
+   "lines": [
+    646
+   ]
+  },
+  {
+   "from": "membership",
+   "to": "plans",
+   "kind": "go",
+   "label": "1주 무료로 시작하기",
+   "cond": [
+    "!s.plan"
+   ],
+   "via": null,
+   "file": "screens/membership.jsx",
+   "lines": [
+    145
+   ]
+  },
+  {
+   "from": "membership",
+   "to": "alarms",
+   "kind": "go",
+   "label": "알림",
+   "cond": [],
+   "via": "AppHeader",
+   "file": "ui.jsx",
+   "lines": [
+    123
+   ]
+  },
+  {
+   "from": "membership",
+   "to": "insights",
+   "kind": "reset",
+   "label": "플랜 이용",
+   "cond": [
+    "plan"
+   ],
+   "via": "StatusList",
+   "file": "screens/membership.jsx",
+   "lines": [
+    117
+   ]
+  },
+  {
+   "from": "membership",
+   "to": "mmtiResult",
+   "kind": "go",
+   "label": "사전 설문",
+   "cond": [],
+   "via": "StatusList",
+   "file": "screens/membership.jsx",
+   "lines": [
+    118
+   ]
+  },
+  {
+   "from": "membership",
+   "to": "reportProgress",
+   "kind": "go",
+   "label": "정밀 검사 키트",
+   "cond": [],
+   "via": "StatusList",
+   "file": "screens/membership.jsx",
+   "lines": [
+    119
+   ]
+  },
+  {
+   "from": "membership",
+   "to": "kitGet",
+   "kind": "go",
+   "label": "정밀 검사 키트",
+   "cond": [],
+   "via": "StatusList",
+   "file": "screens/membership.jsx",
+   "lines": [
+    119
+   ]
+  },
+  {
+   "from": "membership",
+   "to": "reportProgress",
+   "kind": "go",
+   "label": "분석 리포트",
+   "cond": [
+    "아님: g?.done"
+   ],
+   "via": "StatusList",
+   "file": "screens/membership.jsx",
+   "lines": [
+    120
+   ]
+  },
+  {
+   "from": "membership",
+   "to": "plans",
+   "kind": "go",
+   "label": "플랜 이어 가기 / 플랜 고르기 / 플랜 바꾸기 / PRO 멤버십 혜택 보기",
+   "cond": [
+    "planCta"
+   ],
+   "via": "StatusList",
+   "file": "screens/membership.jsx",
+   "lines": [
+    123
+   ]
+  },
+  {
+   "from": "membership",
+   "to": "mmtiGroups",
+   "kind": "go",
+   "label": "MMTI 6개 작동 유형 둘러보기",
+   "cond": [],
+   "via": "StatusList",
+   "file": "screens/membership.jsx",
+   "lines": [
+    124
+   ]
+  },
+  {
+   "from": "membership",
+   "to": "geneIntro",
+   "kind": "go",
+   "label": "분석 리포트 / 결과 도착 / {name} 결과 보기",
+   "cond": [
+    "!s.geneSeen"
+   ],
+   "via": "StatusList",
+   "file": "screens/membership.jsx",
+   "lines": [
+    85
+   ]
+  },
+  {
+   "from": "membership",
+   "to": "childGene",
+   "kind": "go",
+   "label": "분석 리포트 / 결과 도착 / {name} 결과 보기",
+   "cond": [
+    "아님: !s.geneSeen",
+    "isChildKit(s)"
+   ],
+   "via": "StatusList",
+   "file": "screens/membership.jsx",
+   "lines": [
+    85
+   ]
+  },
+  {
+   "from": "membership",
+   "to": "mmtiDetail",
+   "kind": "go",
+   "label": "분석 리포트 / 결과 도착 / {name} 결과 보기",
+   "cond": [
+    "아님: !s.geneSeen",
+    "아님: isChildKit(s)"
+   ],
+   "via": "StatusList",
+   "file": "screens/membership.jsx",
+   "lines": [
+    85
+   ]
+  },
+  {
+   "from": "testHistory",
+   "to": "insights",
+   "kind": "reset",
+   "label": "플랜 이용",
+   "cond": [
+    "plan"
+   ],
+   "via": "StatusList",
+   "file": "screens/membership.jsx",
+   "lines": [
+    117
+   ]
+  },
+  {
+   "from": "testHistory",
+   "to": "mmtiResult",
+   "kind": "go",
+   "label": "사전 설문",
+   "cond": [],
+   "via": "StatusList",
+   "file": "screens/membership.jsx",
+   "lines": [
+    118
+   ]
+  },
+  {
+   "from": "testHistory",
+   "to": "reportProgress",
+   "kind": "go",
+   "label": "정밀 검사 키트",
+   "cond": [],
+   "via": "StatusList",
+   "file": "screens/membership.jsx",
+   "lines": [
+    119
+   ]
+  },
+  {
+   "from": "testHistory",
+   "to": "kitGet",
+   "kind": "go",
+   "label": "정밀 검사 키트",
+   "cond": [],
+   "via": "StatusList",
+   "file": "screens/membership.jsx",
+   "lines": [
+    119
+   ]
+  },
+  {
+   "from": "testHistory",
+   "to": "reportProgress",
+   "kind": "go",
+   "label": "분석 리포트",
+   "cond": [
+    "아님: g?.done"
+   ],
+   "via": "StatusList",
+   "file": "screens/membership.jsx",
+   "lines": [
+    120
+   ]
+  },
+  {
+   "from": "testHistory",
+   "to": "plans",
+   "kind": "go",
+   "label": "플랜 이어 가기 / 플랜 고르기 / 플랜 바꾸기 / PRO 멤버십 혜택 보기",
+   "cond": [
+    "planCta"
+   ],
+   "via": "StatusList",
+   "file": "screens/membership.jsx",
+   "lines": [
+    123
+   ]
+  },
+  {
+   "from": "testHistory",
+   "to": "mmtiGroups",
+   "kind": "go",
+   "label": "MMTI 6개 작동 유형 둘러보기",
+   "cond": [],
+   "via": "StatusList",
+   "file": "screens/membership.jsx",
+   "lines": [
+    124
+   ]
+  },
+  {
+   "from": "testHistory",
+   "to": "geneIntro",
+   "kind": "go",
+   "label": "분석 리포트 / 결과 도착 / {name} 결과 보기",
+   "cond": [
+    "!s.geneSeen"
+   ],
+   "via": "StatusList",
+   "file": "screens/membership.jsx",
+   "lines": [
+    85
+   ]
+  },
+  {
+   "from": "testHistory",
+   "to": "childGene",
+   "kind": "go",
+   "label": "분석 리포트 / 결과 도착 / {name} 결과 보기",
+   "cond": [
+    "아님: !s.geneSeen",
+    "isChildKit(s)"
+   ],
+   "via": "StatusList",
+   "file": "screens/membership.jsx",
+   "lines": [
+    85
+   ]
+  },
+  {
+   "from": "testHistory",
+   "to": "mmtiDetail",
+   "kind": "go",
+   "label": "분석 리포트 / 결과 도착 / {name} 결과 보기",
+   "cond": [
+    "아님: !s.geneSeen",
+    "아님: isChildKit(s)"
+   ],
+   "via": "StatusList",
+   "file": "screens/membership.jsx",
+   "lines": [
+    85
+   ]
+  },
+  {
+   "from": "plans",
+   "to": "membership",
+   "kind": "reset",
+   "label": "무료 체험 시작 / 플랜 시작하기",
+   "cond": [],
+   "via": null,
+   "file": "screens/membership.jsx",
+   "lines": [
+    189
+   ]
+  },
+  {
+   "from": "plans",
+   "to": "kitGet",
+   "kind": "go",
+   "label": "무료 체험 시작 / 플랜 시작하기",
+   "cond": [
+    "p.kit && profile(s.locale).kitInPlan && !s.kit"
+   ],
+   "via": null,
+   "file": "screens/membership.jsx",
+   "lines": [
+    190
+   ]
+  },
+  {
+   "from": "plans",
+   "to": "kitRegister",
+   "kind": "go",
+   "label": "키트가 있어요",
+   "cond": [
+    "!s.kit"
+   ],
+   "via": null,
+   "file": "screens/membership.jsx",
+   "lines": [
+    197
+   ]
+  },
+  {
+   "from": "plans",
+   "to": "kitGet",
+   "kind": "go",
+   "label": "다른 키트 받는 방법 / 키트는 어떻게 받나요?",
+   "cond": [
+    "p.kit && kitInPlan"
+   ],
+   "via": null,
+   "file": "screens/membership.jsx",
+   "lines": [
+    245
+   ]
+  },
+  {
+   "from": "kitRegister",
+   "to": "reportProgress",
+   "kind": "replace",
+   "label": "등록하기 / 바꾸기",
+   "cond": [],
+   "via": null,
+   "file": "screens/membership.jsx",
+   "lines": [
+    281
+   ]
+  },
+  {
+   "from": "kitRegister",
+   "to": "kitGet",
+   "kind": "replace",
+   "label": "아직 키트가 없어요",
+   "cond": [
+    "아님: s.kit"
+   ],
+   "via": null,
+   "file": "screens/membership.jsx",
+   "lines": [
+    330
+   ]
+  },
+  {
+   "from": "reportProgress",
+   "to": "geneIntro",
+   "kind": "replace",
+   "label": "기관에서 불러오는 중",
+   "cond": [],
+   "via": null,
+   "file": "screens/membership.jsx",
+   "lines": [
+    344
+   ]
+  },
+  {
+   "from": "reportProgress",
+   "to": "kitRegister",
+   "kind": "go",
+   "label": "키트 등록하기",
+   "cond": [
+    "!g"
+   ],
+   "via": null,
+   "file": "screens/membership.jsx",
+   "lines": [
+    352
+   ]
+  },
+  {
+   "from": "reportProgress",
+   "to": "kitGet",
+   "kind": "go",
+   "label": "다른 키트 받는 방법",
+   "cond": [],
+   "via": null,
+   "file": "screens/membership.jsx",
+   "lines": [
+    398
+   ]
+  },
+  {
+   "from": "reportProgress",
+   "to": "geneIntro",
+   "kind": "go",
+   "label": "분석 리포트 / 결과 도착 / {name} 결과 보기",
+   "cond": [
+    "!s.geneSeen"
+   ],
+   "via": "openGene",
+   "file": "screens/membership.jsx",
+   "lines": [
+    85
+   ]
+  },
+  {
+   "from": "reportProgress",
+   "to": "childGene",
+   "kind": "go",
+   "label": "분석 리포트 / 결과 도착 / {name} 결과 보기",
+   "cond": [
+    "아님: !s.geneSeen",
+    "isChildKit(s)"
+   ],
+   "via": "openGene",
+   "file": "screens/membership.jsx",
+   "lines": [
+    85
+   ]
+  },
+  {
+   "from": "reportProgress",
+   "to": "mmtiDetail",
+   "kind": "go",
+   "label": "분석 리포트 / 결과 도착 / {name} 결과 보기",
+   "cond": [
+    "아님: !s.geneSeen",
+    "아님: isChildKit(s)"
+   ],
+   "via": "openGene",
+   "file": "screens/membership.jsx",
+   "lines": [
+    85
+   ]
+  },
+  {
+   "from": "mmtiResult",
+   "to": "home",
+   "kind": "reset",
+   "label": "홈에서 첫 기록 남기기",
+   "cond": [
+    "!s.records.length"
+   ],
+   "via": null,
+   "file": "screens/membership.jsx",
+   "lines": [
+    435
+   ]
+  },
+  {
+   "from": "mmtiResult",
+   "to": "aiAsk",
+   "kind": "go",
+   "label": "쉬운 말로 보기",
+   "cond": [],
+   "via": null,
+   "file": "screens/membership.jsx",
+   "lines": [
+    442
+   ]
+  },
+  {
+   "from": "mmtiResult",
+   "to": "kitGet",
+   "kind": "go",
+   "label": "키트 받는 방법",
+   "cond": [
+    "아님: isChildKit(s)",
+    "!g"
+   ],
+   "via": null,
+   "file": "screens/membership.jsx",
+   "lines": [
+    456
+   ]
+  },
+  {
+   "from": "mmtiResult",
+   "to": "dataConsent",
+   "kind": "go",
+   "label": "동의 관리로 가기",
+   "cond": [
+    "아님: !g",
+    "g.done && s.consents.sensitive === false"
+   ],
+   "via": null,
+   "file": "screens/membership.jsx",
+   "lines": [
+    458
+   ]
+  },
+  {
+   "from": "mmtiResult",
+   "to": "reportProgress",
+   "kind": "go",
+   "label": "검사 현황 보기",
+   "cond": [
+    "아님: g.done && s.consents.sensitive === false",
+    "아님: g.done"
+   ],
+   "via": null,
+   "file": "screens/membership.jsx",
+   "lines": [
+    462
+   ]
+  },
+  {
+   "from": "mmtiResult",
+   "to": "mmtiDetail",
+   "kind": "go",
+   "label": "세부 분석 보기",
+   "cond": [],
+   "via": null,
+   "file": "screens/membership.jsx",
+   "lines": [
+    467
+   ]
+  },
+  {
+   "from": "mmtiResult",
+   "to": "insights",
+   "kind": "reset",
+   "label": "내 기록과 함께 보기",
+   "cond": [],
+   "via": null,
+   "file": "screens/membership.jsx",
+   "lines": [
+    468
+   ]
+  },
+  {
+   "from": "mmtiResult",
+   "to": "mmtiGroups",
+   "kind": "go",
+   "label": "6개 작동 유형 둘러보기",
+   "cond": [],
+   "via": null,
+   "file": "screens/membership.jsx",
+   "lines": [
+    470
+   ]
+  },
+  {
+   "from": "mmtiResult",
+   "to": "survey",
+   "kind": "go",
+   "label": "처음부터",
+   "cond": [],
+   "via": "SurveyIncomplete",
+   "file": "screens/membership.jsx",
+   "lines": [
+    419
+   ]
+  },
+  {
+   "from": "mmtiResult",
+   "to": "survey",
+   "kind": "go",
+   "label": "이어서 하기",
+   "cond": [],
+   "via": "SurveyIncomplete",
+   "file": "screens/membership.jsx",
+   "lines": [
+    420
+   ]
+  },
+  {
+   "from": "mmtiResult",
+   "to": "geneIntro",
+   "kind": "go",
+   "label": "분석 리포트 / 결과 도착 / {name} 결과 보기",
+   "cond": [
+    "!s.geneSeen"
+   ],
+   "via": "openGene",
+   "file": "screens/membership.jsx",
+   "lines": [
+    85
+   ]
+  },
+  {
+   "from": "mmtiResult",
+   "to": "childGene",
+   "kind": "go",
+   "label": "분석 리포트 / 결과 도착 / {name} 결과 보기",
+   "cond": [
+    "아님: !s.geneSeen",
+    "isChildKit(s)"
+   ],
+   "via": "openGene",
+   "file": "screens/membership.jsx",
+   "lines": [
+    85
+   ]
+  },
+  {
+   "from": "mmtiResult",
+   "to": "mmtiDetail",
+   "kind": "go",
+   "label": "분석 리포트 / 결과 도착 / {name} 결과 보기",
+   "cond": [
+    "아님: !s.geneSeen",
+    "아님: isChildKit(s)"
+   ],
+   "via": "openGene",
+   "file": "screens/membership.jsx",
+   "lines": [
+    85
+   ]
+  },
+  {
+   "from": "mmtiDetail",
+   "to": "survey",
+   "kind": "go",
+   "label": "처음부터",
+   "cond": [],
+   "via": "SurveyIncomplete",
+   "file": "screens/membership.jsx",
+   "lines": [
+    419
+   ]
+  },
+  {
+   "from": "mmtiDetail",
+   "to": "survey",
+   "kind": "go",
+   "label": "이어서 하기",
+   "cond": [],
+   "via": "SurveyIncomplete",
+   "file": "screens/membership.jsx",
+   "lines": [
+    420
+   ]
+  },
+  {
+   "from": "mmtiDetail",
+   "to": "insights",
+   "kind": "reset",
+   "label": "내 기록과 함께 보기",
+   "cond": [],
+   "via": "Axes",
+   "file": "screens/membership.jsx",
+   "lines": [
+    513
+   ]
+  },
+  {
+   "from": "mmtiDetail",
+   "to": "dataConsent",
+   "kind": "go",
+   "label": "동의 관리로 가기",
+   "cond": [
+    "s.consents.sensitive === false"
+   ],
+   "via": "Genes",
+   "file": "screens/membership.jsx",
+   "lines": [
+    550
+   ]
+  },
+  {
+   "from": "mmtiDetail",
+   "to": "reportProgress",
+   "kind": "go",
+   "label": "검사 현황 보기",
+   "cond": [
+    "isChildKit(s)",
+    "아님: g?.done"
+   ],
+   "via": "Genes",
+   "file": "screens/membership.jsx",
+   "lines": [
+    560
+   ]
+  },
+  {
+   "from": "mmtiDetail",
+   "to": "reportProgress",
+   "kind": "go",
+   "label": "검사 현황 보기 / 키트 받는 방법",
+   "cond": [
+    "!g?.done"
+   ],
+   "via": "Genes",
+   "file": "screens/membership.jsx",
+   "lines": [
+    570
+   ]
+  },
+  {
+   "from": "mmtiDetail",
+   "to": "kitGet",
+   "kind": "go",
+   "label": "검사 현황 보기 / 키트 받는 방법",
+   "cond": [
+    "!g?.done"
+   ],
+   "via": "Genes",
+   "file": "screens/membership.jsx",
+   "lines": [
+    570
+   ]
+  },
+  {
+   "from": "mmtiDetail",
+   "to": "geneIntro",
+   "kind": "go",
+   "label": "분석 리포트 / 결과 도착 / {name} 결과 보기",
+   "cond": [
+    "!s.geneSeen"
+   ],
+   "via": "Genes",
+   "file": "screens/membership.jsx",
+   "lines": [
+    85
+   ]
+  },
+  {
+   "from": "mmtiDetail",
+   "to": "childGene",
+   "kind": "go",
+   "label": "분석 리포트 / 결과 도착 / {name} 결과 보기",
+   "cond": [
+    "아님: !s.geneSeen",
+    "isChildKit(s)"
+   ],
+   "via": "Genes",
+   "file": "screens/membership.jsx",
+   "lines": [
+    85
+   ]
+  },
+  {
+   "from": "mmtiDetail",
+   "to": "mmtiDetail",
+   "kind": "go",
+   "label": "분석 리포트 / 결과 도착 / {name} 결과 보기",
+   "cond": [
+    "아님: !s.geneSeen",
+    "아님: isChildKit(s)"
+   ],
+   "via": "Genes",
+   "file": "screens/membership.jsx",
+   "lines": [
+    85
+   ]
+  },
+  {
+   "from": "mmtiDetail",
+   "to": "insights",
+   "kind": "reset",
+   "label": "내 패턴과 함께 보기",
+   "cond": [
+    "!child && s.links.testAndLogs"
+   ],
+   "via": "Genes",
+   "file": "screens/membership.jsx",
+   "lines": [
+    648
+   ]
+  },
+  {
+   "from": "mmtiGroups",
+   "to": "mmtiResult",
+   "kind": "go",
+   "label": "내 그룹",
+   "cond": [
+    "mine === g.id"
+   ],
+   "via": null,
+   "file": "screens/membership.jsx",
+   "lines": [
+    691
+   ]
+  },
+  {
+   "from": "kitGet",
+   "to": "kitRegister",
+   "kind": "go",
+   "label": "키트를 받았어요 · 등록하기",
+   "cond": [
+    "!child || ways.length > 0"
+   ],
+   "via": null,
+   "file": "screens/membership.jsx",
+   "lines": [
+    779
+   ]
+  },
+  {
+   "from": "geneIntro",
+   "to": "childGene",
+   "kind": "replace",
+   "label": "결과 보기",
+   "cond": [
+    "child"
+   ],
+   "via": null,
+   "file": "screens/membership.jsx",
+   "lines": [
+    716
+   ]
+  },
+  {
+   "from": "geneIntro",
+   "to": "mmtiDetail",
+   "kind": "replace",
+   "label": "결과 보기",
+   "cond": [
+    "아님: child"
+   ],
+   "via": null,
+   "file": "screens/membership.jsx",
+   "lines": [
+    716
+   ]
+  },
+  {
+   "from": "geneIntro",
+   "to": "dataConsent",
+   "kind": "go",
+   "label": "유전 정보 처리",
+   "cond": [],
+   "via": null,
+   "file": "screens/membership.jsx",
+   "lines": [
+    736
+   ]
+  },
+  {
+   "from": "childGene",
+   "to": "dataConsent",
+   "kind": "go",
+   "label": "동의 관리로 가기",
+   "cond": [
+    "s.consents.sensitive === false"
+   ],
+   "via": null,
+   "file": "screens/membership.jsx",
+   "lines": [
+    663
+   ]
+  },
+  {
+   "from": "childGene",
+   "to": "insights",
+   "kind": "reset",
+   "label": "내 패턴과 함께 보기",
+   "cond": [
+    "!child && s.links.testAndLogs"
+   ],
+   "via": "GeneReport",
+   "file": "screens/membership.jsx",
+   "lines": [
+    648
+   ]
+  },
+  {
+   "from": "my",
+   "to": "login",
+   "kind": "reset",
+   "label": "로그인",
+   "cond": [
+    "!a"
+   ],
+   "via": null,
+   "file": "screens/my.jsx",
+   "lines": [
+    27
+   ]
+  },
+  {
+   "from": "my",
+   "to": "medEdit",
+   "kind": "go",
+   "label": "내 약 관리",
+   "cond": [],
+   "via": null,
+   "file": "screens/my.jsx",
+   "lines": [
+    67
+   ]
+  },
+  {
+   "from": "my",
+   "to": "visit",
+   "kind": "go",
+   "label": "다음 진료일",
+   "cond": [],
+   "via": null,
+   "file": "screens/my.jsx",
+   "lines": [
+    68
+   ]
+  },
+  {
+   "from": "my",
+   "to": "visitReport",
+   "kind": "go",
+   "label": "진료 준비 리포트",
+   "cond": [],
+   "via": null,
+   "file": "screens/my.jsx",
+   "lines": [
+    69
+   ]
+  },
+  {
+   "from": "my",
+   "to": "reports",
+   "kind": "go",
+   "label": "리포트 보관함",
+   "cond": [],
+   "via": null,
+   "file": "screens/my.jsx",
+   "lines": [
+    70
+   ]
+  },
+  {
+   "from": "my",
+   "to": "testHistory",
+   "kind": "go",
+   "label": "검사 이력",
+   "cond": [],
+   "via": null,
+   "file": "screens/my.jsx",
+   "lines": [
+    72
+   ]
+  },
+  {
+   "from": "my",
+   "to": "plans",
+   "kind": "go",
+   "label": "내 플랜",
+   "cond": [],
+   "via": null,
+   "file": "screens/my.jsx",
+   "lines": [
+    74
+   ]
+  },
+  {
+   "from": "my",
+   "to": "dataConsent",
+   "kind": "go",
+   "label": "개인 데이터 · 동의",
+   "cond": [],
+   "via": null,
+   "file": "screens/my.jsx",
+   "lines": [
+    75
+   ]
+  },
+  {
+   "from": "my",
+   "to": "alarms",
+   "kind": "go",
+   "label": "알림 설정",
+   "cond": [],
+   "via": null,
+   "file": "screens/my.jsx",
+   "lines": [
+    77
+   ]
+  },
+  {
+   "from": "my",
+   "to": "account",
+   "kind": "go",
+   "label": "계정 정보",
+   "cond": [],
+   "via": null,
+   "file": "screens/my.jsx",
+   "lines": [
+    79
+   ]
+  },
+  {
+   "from": "my",
+   "to": "alarms",
+   "kind": "go",
+   "label": "알림",
+   "cond": [],
+   "via": "AppHeader",
+   "file": "ui.jsx",
+   "lines": [
+    123
+   ]
+  },
+  {
+   "from": "my",
+   "to": "geneIntro",
+   "kind": "go",
+   "label": "분석 리포트 / 결과 도착 / {name} 결과 보기",
+   "cond": [
+    "!s.geneSeen"
+   ],
+   "via": "openGene",
+   "file": "screens/membership.jsx",
+   "lines": [
+    85
+   ]
+  },
+  {
+   "from": "my",
+   "to": "childGene",
+   "kind": "go",
+   "label": "분석 리포트 / 결과 도착 / {name} 결과 보기",
+   "cond": [
+    "아님: !s.geneSeen",
+    "isChildKit(s)"
+   ],
+   "via": "openGene",
+   "file": "screens/membership.jsx",
+   "lines": [
+    85
+   ]
+  },
+  {
+   "from": "my",
+   "to": "mmtiDetail",
+   "kind": "go",
+   "label": "분석 리포트 / 결과 도착 / {name} 결과 보기",
+   "cond": [
+    "아님: !s.geneSeen",
+    "아님: isChildKit(s)"
+   ],
+   "via": "openGene",
+   "file": "screens/membership.jsx",
+   "lines": [
+    85
+   ]
+  },
+  {
+   "from": "reports",
+   "to": "report",
+   "kind": "go",
+   "label": "나를 설명하는 기록 · {month}",
+   "cond": [],
+   "via": null,
+   "file": "screens/my.jsx",
+   "lines": [
+    137
+   ]
+  },
+  {
+   "from": "reports",
+   "to": "mmtiResult",
+   "kind": "go",
+   "label": "MMTI 설문 결과",
+   "cond": [
+    "s.survey.done"
+   ],
+   "via": null,
+   "file": "screens/my.jsx",
+   "lines": [
+    138
+   ]
+  },
+  {
+   "from": "alarms",
+   "to": "alarmTime",
+   "kind": "go",
+   "label": "복약 알림 ›",
+   "cond": [
+    "s.med"
+   ],
+   "via": null,
+   "file": "screens/my.jsx",
+   "lines": [
+    250
+   ]
+  },
+  {
+   "from": "alarms",
+   "to": "widget",
+   "kind": "go",
+   "label": "홈 화면 위젯",
+   "cond": [
+    "s.med"
+   ],
+   "via": null,
+   "file": "screens/my.jsx",
+   "lines": [
+    261
+   ]
+  },
+  {
+   "from": "alarms",
+   "to": "medEdit",
+   "kind": "go",
+   "label": "약을 먼저 등록해 주세요",
+   "cond": [
+    "아님: s.med"
+   ],
+   "via": null,
+   "file": "screens/my.jsx",
+   "lines": [
+    265
+   ]
+  },
+  {
+   "from": "alarmTime",
+   "to": "medEdit",
+   "kind": "go",
+   "label": "약 등록하기",
+   "cond": [
+    "!s.med"
+   ],
+   "via": null,
+   "file": "screens/my.jsx",
+   "lines": [
+    286
+   ]
+  },
+  {
+   "from": "dataConsent",
+   "to": "withdraw",
+   "kind": "go",
+   "label": "회원 탈퇴",
+   "cond": [],
+   "via": null,
+   "file": "screens/my.jsx",
+   "lines": [
+    354
+   ]
+  },
+  {
+   "from": "withdraw",
+   "to": "login",
+   "kind": "reset",
+   "label": "탈퇴하기",
+   "cond": [],
+   "via": "withdraw",
+   "file": "store.js",
+   "lines": [
+    182
+   ]
+  },
+  {
+   "from": "account",
+   "to": "login",
+   "kind": "reset",
+   "label": "로그인",
+   "cond": [
+    "!a"
+   ],
+   "via": null,
+   "file": "screens/my.jsx",
+   "lines": [
+    402
+   ]
+  },
+  {
+   "from": "account",
+   "to": "nickname",
+   "kind": "go",
+   "label": "닉네임",
+   "cond": [],
+   "via": null,
+   "file": "screens/my.jsx",
+   "lines": [
+    420
+   ]
+  },
+  {
+   "from": "account",
+   "to": "email",
+   "kind": "go",
+   "label": "결과 · 리포트 받을 이메일",
+   "cond": [],
+   "via": null,
+   "file": "screens/my.jsx",
+   "lines": [
+    421
+   ]
+  },
+  {
+   "from": "account",
+   "to": "withdraw",
+   "kind": "go",
+   "label": "회원 탈퇴",
+   "cond": [],
+   "via": null,
+   "file": "screens/my.jsx",
+   "lines": [
+    425
+   ]
+  },
+  {
+   "from": "email",
+   "to": "login",
+   "kind": "reset",
+   "label": "로그인",
+   "cond": [
+    "!s.account"
+   ],
+   "via": null,
+   "file": "screens/my.jsx",
+   "lines": [
+    466
+   ]
+  },
+  {
+   "from": "start",
+   "to": "surveyResult",
+   "kind": "go",
+   "label": "시작하기",
+   "cond": [
+    "s.survey.done && !s.account"
+   ],
+   "via": null,
+   "file": "screens/onboarding.jsx",
+   "lines": [
+    88
+   ]
+  },
+  {
+   "from": "start",
+   "to": "survey",
+   "kind": "go",
+   "label": "시작하기",
+   "cond": [
+    "아님: s.survey.done && !s.account"
+   ],
+   "via": null,
+   "file": "screens/onboarding.jsx",
+   "lines": [
+    88
+   ]
+  },
+  {
+   "from": "start",
+   "to": "login",
+   "kind": "go",
+   "label": "이미 계정이 있어요 · 로그인",
+   "cond": [],
+   "via": null,
+   "file": "screens/onboarding.jsx",
+   "lines": [
+    90
+   ]
+  },
+  {
+   "from": "survey",
+   "to": "survey",
+   "kind": "go",
+   "label": "첫 질문 보기 / 계속",
+   "cond": [
+    "n"
+   ],
+   "via": null,
+   "file": "screens/onboarding.jsx",
+   "lines": [
+    114
+   ]
+  },
+  {
+   "from": "survey",
+   "to": "surveyResult",
+   "kind": "go",
+   "label": "첫 질문 보기 / 계속",
+   "cond": [],
+   "via": null,
+   "file": "screens/onboarding.jsx",
+   "lines": [
+    116
+   ]
+  },
+  {
+   "from": "surveyResult",
+   "to": "mmtiResult",
+   "kind": "go",
+   "label": "전체 결과 보기 / 가입하고 전체 결과 보기",
+   "cond": [
+    "s.account"
+   ],
+   "via": null,
+   "file": "screens/onboarding.jsx",
+   "lines": [
+    220
+   ]
+  },
+  {
+   "from": "surveyResult",
+   "to": "signupInfo",
+   "kind": "go",
+   "label": "아이디로 가입하기",
+   "cond": [
+    "join"
+   ],
+   "via": null,
+   "file": "screens/onboarding.jsx",
+   "lines": [
+    238
+   ]
+  },
+  {
+   "from": "surveyResult",
+   "to": "start",
+   "kind": "reset",
+   "label": "처음으로",
+   "cond": [
+    "restart"
+   ],
+   "via": null,
+   "file": "screens/onboarding.jsx",
+   "lines": [
+    247
+   ]
+  },
+  {
+   "from": "surveyResult",
+   "to": "signupConsent",
+   "kind": "go",
+   "label": "간편 로그인 계정 고르기",
+   "cond": [],
+   "via": "GoogleFlow",
+   "file": "screens/auth.jsx",
+   "lines": [
+    85
+   ]
+  },
+  {
+   "from": "surveyResult",
+   "to": "home",
+   "kind": "reset",
+   "label": "간편 로그인 계정 고르기",
+   "cond": [],
+   "via": "GoogleFlow",
+   "file": "store.js",
+   "lines": [
+    160
+   ]
+  },
+  {
+   "from": "surveyResult",
+   "to": "mmtiResult",
+   "kind": "go",
+   "label": "간편 로그인 계정 고르기",
+   "cond": [
+    "next"
+   ],
+   "via": "GoogleFlow",
+   "file": "store.js",
+   "note": "설문 결과에서 「가입하고 전체 결과 보기」로 가입했을 때만, 홈 위에 전체 결과를 연다",
+   "lines": [
+    161
+   ]
+  },
+  {
+   "from": "moodFlow",
+   "to": "medFlow",
+   "kind": "go",
+   "label": "오늘 약 · {time} 먹음 · {d} 지났어요",
+   "cond": [
+    "step === 1",
+    "med && !past"
+   ],
+   "via": null,
+   "file": "screens/record.jsx",
+   "lines": [
+    94
+   ]
+  },
+  {
+   "from": "moodFlow",
+   "to": "diary",
+   "kind": "replace",
+   "label": "저장하고 글 고치기 / 저장하고 글로 더 쓰기",
+   "cond": [
+    "step === 3"
+   ],
+   "via": null,
+   "file": "screens/record.jsx",
+   "lines": [
+    163
+   ]
+  },
+  {
+   "from": "moodFlow",
+   "to": "home",
+   "kind": "reset",
+   "label": "저장 / 이대로 저장 / 기분만 남기고 저장 / 저장하고 글 고치기 / 저장하고 글로 더 쓰기",
+   "cond": [
+    "아님: getState().nav.length > 1"
+   ],
+   "via": "exit",
+   "file": "screens/record.jsx",
+   "lines": [
+    21
+   ]
+  },
+  {
+   "from": "talk",
+   "to": "aiSummary",
+   "kind": "replace",
+   "label": "저장 / 기록으로 저장",
+   "cond": [],
+   "via": null,
+   "file": "screens/record.jsx",
+   "lines": [
+    360
+   ]
+  },
+  {
+   "from": "talk",
+   "to": "home",
+   "kind": "reset",
+   "label": "뒤로 가기 / 대화 끝내기",
+   "cond": [
+    "아님: getState().nav.length > 1"
+   ],
+   "via": "exit",
+   "file": "screens/record.jsx",
+   "lines": [
+    21
+   ]
+  },
+  {
+   "from": "diary",
+   "to": "home",
+   "kind": "reset",
+   "label": "건너뛰기 / 취소 / 지우고 나가기",
+   "cond": [
+    "아님: getState().nav.length > 1"
+   ],
+   "via": "exit",
+   "file": "screens/record.jsx",
+   "lines": [
+    21
+   ]
+  },
+  {
+   "from": "records",
+   "to": "insights",
+   "kind": "reset",
+   "label": "나의 변화",
+   "cond": [
+    "아님: s.nav.length > 1"
+   ],
+   "via": null,
+   "file": "screens/record.jsx",
+   "lines": [
+    699
+   ]
+  },
+  {
+   "from": "records",
+   "to": "moodFlow",
+   "kind": "go",
+   "label": "고치기",
+   "cond": [
+    "card",
+    "card.type === 'mood'"
+   ],
+   "via": null,
+   "file": "screens/record.jsx",
+   "lines": [
+    721
+   ]
+  },
+  {
+   "from": "records",
+   "to": "diary",
+   "kind": "go",
+   "label": "글 고치기 / 글 더 쓰기",
+   "cond": [
+    "card",
+    "card.type === 'mood'"
+   ],
+   "via": null,
+   "file": "screens/record.jsx",
+   "lines": [
+    722
+   ]
+  },
+  {
+   "from": "records",
+   "to": "medFlow",
+   "kind": "go",
+   "label": "약효 흐름 보기",
+   "cond": [
+    "card",
+    "card.type === 'med'"
+   ],
+   "via": null,
+   "file": "screens/record.jsx",
+   "lines": [
+    723
+   ]
+  },
+  {
+   "from": "records",
+   "to": "aiSummary",
+   "kind": "go",
+   "label": "대화 요약 보기 · 리포트에 붙이기",
+   "cond": [
+    "card",
+    "card.source === 'chat'"
+   ],
+   "via": null,
+   "file": "screens/record.jsx",
+   "lines": [
+    725
+   ]
+  },
+  {
+   "from": "records",
+   "to": "plans",
+   "kind": "go",
+   "label": "플랜 보기",
+   "cond": [],
+   "via": "HistoryLock",
+   "file": "screens/membership.jsx",
+   "lines": [
+    58
+   ]
+  },
+  {
+   "from": "records",
+   "to": "medFlow",
+   "kind": "go",
+   "label": "약 먹은 뒤의 하루 · 예상 약효 · 참고용 약효 흐름 보기",
+   "cond": [],
+   "via": "MedWeek",
+   "file": "screens/record.jsx",
+   "lines": [
+    825
+   ]
+  },
+  {
+   "from": "records",
+   "to": "alarms",
+   "kind": "go",
+   "label": "알림",
+   "cond": [],
+   "via": "AppHeader",
+   "file": "ui.jsx",
+   "lines": [
+    123
+   ]
+  },
+  {
+   "from": "records",
+   "to": "moodFlow",
+   "kind": "go",
+   "label": "마음 기록",
+   "cond": [],
+   "via": "QuickMenu",
+   "file": "screens/home.jsx",
+   "lines": [
+    478
+   ]
+  },
+  {
+   "from": "records",
+   "to": "medFlow",
+   "kind": "go",
+   "label": "복약 기록",
+   "cond": [
+    "s.med"
+   ],
+   "via": "QuickMenu",
+   "file": "screens/home.jsx",
+   "lines": [
+    479
+   ]
+  },
+  {
+   "from": "records",
+   "to": "medEdit",
+   "kind": "go",
+   "label": "복약 기록",
+   "cond": [
+    "아님: s.med"
+   ],
+   "via": "QuickMenu",
+   "file": "screens/home.jsx",
+   "lines": [
+    479
+   ]
+  },
+  {
+   "from": "records",
+   "to": "moodFlow",
+   "kind": "go",
+   "label": "지금 기분은 어때요? 「고르기」",
+   "cond": [],
+   "via": "FirstDay",
+   "file": "screens/record.jsx",
+   "lines": [
+    964
+   ]
+  },
+  {
+   "from": "records",
+   "to": "medEdit",
+   "kind": "go",
+   "label": "오늘 약 「먹었어요 / 약 등록」",
+   "cond": [
+    "아님: s.med"
+   ],
+   "via": "FirstDay",
+   "file": "screens/record.jsx",
+   "lines": [
+    965
+   ]
+  },
+  {
+   "from": "records",
+   "to": "diary",
+   "kind": "go",
+   "label": "글로 쓰기 「남기기」",
+   "cond": [
+    "diary"
+   ],
+   "via": "FirstDay",
+   "file": "screens/record.jsx",
+   "lines": [
+    966
+   ]
+  },
+  {
+   "from": "ai",
+   "to": "home",
+   "kind": "tab",
+   "label": "하단 탭 · 홈",
+   "cond": [],
+   "via": "TabBar",
+   "file": "ui.jsx",
+   "lines": [
+    0
+   ]
+  },
+  {
+   "from": "ai",
+   "to": "records",
+   "kind": "tab",
+   "label": "하단 탭 · 기록",
+   "cond": [],
+   "via": "TabBar",
+   "file": "ui.jsx",
+   "lines": [
+    0
+   ]
+  },
+  {
+   "from": "ai",
+   "to": "membership",
+   "kind": "tab",
+   "label": "하단 탭 · 멤버십",
+   "cond": [],
+   "via": "TabBar",
+   "file": "ui.jsx",
+   "lines": [
+    0
+   ]
+  },
+  {
+   "from": "ai",
+   "to": "my",
+   "kind": "tab",
+   "label": "하단 탭 · MY",
+   "cond": [],
+   "via": "TabBar",
+   "file": "ui.jsx",
+   "lines": [
+    0
+   ]
+  },
+  {
+   "from": "home",
+   "to": "records",
+   "kind": "tab",
+   "label": "하단 탭 · 기록",
+   "cond": [],
+   "via": "TabBar",
+   "file": "ui.jsx",
+   "lines": [
+    0
+   ]
+  },
+  {
+   "from": "home",
+   "to": "ai",
+   "kind": "tab",
+   "label": "하단 탭 · AI",
+   "cond": [],
+   "via": "TabBar",
+   "file": "ui.jsx",
+   "lines": [
+    0
+   ]
+  },
+  {
+   "from": "home",
+   "to": "membership",
+   "kind": "tab",
+   "label": "하단 탭 · 멤버십",
+   "cond": [],
+   "via": "TabBar",
+   "file": "ui.jsx",
+   "lines": [
+    0
+   ]
+  },
+  {
+   "from": "home",
+   "to": "my",
+   "kind": "tab",
+   "label": "하단 탭 · MY",
+   "cond": [],
+   "via": "TabBar",
+   "file": "ui.jsx",
+   "lines": [
+    0
+   ]
+  },
+  {
+   "from": "insights",
+   "to": "home",
+   "kind": "tab",
+   "label": "하단 탭 · 홈",
+   "cond": [],
+   "via": "TabBar",
+   "file": "ui.jsx",
+   "lines": [
+    0
+   ]
+  },
+  {
+   "from": "insights",
+   "to": "records",
+   "kind": "tab",
+   "label": "하단 탭 · 기록",
+   "cond": [],
+   "via": "TabBar",
+   "file": "ui.jsx",
+   "lines": [
+    0
+   ]
+  },
+  {
+   "from": "insights",
+   "to": "ai",
+   "kind": "tab",
+   "label": "하단 탭 · AI",
+   "cond": [],
+   "via": "TabBar",
+   "file": "ui.jsx",
+   "lines": [
+    0
+   ]
+  },
+  {
+   "from": "insights",
+   "to": "membership",
+   "kind": "tab",
+   "label": "하단 탭 · 멤버십",
+   "cond": [],
+   "via": "TabBar",
+   "file": "ui.jsx",
+   "lines": [
+    0
+   ]
+  },
+  {
+   "from": "insights",
+   "to": "my",
+   "kind": "tab",
+   "label": "하단 탭 · MY",
+   "cond": [],
+   "via": "TabBar",
+   "file": "ui.jsx",
+   "lines": [
+    0
+   ]
+  },
+  {
+   "from": "membership",
+   "to": "home",
+   "kind": "tab",
+   "label": "하단 탭 · 홈",
+   "cond": [],
+   "via": "TabBar",
+   "file": "ui.jsx",
+   "lines": [
+    0
+   ]
+  },
+  {
+   "from": "membership",
+   "to": "records",
+   "kind": "tab",
+   "label": "하단 탭 · 기록",
+   "cond": [],
+   "via": "TabBar",
+   "file": "ui.jsx",
+   "lines": [
+    0
+   ]
+  },
+  {
+   "from": "membership",
+   "to": "ai",
+   "kind": "tab",
+   "label": "하단 탭 · AI",
+   "cond": [],
+   "via": "TabBar",
+   "file": "ui.jsx",
+   "lines": [
+    0
+   ]
+  },
+  {
+   "from": "membership",
+   "to": "my",
+   "kind": "tab",
+   "label": "하단 탭 · MY",
+   "cond": [],
+   "via": "TabBar",
+   "file": "ui.jsx",
+   "lines": [
+    0
+   ]
+  },
+  {
+   "from": "my",
+   "to": "home",
+   "kind": "tab",
+   "label": "하단 탭 · 홈",
+   "cond": [],
+   "via": "TabBar",
+   "file": "ui.jsx",
+   "lines": [
+    0
+   ]
+  },
+  {
+   "from": "my",
+   "to": "records",
+   "kind": "tab",
+   "label": "하단 탭 · 기록",
+   "cond": [],
+   "via": "TabBar",
+   "file": "ui.jsx",
+   "lines": [
+    0
+   ]
+  },
+  {
+   "from": "my",
+   "to": "ai",
+   "kind": "tab",
+   "label": "하단 탭 · AI",
+   "cond": [],
+   "via": "TabBar",
+   "file": "ui.jsx",
+   "lines": [
+    0
+   ]
+  },
+  {
+   "from": "my",
+   "to": "membership",
+   "kind": "tab",
+   "label": "하단 탭 · 멤버십",
+   "cond": [],
+   "via": "TabBar",
+   "file": "ui.jsx",
+   "lines": [
+    0
+   ]
+  },
+  {
+   "from": "records",
+   "to": "home",
+   "kind": "tab",
+   "label": "하단 탭 · 홈",
+   "cond": [],
+   "via": "TabBar",
+   "file": "ui.jsx",
+   "lines": [
+    0
+   ]
+  },
+  {
+   "from": "records",
+   "to": "ai",
+   "kind": "tab",
+   "label": "하단 탭 · AI",
+   "cond": [],
+   "via": "TabBar",
+   "file": "ui.jsx",
+   "lines": [
+    0
+   ]
+  },
+  {
+   "from": "records",
+   "to": "membership",
+   "kind": "tab",
+   "label": "하단 탭 · 멤버십",
+   "cond": [],
+   "via": "TabBar",
+   "file": "ui.jsx",
+   "lines": [
+    0
+   ]
+  },
+  {
+   "from": "records",
+   "to": "my",
+   "kind": "tab",
+   "label": "하단 탭 · MY",
+   "cond": [],
+   "via": "TabBar",
+   "file": "ui.jsx",
+   "lines": [
+    0
+   ]
+  }
+ ],
+ "checks": {
+  "broken": [],
+  "unreachable": [],
+  "noIn": [],
+  "outOnlyBack": [
+   "medEdit",
+   "visit",
+   "report",
+   "nickname"
+  ],
+  "dynamic": []
+ }
+}

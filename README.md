@@ -11,6 +11,7 @@
 |---|---|
 | `app-polished/` | 앱 (Vite + React) |
 | `app-polished/public/flow/` | 화면 흐름도. 앱 화면 42개를 흐름 순서로 모은 페이지. 앱 주소 뒤에 `/flow`를 붙여 열고, 각 화면을 앱에서 바로 열 수 있어요 |
+| `app-polished/public/flowmap/` | 화면 연결 흐름도. 앱 코드에서 뽑은 화면 · 버튼 연결과 점검(끊긴 길 · 갈 수 없는 화면). 앱 주소 뒤에 `/flowmap`. 화면을 고친 뒤 `npm run flowmap`으로 다시 만들어요 |
 | `영상/` | 실제 앱을 눌러 녹화한 흐름 영상 3편과 보기 페이지 `CURATIO_흐름영상.html` |
 | `logo/` | 브랜드 정체성 문서 2종. `curatio-brand-identity.html`(청록, 지금 앱 색상)과 `curatio-brand-identity-new-icon.html`(새 아이콘 · 블루) |
 | `CURATIO_테스트_수정_보고.html` | 사용자 테스트와 수정 내역 |
