@@ -1,6 +1,6 @@
 // 시작 · 설문 · 설문 결과. 설문 15단계는 STEPS 데이터 하나로 그린다.
 // 약을 안 먹는다고 답하면 복약 시간 단계가 빠지고 전체 단계 수도 같이 줄어든다.
-import { useMemo, useState } from 'react';
+import { useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { PreviewState, getState, go, initialState, merge, reset, set, toast, useStore } from '../store.js';
 import { demoState } from '../demo.js';
 import homeScreens from './home.jsx';
@@ -46,12 +46,28 @@ const answered = (st, sv) => {
 // ---------- 시작 ----------
 // 디자인 F01-start: 초록 배경 + 실제 홈 · 나의 변화 화면을 예시 데이터로 줄여 기울여 보여 준다.
 // 로그인 버튼은 두지 않는다. 로그인은 설문을 마친 뒤 가입 안내에서 한다 (디자인 설명 그대로).
+// 작은 폰 두 개는 390×560 한 장의 그림으로 두고, 기기 화면 폭 · 높이에 맞춰 통째로 줄이거나 키운다 (비율 유지)
+function useFitHero() {
+  const ref = useRef(null);
+  useLayoutEffect(() => {
+    const el = ref.current;
+    const ro = new ResizeObserver(([e]) => {
+      const { width: w, height: h } = e.contentRect;
+      el.style.setProperty('--k', Math.min(w / 390, h / 560, 1.15).toFixed(3));
+    });
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, []);
+  return ref;
+}
+
 function Start() {
   const s = useStore();
   // 미리보기에는 체험 종료 배너를 띄우지 않는다 (첫 화면이 '결제' 배너를 광고하지 않게)
   const demo = useMemo(() => ({ ...demoState(s.locale, s.os), plan: null, suggestionsOff: true, sim: { ...initialState().sim } }), [s.locale, s.os]);
   const Home = homeScreens.home;
   const Insights = insightsScreens.insights;
+  const fitHero = useFitHero();
   return (
     <div className="scr start">
       <div className="start-head">
@@ -59,11 +75,13 @@ function Start() {
         <h1 className="start-title">{/* 앱이 하는 일 세 단계: 이해 → 기록 → 변화 확인 */}
           {['나를 이해하고,', '기록하고,', '변화를 확인해요'].map((x) => <span key={x}>{t(x)}</span>)}</h1>
       </div>
-      <div className="start-hero" aria-hidden="true" inert="">
-        <PreviewState.Provider value={demo}>
-          <div className="start-phone left"><div className="start-screen"><Insights params={{}} /></div></div>
-          <div className="start-phone right"><div className="start-screen"><Home params={{}} /></div></div>
-        </PreviewState.Provider>
+      <div className="start-hero" aria-hidden="true" inert="" ref={fitHero}>
+        <div className="start-art">
+          <PreviewState.Provider value={demo}>
+            <div className="start-phone left"><div className="start-screen"><Insights params={{}} /></div></div>
+            <div className="start-phone right"><div className="start-screen"><Home params={{}} /></div></div>
+          </PreviewState.Provider>
+        </div>
       </div>
         {/* 설문을 이미 끝냈다면(가입은 아직) 15단계를 다시 넘기지 않고 결과로 바로 간다 */}
       <div className="start-cta">
